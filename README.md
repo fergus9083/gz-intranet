@@ -16,7 +16,7 @@
 - 导航首页：<https://gz-server.tail91d850.ts.net/>
 - 密码生成器：<https://gz-server.tail91d850.ts.net/password-generator/>
 
-公开仓库：<https://github.com/fergust9083/gz-intranet>
+公开仓库：<https://github.com/fergus9083/gz-intranet>
 
 ## 2. 功能清单
 
@@ -94,7 +94,7 @@
 2. 拉取代码到网站根：
    ```bash
    sudo rm -rf /var/www/html
-   sudo git clone https://github.com/fergust9083/gz-intranet.git /var/www/html
+   sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html
    ```
 3. 签发 Tailscale HTTPS 证书：
    ```bash

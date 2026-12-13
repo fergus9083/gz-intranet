@@ -41,10 +41,10 @@ sudo rm -rf /var/www/html
 ## 3. 从 GitHub clone 仓库到网站根
 
 ```bash
-sudo git clone https://github.com/fergust9083/gz-intranet.git /var/www/html
+sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html
 ```
 
-仓库地址：`https://github.com/fergust9083/gz-intranet`；本地 `/var/www/html` 即该仓库的 clone。
+仓库地址：`https://github.com/fergus9083/gz-intranet`；本地 `/var/www/html` 即该仓库的 clone。
 
 ## 4. 签发 Tailscale HTTPS 证书
 
@@ -128,7 +128,7 @@ sudo ufw status numbered
 2. 从仓库拉取代码：
    ```bash
    sudo rm -rf /var/www/html
-   sudo git clone https://github.com/fergust9083/gz-intranet.git /var/www/html
+   sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html
    ```
 3. 签发证书（若尚未签发）：
    ```bash

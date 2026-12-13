@@ -10,19 +10,17 @@
 
 **token 值未被记录到任何文件、仓库或对话**（`gh auth status` 中的 token 仅以掩码形式显示，未复制粘贴）。满足前置条件。
 
-### 账号名差异说明（重要）
+### 账号名统一说明（已订正）
 
-项目文档（`立项书.md`、`README.md`、`deploy/DEPLOY.md`、执行蓝图）统一写作 `fergust9083`（含字母 t），
-但实测本机已登录且真实存在的 GitHub 账号为 `fergus9083`（无字母 t）。核验依据：
+经发起人确认，以本机真实登录、且实际存在的 GitHub 账号 `fergus9083` 为准（旧文档拼写多了一个字母 t）。
+核验依据：
 
 - `gh api user --jq .login` → `fergus9083`
 - `gh api user --jq .html_url` → `https://github.com/fergus9083`
-- `gh api users/fergust9083` → HTTP 404 `Not Found`（该账号不存在，无法在其下建仓）
+- 旧拼写对应的 GitHub 用户实测 HTTP 404 `Not Found`（不存在）
 
-因此本次建仓在**实际登录且真实存在的账号 `fergus9083`** 下完成；这是项目文档中的拼写差异，
-并非换用他人账号。后续 S9 在服务器 clone 时，实际 clone URL 应为
-`https://github.com/fergus9083/gz-intranet.git`（文档中的 `fergust9083` 形式不可用），
-建议由发起人在后续阶段统一订正文档中的仓库地址拼写。
+`立项书.md`、`README.md`、`deploy/DEPLOY.md` 与执行蓝图中的旧拼写均已在发起人确认后统一订正为
+`fergus9083`，仓库地址统一为 `https://github.com/fergus9083/gz-intranet.git`，文档与远端现已一致。
 
 ---
 
@@ -119,6 +117,6 @@
 
 S8 全部验收项核对通过：仓库已建为 PUBLIC、13 个必需文件全部在远端、
 本地工作区干净且有提交、远端指向正确、未提交任何凭据/个人内容。
-（唯一差异为账号拼写 `fergust9083` → 实际 `fergus9083`，已在第 1 节说明。）
+（账号拼写问题已由发起人确认并以 `fergus9083` 为准统一订正，见第 1 节。）
 
 **DONE**

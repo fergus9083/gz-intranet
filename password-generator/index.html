@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>密码生成器 · 内网导航</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <style>
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    .back-link:hover,
+    .back-link:focus-visible {
+      text-decoration: underline;
+      outline: none;
+    }
+    .site-footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <a class="back-link" href="../">← 返回导航</a>
+      <h1 class="site-title">密码生成器</h1>
+      <p class="site-subtitle">旧版花密 / 闪星花密 v2 · 全部在本地计算</p>
+    </header>
+
+    <!-- 1. 算法版本：分段按钮，新版默认选中 -->
+    <div class="form-field">
+      <span class="form-label">算法版本</span>
+      <div class="segmented" id="versionGroup" role="group" aria-label="算法版本">
+        <button type="button" class="btn" data-version="old" aria-pressed="false">旧版</button>
+        <button type="button" class="btn" data-version="new" aria-pressed="true">新版</button>
+      </div>
+    </div>
+
+    <!-- 2. 记忆密码 -->
+    <div class="form-field">
+      <label class="form-label" for="memory">记忆密码</label>
+      <input type="password" id="memory" autocomplete="off" placeholder="选择一个与个人信息无关的密码">
+    </div>
+
+    <!-- 3. 区分代号 -->
+    <div class="form-field">
+      <label class="form-label" for="key">区分代号</label>
+      <input type="text" id="key" autocomplete="off" placeholder="例如 taobao 或 tb">
+    </div>
+
+    <!-- 4. 密码长度档位：12/16/20/24/32，16 高亮 -->
+    <div class="form-field">
+      <span class="form-label">密码长度档位</span>
+      <div class="presets" id="presets" role="group" aria-label="密码长度档位">
+        <button type="button" class="btn" data-len="12" aria-pressed="false">12</button>
+        <button type="button" class="btn" data-len="16" aria-pressed="true">16</button>
+        <button type="button" class="btn" data-len="20" aria-pressed="false">20</button>
+        <button type="button" class="btn" data-len="24" aria-pressed="false">24</button>
+        <button type="button" class="btn" data-len="32" aria-pressed="false">32</button>
+      </div>
+    </div>
+
+    <!-- 5. 自定义长度 -->
+    <div class="form-field">
+      <label class="form-label" for="length">自定义长度（4–32）</label>
+      <input type="number" id="length" min="4" max="32" step="1" value="16" inputmode="numeric">
+    </div>
+
+    <!-- 6. 遮挡开关 -->
+    <div class="form-field">
+      <label class="checkbox-label" for="mask">
+        <input type="checkbox" id="mask" checked>
+        <span>遮挡中间位数（首尾各保留 3 位）</span>
+      </label>
+    </div>
+
+    <!-- 7. 最终密码（只读展示区，等宽字体） -->
+    <div class="form-field">
+      <span class="form-label">最终密码</span>
+      <div class="result result-placeholder" id="result" aria-live="polite">请输入记忆密码和区分代号</div>
+    </div>
+
+    <!-- 8. 复制按钮与状态文字 -->
+    <div class="form-field">
+      <button type="button" class="btn btn-primary" id="copyBtn">复制</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <footer class="site-footer">
+      <p>本地计算、不上传、不保存输入</p>
+    </footer>
+  </main>
+
+  <script src="crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

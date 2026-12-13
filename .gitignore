@@ -1,0 +1,7 @@
+/content/
+/private/
+/data/
+*.key
+*.crt
+*.pem
+.DS_Store

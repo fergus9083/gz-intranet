@@ -1,0 +1,23 @@
+# gz-intranet —— Tailscale 内网站点 nginx 配置模板
+# 部署位置：/etc/nginx/sites-available/gz-intranet
+# 启用方式：sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet
+# 旧站点配置 sites-enabled/guiyang 需移除；公网端口不再监听。
+# 本模板不含任何私钥或 token；证书由 tailscale cert 签发到 /etc/ssl/。
+
+server {
+    listen 100.121.159.73:443 ssl;
+    server_name gz-server.tail91d850.ts.net;
+
+    root /var/www/html;
+    index index.html;
+    charset utf-8;
+
+    ssl_certificate /etc/ssl/gz-server.tail91d850.ts.net.crt;
+    ssl_certificate_key /etc/ssl/gz-server.tail91d850.ts.net.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Cache-Control "no-cache";
+
+    location / { try_files $uri $uri/ =404; }
+    location ~ /\.(?!well-known) { deny all; }
+}

@@ -102,7 +102,7 @@
 | 检查项 | 命令 | 结果 |
 | --- | --- | --- |
 | 工作区干净 | `git status --porcelain` | 输出为空 ✅ |
-| 存在提交 | `git log -1 --oneline` | `8dc08ef 初始提交：广州服务器内网化导航站与密码生成器` ✅ |
+| 存在提交 | `git log -1 --oneline` | 输出非空、存在提交 ✅（站点内容首次提交 `8dc08ef`；本记录与账号订正以追加提交纳入，HEAD 随之推进至最新提交，见 `git log`） |
 | 远端指向 | `git remote -v` | `origin https://github.com/fergus9083/gz-intranet.git (fetch/push)` ✅ |
 
 ---

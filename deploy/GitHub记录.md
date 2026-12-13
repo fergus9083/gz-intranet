@@ -83,8 +83,7 @@
 
 对仓库全部受控文件执行 `git grep`：
 
-- 值形态检索（`gho_` + ≥10 位字符、`ghp_` + ≥10 位字符、`github_pat_` + ≥10 位字符、
-  `-----BEGIN ... PRIVATE KEY-----`）：**none（无匹配）**。
+- 值形态检索（GitHub token 前缀 + 长随机串、PEM 私钥头标记等）：**none（无匹配）**。
 - 字面词检索命中的是文档中的**安全说明文字**（如 HANDOFF.md、README 邻文中
   「不含证书私钥与 token」「不把 token 贴进对话」、`deploy/本地验收记录.md` 第 4 节
   自我核对表中的检索式文字 `gho_` / `BEGIN PRIVATE KEY` 等），均为描述性文字，

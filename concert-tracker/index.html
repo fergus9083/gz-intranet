@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>演唱会行程</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <style>
+    /* 追踪页少量补充样式：沿用 base.css 的深色主题变量，不引入任何外部资源。 */
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    #last-update {
+      margin: 0 0 4px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .page > p a {
+      display: inline-block;
+      min-height: 44px;
+      padding: 10px 0;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    #error-banner {
+      margin: 16px 0;
+      padding: 12px 14px;
+      background: rgba(255, 123, 114, 0.08);
+      border: 1px solid #ff7b72;
+      border-radius: 10px;
+      color: #ff7b72;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    #error-banner[hidden] {
+      display: none;
+    }
+
+    /* 窄屏横向滚动（iPhone Safari 触控），卡片保持可读宽度。 */
+    .timeline {
+      display: grid;
+      gap: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    .concert-card {
+      min-width: 560px;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .concert-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .concert-artist {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .concert-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 6px 18px;
+    }
+
+    .kv {
+      display: flex;
+      gap: 6px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .kv .k {
+      flex: none;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .kv .v {
+      word-break: break-word;
+    }
+
+    .concert-source,
+    .history-source {
+      margin: 10px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .concert-source a,
+    .history-source a {
+      display: inline-block;
+      min-height: 44px;
+      padding: 10px 0;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .concert-source a:hover,
+    .history-source a:hover {
+      text-decoration: underline;
+    }
+
+    #history-feed {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      padding: 14px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .history-item.alert {
+      border-left-color: #ff7b72;
+    }
+
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .history-time {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .history-type {
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>演唱会行程</h1>
+    <p id="last-update">尚未加载</p>
+    <p><a href="following.html">关注列表 →</a></p>
+    <div id="error-banner" hidden></div>
+
+    <section class="section">
+      <h2>开售时间轴</h2>
+      <div id="onsale-timeline" class="timeline"></div>
+    </section>
+
+    <section class="section">
+      <h2>演出时间轴</h2>
+      <div id="performance-timeline" class="timeline"></div>
+    </section>
+
+    <section class="section">
+      <h2>变更流水</h2>
+      <div id="history-feed"></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

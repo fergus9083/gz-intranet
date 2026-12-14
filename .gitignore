@@ -14,3 +14,6 @@ history.json
 *.log
 
 # 说明：deploy/software-tracker/*.sample.json 为评审/落地样例，不受上述规则排除
+
+# 演唱会行程跟踪：真实关注清单不入库（status.json / history.json / *.log 已有规则覆盖）
+artists.json

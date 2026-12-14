@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>关注列表</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <style>
+    /* 关注列表页少量补充样式：沿用 base.css 的深色主题变量，不引入任何外部资源。 */
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .notice {
+      margin: 0 0 4px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .page > p a {
+      display: inline-block;
+      min-height: 44px;
+      padding: 10px 0;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    #error-banner {
+      margin: 16px 0;
+      padding: 12px 14px;
+      background: rgba(255, 123, 114, 0.08);
+      border: 1px solid #ff7b72;
+      border-radius: 10px;
+      color: #ff7b72;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    #error-banner[hidden] {
+      display: none;
+    }
+
+    /* 窄屏横向滚动（iPhone Safari 触控），表格保持可读列宽。 */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      word-break: break-word;
+    }
+
+    tbody tr:hover {
+      background: var(--panel);
+    }
+
+    td a {
+      display: inline-block;
+      min-height: 44px;
+      padding: 10px 0;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    .cell-empty {
+      color: var(--text-muted);
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>关注列表</h1>
+    <p class="notice">本页列出全部关注对象；发现漏人请报给 AI，按新增流程补录。</p>
+    <p><a href="index.html">← 返回行程</a></p>
+    <div id="error-banner" hidden></div>
+
+    <section class="section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>输入名</th>
+              <th>核实原名</th>
+              <th>别名</th>
+              <th>团体/个人</th>
+              <th>添加日期</th>
+              <th>来源链接</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="artists-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="following.js"></script>
+</body>
+</html>

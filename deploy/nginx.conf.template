@@ -30,4 +30,14 @@ server {
         location ~ (config\.json|\.md|\.conf)$ { deny all; }
         try_files $uri =404;
     }
+
+    # ------------------------------------------------------------------
+    # 演唱会行程跟踪：gz 本地数据只读映射（Tailnet 用户可读）
+    location /concert-tracker/data/ {
+        alias /home/ubuntu/concert-tracker/;
+        allow all;
+        location ~ (\.py|\.md|\.conf|监控执行日志)$ { deny all; }
+        try_files $uri =404;
+    }
+    # ------------------------------------------------------------------
 }

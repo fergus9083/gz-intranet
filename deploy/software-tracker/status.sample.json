@@ -1,0 +1,10 @@
+[
+  {
+    "id": "opencode-rune",
+    "name": "OpenCode Rune（桌面端）",
+    "status": "追踪中",
+    "latest_version": "v0.0.0-dev-610",
+    "last_check_time": "2026-12-13T22:17:41+08:00",
+    "evidence_summary": "主仓 Releases/Tags 最新 v2.5.1；Rune 全部 dev-*；stable.json 404；PR #70557 open"
+  }
+]

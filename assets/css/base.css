@@ -242,3 +242,129 @@ input:focus,
 .status-error {
   color: #ff7b72;
 }
+
+/* ===== 软件追踪板块：表格样式（S2 追加，仍为唯一共享样式文件） ===== */
+
+/* 返回导航页链接 */
+.back-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+/* 页脚说明 */
+.site-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* 窄屏横向滚动容器（iPhone Safari 触控滚动） */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* 数据表格 */
+.data-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px 14px;
+  min-height: 44px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--border);
+  word-break: break-word;
+}
+
+.data-table th {
+  background: var(--panel);
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table td {
+  color: var(--text);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 表格内的依据链接（iPhone Safari 最小触控高度） */
+.data-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.data-link:hover,
+.data-link:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+/* 状态标签：追踪中 / 已命中 / 查询失败 */
+.tag {
+  display: inline-block;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tag-active {
+  color: var(--accent);
+}
+
+.tag-done {
+  color: var(--success);
+}
+
+.tag-failed {
+  color: #ff7b72;
+}
+
+.tag-pending {
+  color: var(--text-muted);
+}
+
+/* 加载中 / 空数据占位 */
+.table-loading,
+.table-empty {
+  padding: 20px !important;
+  color: var(--text-muted);
+  text-align: center !important;
+}
+
+/* 错误提示默认隐藏，避免占用版面 */
+.status[hidden] {
+  display: none;
+}

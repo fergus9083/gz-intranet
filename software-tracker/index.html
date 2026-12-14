@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>软件追踪</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <a class="back-link" href="../">← 返回导航</a>
+      <h1 class="site-title">软件追踪</h1>
+      <p class="site-subtitle">追踪软件版本与发布状态 · 只读视图</p>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">追踪软件</h2>
+      <p class="section-lead">只读清单：展示所有追踪目标；命中稳定版后自动停止检查。</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">展示名</th>
+              <th scope="col">追踪目标</th>
+              <th scope="col">当前状态</th>
+              <th scope="col">最新版本号</th>
+              <th scope="col">最近检查时间</th>
+              <th scope="col">判定依据摘要</th>
+            </tr>
+          </thead>
+          <tbody id="softwareBody">
+            <!-- 首版回退行：app.js 加载数据后立即由 data/status.json 覆盖；此行仅保证首屏不为空。 -->
+            <tr>
+              <td>OpenCode Rune（桌面端）</td>
+              <td>桌面稳定版</td>
+              <td><span class="tag tag-active">追踪中</span></td>
+              <td>—</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="status status-error" id="softwareError" role="alert" hidden></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">通知提醒详情</h2>
+      <p class="section-lead">按检查时间倒序；每次检查（含未发布）均留痕。</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">检查时间</th>
+              <th scope="col">软件名</th>
+              <th scope="col">判定结果</th>
+              <th scope="col">版本号</th>
+              <th scope="col">下载或依据链接</th>
+              <th scope="col">推送是否成功</th>
+              <th scope="col">判定依据摘要</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" class="table-loading">正在加载通知记录…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="status status-error" id="historyError" role="alert" hidden></div>
+    </section>
+
+    <footer class="site-footer">
+      <p>数据来自内网只读 JSON（data/status.json 与 data/history.json），每 60 秒自动刷新；本页只读，不提供增删改。</p>
+    </footer>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,122 +1,127 @@
-# gz-intranet · 广州服务器内网导航站
+# gz-intranet · 广州服务器内网导航站（含软件追踪系统）
 
-> 一个只通过 Tailscale 内网访问的个人导航站，首个板块为「密码生成器」（旧版花密 + 闪星花密 v2）。
+> 仅通过 Tailscale 内网访问的个人导航站。板块一「密码生成器」；板块二「软件追踪系统」——盯住 `anomalyco/opencode-rune` 桌面稳定版的发布状态，并通过 gz 上已有的 Bark 通知中心推送到 iPhone。
 
-## 1. 项目定位与用途
+## 1. 业务定位与用途
 
-把原本对公网开放的广州服务器，改造成**仅 Tailscale 内网可访问**的个人内容入口。
+把广州服务器改造为**仅 Tailscale 内网可访问**的个人内容入口；本次在已上线的框架下新建「软件追踪系统」业务，不是服务器老化改造或搬迁。
 
-- 站点导航首页只放一张卡片，点击进入第一个板块「密码生成器」。
-- 所有内容都在浏览器本地处理，服务器只提供静态文件，不运行任何后端逻辑。
-- 鉴权由 Tailscale 承担：只有加入同一 tailnet 的设备（如你自己的 iPhone、Mac）才能访问，不另建登录系统。
-- 代码以公开仓库托管，服务器从仓库拉取部署与恢复；个人内容不进仓库。
+- 导航首页有两张卡片：「密码生成器」（子项目一，原样保留）与「软件追踪」（本次新增）。
+- 「软件追踪」提供"追踪清单 + 通知提醒详情"的管理列表：展示正在追踪的软件及每次检查的通知结果，只读、无增删改。
+- 判定以确定性规则为主（GitHub Releases / Tags / `stable.json`）；规则无法判定时由本机 AI 深度调研并把结论写回 gz 数据文件。
+- gz 每 3 天 09:00（Asia/Shanghai）检查一次；无论"已发布 / 未发布 / 查询失败"都推送通知（"就算没有稳定版出来，你也要告诉我"）。
+- 鉴权由 Tailscale 承担：只有加入同一 tailnet 的设备（如 iPhone、Mac）能访问；公网 80/443 已收口不可达。
+- 追踪数据留在 gz 本地 `/home/ubuntu/software-tracker/`，不进公开仓库；前端通过 nginx 只读映射读取静态 JSON。
 
 访问地址（需在 tailnet 内）：
 
 - 导航首页：<https://gz-server.tail91d850.ts.net/>
-- 密码生成器：<https://gz-server.tail91d850.ts.net/password-generator/>
+- 软件追踪管理列表：<https://gz-server.tail91d850.ts.net/software-tracker/>
+- 只读数据：<https://gz-server.tail91d850.ts.net/software-tracker/data/status.json> 与 `/history.json`
 
 公开仓库：<https://github.com/fergus9083/gz-intranet>
 
-## 2. 功能清单
+## 2. 追踪清单配置说明（`config.json`）
 
-- 导航首页：单卡片「密码生成器」，点击进入，无虚假占位板块。
-- 双算法：旧版（原版花密，HMAC-MD5）与新版（闪星花密 v2，HMAC-SHA256），默认新版。
-- 长度：12 / 16 / 20 / 24 / 32 五档预设按钮，外加 4–32 自定义数字框，默认 16 位。
-- 实时生成：记忆密码、区分代号、长度、版本任一变化立即重算，并丢弃过期异步结果。
-- 遮挡：默认开启，展示「前 3 位 + `•`×中间 + 后 3 位」，可一键取消；复制始终复制完整密码。
-- 反馈：复制成功显示「已复制」（约 1.8 秒后消失）；算法或剪贴板失败显示可读错误。
-- 不持久化：刷新即清空所有输入；不使用 Cookie / localStorage / sessionStorage。
-- 纯前端、零外部依赖：无 CDN、无字体外链、无统计脚本、无任何网络请求。
+清单是 gz 上一份人工可编辑的 JSON（`/home/ubuntu/software-tracker/config.json`，权限 600，不通过 nginx 暴露），管理列表只读展示。首版只放 Rune 一条，后续手工增删。样例见 `deploy/software-tracker/config.sample.json`。
 
-## 3. 旧版 / 新版算法对比
-
-| 对比项 | 旧版（原版花密） | 新版（闪星花密 v2） |
+| 字段 | 含义 | 首版值 |
 | --- | --- | --- |
-| 核心哈希 | HMAC-MD5 | HMAC-SHA256（两步，第二步以 `ShansingPv2` 为盐） |
-| 第一步 | `HMAC_MD5(key=区分代号, message=记忆密码)` 取 hex | `HMAC_SHA256(key=区分代号, message=UTF8(记忆密码))` 先转 hex 字符串 |
-| 第二步 | 以 hex 串为 message，分别用 `snow` / `kise` 派生 md5two / md5three | 以第一步 hex 串为 message、`ShansingPv2` 为 key 再 HMAC-SHA256 |
-| 字符生成 | md5two 为字符源，md5three 按字符表 `01279abe` 决定字母是否大写 | 取 `ceil(3N/4)` 字节做 Base64 后截前 N 字符 |
-| 首位处理 | N ≤ 16 且首位为数字时用 `K` 替换首位；N > 16 直接取前 N 位，不做 K 修正 | 首字符按规则映射为 `!@#$%` 之一（`+`→`$`、`/`→`%`） |
-| 其余字符 | 保持十六进制大小写结果 | `+`→`/`、`/`→`\` |
-| 长度保证 | 严格 N 位 | 严格 N 位 |
-| 哈希实现 | 内联纯 JS MD5（Web Crypto 不支持 MD5） | 浏览器内置 Web Crypto |
-| 默认选中 | 否 | 是 |
+| `version` | 配置格式版本 | `1` |
+| `software[].id` | 软件标识 | `opencode-rune` |
+| `software[].name` | 展示名 | `OpenCode Rune（桌面端）` |
+| `software[].repo` | 判定所查仓库 | `anomalyco/opencode-rune` |
+| `software[].tracking_target` | 追踪目标 | `桌面稳定版` |
+| `software[].judge.rule` | 判定口径（文本） | 见第 3 节 |
+| `software[].judge.fallback` | 规则失败时兜底 | `ai_research` |
+| `software[].notify.channel` | 通知渠道 | `bark` |
+| `software[].notify.script` | 推送脚本路径 | `/home/ubuntu/bark-notify/notify.sh` |
+| `software[].status` | `active` / `done` | `active` |
 
-> 两个算法的测试向量已与原站脚本逐字节比对，全部一致。旧版 12/16 位以 `K` 开头、20/24/32 位以 `1` 开头属预期行为，不是 bug。
+`config.json` **不含任何推送凭证或密钥**；命中稳定版并推送成功后，对应软件会被标记 `done`，不再参与后续检查，其他软件不受影响。
 
-## 4. 逐步使用说明
+## 3. 判定口径
 
-1. 在 tailnet 内（已连接 Tailscale）用浏览器打开 <https://gz-server.tail91d850.ts.net/>。
-2. 点击首页唯一的「密码生成器」卡片，进入 <https://gz-server.tail91d850.ts.net/password-generator/>。
-3. 选择算法版本：顶部「旧版 / 新版」分段按钮，默认「新版」。
-4. 填写「记忆密码」：选择一个与个人信息无关、只由自己知道的密码（输入框为密码类型，不回显）。
-5. 填写「区分代号」：例如 `taobao` 或 `tb`，用于为不同站点生成不同密码。
-6. 选择长度：点击 12 / 16 / 20 / 24 / 32 档位，或直接在数字框输入 4–32 的整数（超界自动夹到 4–32）。默认 16 位。
-7. 查看结果：结果区实时显示生成的密码。默认遮挡中间位数，只显示首尾各 3 位；如需查看完整密码，取消勾选「遮挡中间位数（首尾各保留 3 位）」。
-8. 复制：点击「复制」按钮，无论是否遮挡，复制的都是完整未遮挡密码；成功后出现「已复制」提示。
-9. 本地预览说明：直接用 `file://` 打开本地 `password-generator/index.html` 仅作预览；新版依赖 Web Crypto 的安全上下文，正式功能请经 Tailscale HTTPS 打开，否则会显示明确错误提示。
+确定性规则（主路径，写死口径）：主仓 `anomalyco/opencode` 出现**非 prerelease** 的 `v2.6.0` 或更高版本，**且** `anomalyco/opencode-rune` 发布非 `dev-*` 标签或 `stable.json` 上线，判定为「已发布」；否则为「未发布」。
 
-## 5. 安全说明
+- **AI 兜底**：规则无法判定的情况（典型是"稳定版是否已开始灰度"这类非标准信号），由本机 AI 深度调研并将结论写回 gz 数据文件；写回内容须带证据链接与判定时间（见 `deploy/software-tracker/ai_fallback.md`）。
+- **查询失败**：任一数据源查询失败不得静默跳过，记为 `query_failed` 并推送告警；多源交叉核验降低漏判。
+- **自停条件**：判定「已发布」且推送成功后，该软件标记 `done`，不再参与后续检查；其他软件不受影响。
 
-- **纯前端**：所有计算都在你的浏览器本地完成，服务器只提供静态文件，不参与生成。
-- **不上传**：记忆密码、区分代号和生成的密码绝不发起任何网络请求，不会发送到服务器或任何第三方。
-- **不保存**：不使用 Cookie、localStorage、sessionStorage；刷新页面即清空所有输入。
-- **无外部依赖**：不引入任何外部 CDN、字体、统计脚本或外链资源，可离线核对源码。
-- **公开仓库不含隐私**：仓库只放代码与框架骨架；个人内容、证书私钥、各类访问凭据均不入库（见 `.gitignore`）。
-- **访问受控**：仅 Tailscale tailnet 设备可访问，公网 80/443 已收口，域名 A/AAAA 记录已删除。
-- **作者免责声明**：成品效果（含安全性）没有保证，请谨慎使用。
+## 4. 管理列表使用说明
+
+1. 在 tailnet 内用浏览器打开 <https://gz-server.tail91d850.ts.net/>，点击「软件追踪」卡片进入 <https://gz-server.tail91d850.ts.net/software-tracker/>。
+2. **追踪软件区**：一张表格，每软件一行，字段＝展示名、追踪目标、当前状态（追踪中 / 已命中 / 查询失败）、最新版本号、最近检查时间、判定依据摘要；首版仅一行「OpenCode Rune（桌面端）」。无增删改按钮。
+3. **通知详情区**：按检查时间倒序的流水表格，字段＝检查时间、软件名、判定结果、版本号、下载或依据链接、推送是否成功、判定依据摘要；初始一条为 2026-12-13 22:17:41 +08:00 的「未发布」记录。
+4. **刷新**：页面每 60 秒用相对路径 fetch `data/status.json` 与 `data/history.json`；数据未就绪或 fetch 失败时显示可读错误并保留上次渲染，不静默失败。
+5. **本地预览**：直接以 `file://` 打开 `software-tracker/index.html` 仅作预览；静态 JSON 的 fetch 需要安全上下文，正式功能请经 Tailscale HTTPS 打开。
+
+页面响应式居中，表格在窄屏可横向滚动，文字与最小高度适配 iPhone Safari；不提供任何写入接口。
+
+## 5. 通知渠道与凭证约束
+
+- 渠道：沿用 gz 已实测的 `/home/ubuntu/bark-notify/notify.sh` 与现有 Bark 凭证，不新建服务、不改手机设置。
+- 触发：每次检查都推送，覆盖三种分支——已发布（版本+下载/依据链接）、未发布（仍未发布，最新 `dev-XXX`）、查询失败（告警）；灰度存疑走 AI 兜底时也会推送告警。
+- 凭证约束：Bark 凭证只以 gz 上 600 权限文件存在，经 `notify.sh` 从该文件读取后调用官方推送接口；不写进脚本、日志、JSON、网页或仓库，不回显。
+- 失败处理：推送失败记入日志并在下次检查重试推送；判定结果已在推送前落盘，不会因推送失败丢失。
+- 凭证不到位时须发起人在自己终端处理；任何环节都不得把凭证写入文件、仓库或对话。
 
 ## 6. 目录结构
 
 ```
-<仓库根>/
-├── index.html                  导航页（框架层，仅一张「密码生成器」卡片）
-├── assets/css/base.css         共享样式（所有板块共用这一份）
-├── password-generator/         第一板块：全部文件只放这里
-│   ├── index.html              密码生成器结构
-│   ├── app.js                  事件绑定、实时生成、遮挡、复制、竞态控制
-│   └── crypto.js               旧版/新版算法实现（无 DOM 依赖）
-├── deploy/                     部署模板与恢复说明（不含私钥/凭据）
-│   ├── nginx.conf.template     nginx 配置模板
-│   └── DEPLOY.md               部署与从 GitHub 恢复步骤
-├── .gitignore                  排除个人内容、证书、密钥
+<gz-intranet 仓库根>/
+├── index.html                  导航页（两张卡片：密码生成器 + 软件追踪）
+├── assets/css/base.css         共享样式（唯一一份，两个板块共用）
+├── password-generator/         子项目一（不动）
+├── software-tracker/           子项目二前端（纯静态）
+│   ├── index.html              管理列表结构（软件区 + 详情区）
+│   └── app.js                  每 60 秒 fetch 两个只读 JSON、渲染、错误提示；无写入
+├── deploy/                     部署模板与恢复说明（不含私钥/凭证）
+│   ├── nginx.conf.template     nginx 配置模板（含软件追踪只读 alias 段）
+│   ├── DEPLOY.md               部署与从仓库恢复步骤
+│   └── software-tracker/       判定/通知脚本与数据样例
+│       ├── check.sh            cron 入口：判定 → 原子写入 → 推送 → 自停
+│       ├── judge.py            确定性规则 + AI 兜底标记 + 原子写回
+│       ├── ai_fallback.md      AI 兜底回写操作说明
+│       ├── config.sample.json  追踪清单样例
+│       ├── status.sample.json  最新状态样例
+│       └── history.sample.json 初始历史样例（仅一条）
+├── .gitignore                  排除个人内容、证书、密钥与真实数据/日志
 ├── README.md                   本文档
-├── HANDOFF.md                  决策记录
+├── HANDOFF.md                  决策与交接记录
 └── 立项书.md                    需求与验收文档
 ```
 
-## 7. 从 GitHub 恢复部署步骤
+真实数据文件 `config.json` / `status.json` / `history.json` / `监控执行日志.md` 只在 gz 本地 `/home/ubuntu/software-tracker/`，不在仓库中；样例以 `.sample.json` 命名不受 `.gitignore` 排除规则影响。
 
-适用于新机器或误删后的恢复（个人内容不在仓库中，需另行从私有备份恢复）：
+## 7. 从仓库恢复部署步骤
 
-1. 准备环境：安装 nginx 与 Tailscale，并确认 `ssh gz` 可免密登录、可免密 sudo。
-2. 拉取代码到网站根：
+适用于新机器或误删后的恢复（个人数据不在仓库中，需另行从私有备份恢复）：
+
+1. 安装 nginx 与 Tailscale，确认 `ssh gz` 可免密登录、可免密 sudo，`gz-server.tail91d850.ts.net` 可解析。
+2. 拉取代码到网站根（删除 `/var/www/html` 属破坏性操作，须发起人在场确认目录路径后执行；若目录已存在改用 `git -C /var/www/html pull`）：
    ```bash
-   sudo rm -rf /var/www/html
-   sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html
+   ssh gz 'sudo rm -rf /var/www/html && \
+           sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html'
    ```
-3. 签发 Tailscale HTTPS 证书：
-   ```bash
-   cd /etc/ssl && sudo tailscale cert gz-server.tail91d850.ts.net
-   ```
-4. 安装 nginx 配置：将 `deploy/nginx.conf.template` 安装为站点配置（只监听 `100.121.159.73:443`，root 为 `/var/www/html`），停用旧配置，然后校验并重载：
-   ```bash
-   sudo nginx -t && sudo systemctl reload nginx
-   ```
-5. 收口 UFW：删除 80/tcp 与 443/tcp 的 Anywhere 规则（IPv4 与 IPv6 各一条），保留 22/tcp on tailscale0 与 8443/tcp（DERP）；用 `sudo ufw status numbered` 按编号删除最稳妥。
-6. 删除公网 DNS：在域名商处删除 `suishouyiji.icu` 的 A 与 AAAA 记录。
-7. 验证：公网 IP 的 80/443 应超时/拒绝；tailnet 内打开 <https://gz-server.tail91d850.ts.net/> 及 `/password-generator/` 应正常。
-8. 完整逐步命令与注意事项见 `deploy/DEPLOY.md`。其中删除 `/var/www/guiyang`、`/var/www/guiyang-v3` 等破坏性操作，须发起人在场确认目录路径后再执行。
+3. 签发证书（若尚未签发）：`ssh gz 'cd /etc/ssl && sudo tailscale cert gz-server.tail91d850.ts.net'`。
+4. 安装 `deploy/nginx.conf.template`：`sudo nginx -t && sudo systemctl restart nginx`（用 restart 不用 reload）。
+5. 重建 `/home/ubuntu/software-tracker/` 与权限（600/644），从私有备份恢复四个数据文件；按 `deploy/DEPLOY.md` 迁入初始历史。
+6. 重装 gz cron `0 9 */3 * *`（`CRON_TZ=Asia/Shanghai`）；tailnet 内复核 `status.json` / `history.json` 返回 200，`config.json` / 日志返回 403。
+7. 公网复核 80/443 不可达，nginx 仍只监听 Tailscale 地址；本机自动化保持 paused。
 
-## 8. 署名与许可
+完整逐步命令见 `deploy/DEPLOY.md`。
 
-- 算法出处作者：**闪闪的星／闪星空间**。
-- 算法改进文章：<https://shansing.com/read/477/>（《闪星花密v2：对花密的试改进》）。
-- 原站工具：<https://shansing.com/passwords/>。
-- 许可：**CC BY-NC 3.0**，<https://creativecommons.org/licenses/by-nc/3.0/>。
-- 花密原项目：<https://flowerpassword.com>。
+## 8. 与本机自动化的关系
 
-### 原作者免责声明
+- 源自动化 `aut_26fc224d3001Kc1dE06i223p2j`（「Rune 稳定版 3 日监控」，cron `0 9 */3 * *`，`Asia/Shanghai`）是追踪任务的原始载体，首轮为手动执行、`runCount=0`，尚未触发。
+- 新系统把定时调度、数据落盘、通知发送与确定性判定迁到 gz cron；本机自动化在 gz 首轮实跑通过后**暂停不删除**（`automation.pause`），保留恢复路径（`automation.resume`），其职责由 gz 调度接替。
+- 原任务目录 `~/Documents/opencode/tasks/2026-12-13-bark-rune-watch/` 保留归档，`tasks/CURRENT` 保持 `2026-12-13-bark-rune-watch` 不变。
+- 顺序：gz cron 先落地并手动实跑通过，再暂停本机自动化；不删除、不改 `CURRENT`。
 
-> 成品效果（含安全性）没有保证，请谨慎使用。
+## 9. 数据来源与免责声明
+
+- 版本与发布状态信息来自 GitHub（`anomalyco/opencode`、`anomalyco/opencode-rune` 的 Releases / Tags 与 `stable.json`），变化快；判定依据仅为自动化辅助，**下载前请复核官方发布页与校验信息**。
+- 官方发布口径：`docs/releasing.md` 写明 "dev is the only desktop channel. There is no stable channel."；首版追踪时最新版本为 `v0.0.0-dev-610`，`stable.json` 返回 404。
+- 上游 PR `anomalyco/opencode#70557` 仍 open（"Hold merge until v2.6.0 Rune rollout begins."，灰度 5% → 100%）；灰度估算非官方承诺。
+- 本系统不下载安装包、不做自动升级；成品效果没有保证，请谨慎使用。

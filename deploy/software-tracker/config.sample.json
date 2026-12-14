@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "software": [
+    {
+      "id": "opencode-rune",
+      "name": "OpenCode Rune（桌面端）",
+      "repo": "anomalyco/opencode-rune",
+      "tracking_target": "桌面稳定版",
+      "judge": {
+        "rule": "主仓 anomalyco/opencode 出现非 prerelease 的 v2.6.0 或更高版本，且 anomalyco/opencode-rune 发布非 dev-* 标签或 stable.json 上线，判定为「已发布」；否则为「未发布」。",
+        "fallback": "ai_research"
+      },
+      "notify": {
+        "channel": "bark",
+        "script": "/home/ubuntu/bark-notify/notify.sh"
+      },
+      "status": "active"
+    }
+  ]
+}

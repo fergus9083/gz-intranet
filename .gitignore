@@ -5,3 +5,12 @@
 *.crt
 *.pem
 .DS_Store
+
+# 软件追踪系统：真实数据与日志只在 gz 本地，不进公开仓库
+config.json
+status.json
+history.json
+监控执行日志.md
+*.log
+
+# 说明：deploy/software-tracker/*.sample.json 为评审/落地样例，不受上述规则排除

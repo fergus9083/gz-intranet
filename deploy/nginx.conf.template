@@ -1,8 +1,9 @@
-# gz-intranet —— Tailscale 内网站点 nginx 配置模板
+# gz-intranet —— Tailscale 内网站点 nginx 配置模板（含软件追踪系统）
 # 部署位置：/etc/nginx/sites-available/gz-intranet
 # 启用方式：sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet
 # 旧站点配置 sites-enabled/guiyang 需移除；公网端口不再监听。
-# 本模板不含任何私钥或 token；证书由 tailscale cert 签发到 /etc/ssl/。
+# 本模板不含任何证书私钥或推送凭证；证书由 tailscale cert 签发到 /etc/ssl/。
+# 软件追踪数据留在 /home/ubuntu/software-tracker/，仅以只读 alias 暴露 status.json 与 history.json。
 
 server {
     listen 100.121.159.73:443 ssl;
@@ -20,4 +21,13 @@ server {
 
     location / { try_files $uri $uri/ =404; }
     location ~ /\.(?!well-known) { deny all; }
+
+    # 软件追踪系统：gz 本地数据目录的只读映射（S5）
+    # 仅 status.json 与 history.json 可读；config.json 与 .md/.conf 显式 deny 返回 403。
+    location /software-tracker/data/ {
+        alias /home/ubuntu/software-tracker/;
+        allow all;
+        location ~ (config\.json|\.md|\.conf)$ { deny all; }
+        try_files $uri =404;
+    }
 }

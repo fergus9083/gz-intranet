@@ -1,0 +1,11 @@
+[
+  {
+    "time": "2026-12-13T22:17:41+08:00",
+    "software": "OpenCode Rune（桌面端）",
+    "result": "未发布",
+    "version": "v0.0.0-dev-610",
+    "link": "https://github.com/anomalyco/opencode-rune/releases",
+    "push": "HTTP:200 code:200",
+    "evidence": "主仓 Releases/Tags 最新 v2.5.1；Rune 全部 dev-*；stable.json 404；PR #70557 open"
+  }
+]

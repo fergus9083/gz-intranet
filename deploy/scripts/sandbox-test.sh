@@ -106,6 +106,21 @@ check_file "$BASE_ROOT/_astro/old.css" "回滚恢复旧资源"
 check_absent "$BASE_ROOT/_astro/new.abc123.css" "回滚移除部署新增资源"
 check_eq "$old_snapshot" "$(snapshot "$OLD_ROOT")" "回滚后旧侧仍零改动"
 
+echo "== 2b. 回滚目标不能是备份根 =="
+if run_rollback "$BACKUP_ROOT" >/dev/null 2>&1; then
+  fail "回滚目标为备份根时应拒绝"
+fi
+ok "回滚目标为备份根时被拒绝"
+latest_target=$(readlink "$BACKUP_ROOT/latest")
+rm -f "$BACKUP_ROOT/latest"
+ln -s . "$BACKUP_ROOT/latest"
+if run_rollback >/dev/null 2>&1; then
+  fail "latest 指向备份根自身时应拒绝"
+fi
+ok "latest 指向备份根自身时被拒绝"
+rm -f "$BACKUP_ROOT/latest"
+ln -s "$latest_target" "$BACKUP_ROOT/latest"
+
 echo "== 3. nginx -t 失败自动回滚 =="
 touch "$FAIL_NGINX_TEST"
 printf 'broken v3\n' >"$DIST_DIR/index.html"
@@ -133,6 +148,13 @@ if env BASE_ROOT="$SANDBOX/var/www/base-link" BACKUP_ROOT="$SANDBOX/var/backups/
 fi
 ok "BASE_ROOT 是符号链接时被拒绝"
 
+echo "== 4c. 护栏：拒绝 BACKUP_ROOT 是旧侧祖先 =="
+if env BASE_ROOT="$SANDBOX/other/base" BACKUP_ROOT="$SANDBOX/var/www" \
+  LEGACY_ROOT="$OLD_ROOT" DIST_DIR="$DIST_DIR" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+  fail "BACKUP_ROOT 是旧侧祖先时应拒绝"
+fi
+ok "BACKUP_ROOT 是旧侧祖先时被拒绝"
+
 echo "== 5. 首次部署（新侧不存在）回滚为空基线 =="
 OLD_ROOT=$SANDBOX/empty/html
 BASE_ROOT=$SANDBOX/empty/base
@@ -157,6 +179,15 @@ if run_rollback >/dev/null 2>&1; then
   fail "没有备份时 rollback.sh 应返回非 0"
 fi
 ok "无备份时 rollback.sh 返回非 0"
+
+echo "== 7. 文档命令形态 =="
+DEPLOY_MD="$SCRIPT_DIR/../DEPLOY.md"
+grep -q "ssh gz 'sudo env DIST_DIR=" "$DEPLOY_MD" || fail "DEPLOY.md 缺少 ssh gz 'sudo env DIST_DIR= 形式"
+ok "DEPLOY.md 使用 sudo env DIST_DIR= 形式"
+if grep -q "ssh gz 'sudo DIST_DIR=" "$DEPLOY_MD"; then
+  fail "DEPLOY.md 仍有 sudo DIST_DIR= 形式（默认 sudoers env_reset 会丢变量）"
+fi
+ok "DEPLOY.md 无 sudo DIST_DIR= 形式"
 
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

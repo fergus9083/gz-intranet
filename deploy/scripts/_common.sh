@@ -105,8 +105,8 @@ validate_paths() {
   if same_or_inside "$cbackup" "$cbase" || same_or_inside "$cbase" "$cbackup"; then
     die "BACKUP_ROOT 与 BASE_ROOT 不能互相包含：BASE_ROOT=$base($cbase) BACKUP_ROOT=$backup($cbackup)"
   fi
-  if same_or_inside "$cbackup" "$clegacy"; then
-    die "BACKUP_ROOT 不能位于旧侧之内：BACKUP_ROOT=$backup($cbackup) LEGACY_ROOT=$legacy($clegacy)"
+  if same_or_inside "$cbackup" "$clegacy" || same_or_inside "$clegacy" "$cbackup"; then
+    die "BACKUP_ROOT 与旧侧 LEGACY_ROOT 不能互相包含：BACKUP_ROOT=$backup($cbackup) LEGACY_ROOT=$legacy($clegacy)"
   fi
 }
 

@@ -240,7 +240,7 @@ rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
 在 gz 上执行（脚本来自仓库 checkout；`dist/` 不入库）：
 
 ```bash
-ssh gz 'sudo DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
 ```
 
 `deploy.sh` 依次执行：
@@ -279,7 +279,7 @@ ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
 
 ```bash
 bash -n deploy/scripts/*.sh          # 无输出，语法通过
-bash deploy/scripts/sandbox-test.sh  # 21 项断言全部通过
+bash deploy/scripts/sandbox-test.sh  # 26 项断言全部通过
 ```
 
 沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
@@ -298,6 +298,9 @@ PASS 回滚恢复入口页
 PASS 回滚恢复旧资源
 PASS 回滚移除部署新增资源
 PASS 回滚后旧侧仍零改动
+== 2b. 回滚目标不能是备份根 ==
+PASS 回滚目标为备份根时被拒绝
+PASS latest 指向备份根自身时被拒绝
 == 3. nginx -t 失败自动回滚 ==
 PASS nginx -t 失败时 deploy.sh 返回非 0
 PASS 失败部署已自动回滚
@@ -307,14 +310,19 @@ PASS 失败部署后旧侧仍零改动
 PASS BASE_ROOT 与旧侧重叠时被拒绝
 == 4b. 护栏：拒绝符号链接的新侧 ==
 PASS BASE_ROOT 是符号链接时被拒绝
+== 4c. 护栏：拒绝 BACKUP_ROOT 是旧侧祖先 ==
+PASS BACKUP_ROOT 是旧侧祖先时被拒绝
 == 5. 首次部署（新侧不存在）回滚为空基线 ==
 PASS 首次部署上线
 PASS 空基线回滚清空新侧
 PASS 空基线回滚不动旧侧
 == 6. 无备份时回滚报错 ==
 PASS 无备份时 rollback.sh 返回非 0
+== 7. 文档命令形态 ==
+PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
+PASS DEPLOY.md 无 sudo DIST_DIR= 形式
 
-全部通过：21 项断言
+全部通过：26 项断言
 ```
 
 > 备份会随时间累积（默认不自动清理）。确认无需保留的旧备份后，由运维在 `BACKUP_ROOT` 内手工删除；不要在站点根内清理。

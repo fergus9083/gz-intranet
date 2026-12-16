@@ -71,10 +71,15 @@ main() {
   validate_paths "$BASE_ROOT" "$BACKUP_ROOT" "$LEGACY_ROOT"
   require_root_or_sandbox "$DEFAULT_BASE_ROOT" "$DEFAULT_BACKUP_ROOT"
 
-  local backup_dir info start elapsed
+  local backup_dir info start elapsed cbackup_dir cbackup_root
   backup_dir=$(resolve_backup "${1:-}")
-  same_or_inside "$backup_dir" "$BACKUP_ROOT" ||
+  cbackup_dir=$(canonical_path "$backup_dir")
+  cbackup_root=$(canonical_path "$BACKUP_ROOT")
+  same_or_inside "$cbackup_dir" "$cbackup_root" ||
     die "备份目录必须位于 BACKUP_ROOT 之内：$backup_dir（BACKUP_ROOT=$BACKUP_ROOT）"
+  if [ "$cbackup_dir" = "$cbackup_root" ]; then
+    die "回滚目标不能是备份根本身：$backup_dir（会连带 latest 与所有历史备份）"
+  fi
   [ -d "$backup_dir" ] || die "备份目录不存在：$backup_dir"
   info="$backup_dir.info"
 

@@ -228,13 +228,13 @@ acquire_lock() {
   while ! mkdir "$lock_dir" 2>/dev/null; do
     pid=$(cat "$lock_dir/pid" 2>/dev/null || true)
     if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-      log "清理失效锁：$lock_dir（持有者 pid $pid 已不在）"
+      log "清理失效锁：${lock_dir}（持有者 pid $pid 已不在）"
       rm -rf "$lock_dir"
       continue
     fi
     waited=$((waited + 1))
     if [ "$waited" -ge 300 ]; then
-      die "等待部署锁超时：$lock_dir（持有者 pid ${pid:-未知}）"
+      die "等待部署锁超时：${lock_dir}（持有者 pid ${pid:-未知}）"
     fi
     sleep 0.2 2>/dev/null || sleep 1
   done

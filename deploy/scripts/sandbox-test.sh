@@ -317,6 +317,7 @@ RB=$SANDBOX/rbfail
 mkdir -p "$RB/base" "$RB/backup/20261216-000000" "$RB/legacy"
 printf 'live\n' >"$RB/base/index.html"
 printf 'old\n' >"$RB/backup/20261216-000000/index.html"
+printf 'TIMESTAMP=20261216-000000\nBASE_ROOT=%s\nEMPTY_BASE=0\n' "$RB/base" >"$RB/backup/20261216-000000.info"
 ln -s 20261216-000000 "$RB/backup/latest"
 touch "$FAIL_NGINX_TEST"
 if env BASE_ROOT="$RB/base" BACKUP_ROOT="$RB/backup" LEGACY_ROOT="$RB/legacy" \
@@ -336,6 +337,92 @@ if grep -q "sudo DIST_DIR=" "$SCRIPT_DIR/deploy.sh"; then
 fi
 ok "deploy.sh 无 sudo DIST_DIR= 形式"
 
+echo "== 14. /bin/bash 3.2：失效锁（pid 已死）被清理并继续部署 =="
+BASH32=/bin/bash
+SL=$SANDBOX/stalelock
+mkdir -p "$SL/base" "$SL/backup/.deploy.lock" "$SL/dist" "$SL/legacy"
+printf 'old\n' >"$SL/base/index.html"
+printf 'new\n' >"$SL/dist/index.html"
+printf '999999\n' >"$SL/backup/.deploy.lock/pid"
+if kill -0 999999 2>/dev/null; then
+  fail "测试前提不成立：pid 999999 仍存在"
+fi
+if env BASE_ROOT="$SL/base" BACKUP_ROOT="$SL/backup" LEGACY_ROOT="$SL/legacy" \
+  DIST_DIR="$SL/dist" NGINX_BIN="skip" "$BASH32" "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+  ok "/bin/bash 下失效锁被清理并继续部署"
+else
+  fail "/bin/bash 下失效锁应被清理并继续部署"
+fi
+check_eq "new" "$(cat "$SL/base/index.html")" "失效锁清理后部署成功"
+check_absent "$SL/backup/.deploy.lock" "失效锁已删除"
+
+echo "== 14b. /bin/bash 3.2：等待超时消息（持有者存活） =="
+TO=$SANDBOX/timeoutlock
+mkdir -p "$TO/base" "$TO/backup/.deploy.lock" "$TO/dist" "$TO/legacy" "$TO/bin"
+printf 'old\n' >"$TO/base/index.html"
+printf 'new\n' >"$TO/dist/index.html"
+printf '%s\n' "$$" >"$TO/backup/.deploy.lock/pid"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$TO/bin/sleep"
+chmod +x "$TO/bin/sleep"
+to_rc=0
+to_err=$(env PATH="$TO/bin:$PATH" BASE_ROOT="$TO/base" BACKUP_ROOT="$TO/backup" LEGACY_ROOT="$TO/legacy" \
+  DIST_DIR="$TO/dist" NGINX_BIN="skip" "$BASH32" "$SCRIPT_DIR/deploy.sh" 2>&1) || to_rc=$?
+[ "$to_rc" -ne 0 ] || fail "锁被存活进程占用时应等待超时失败"
+ok "锁被存活进程占用时超时失败"
+case "$to_err" in
+*"等待部署锁超时"*) ok "超时消息正常输出（bash 3.2 下无 unbound variable）" ;;
+*) fail "超时消息缺失或崩溃：$to_err" ;;
+esac
+check_file "$TO/backup/.deploy.lock/pid" "持有者存活时锁被保留"
+
+echo "== 15. 备份 rsync 失败：中止且不留下可被 rollback 选中的备份 =="
+if [ "$(id -u)" -eq 0 ]; then
+  echo "SKIP 备份 rsync 失败（root 可读 chmod 000 文件，构造不出失败）"
+else
+  BF=$SANDBOX/backupfail
+  mkdir -p "$BF/base" "$BF/backup" "$BF/dist" "$BF/legacy"
+  printf 'keep\n' >"$BF/base/keep.txt"
+  printf 'secret\n' >"$BF/base/secret.txt"
+  chmod 000 "$BF/base/secret.txt"
+  printf 'new\n' >"$BF/dist/index.html"
+  bf_rc=0
+  env BASE_ROOT="$BF/base" BACKUP_ROOT="$BF/backup" LEGACY_ROOT="$BF/legacy" \
+    DIST_DIR="$BF/dist" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1 || bf_rc=$?
+  chmod 644 "$BF/base/secret.txt"
+  [ "$bf_rc" -ne 0 ] || fail "备份 rsync 失败时 deploy.sh 应返回非 0"
+  ok "备份 rsync 失败时 deploy.sh 返回非 0"
+  check_absent "$BF/backup/latest" "备份失败不更新 latest"
+  check_eq "" "$(ls -A "$BF/backup" 2>/dev/null || true)" "备份失败不留下半截备份目录"
+  if env BASE_ROOT="$BF/base" BACKUP_ROOT="$BF/backup" LEGACY_ROOT="$BF/legacy" \
+    NGINX_BIN="skip" bash "$SCRIPT_DIR/rollback.sh" >/dev/null 2>&1; then
+    fail "备份失败后无参 rollback 不应选中半截备份"
+  fi
+  ok "备份失败后无参 rollback 被拒绝"
+  check_eq "keep" "$(cat "$BF/base/keep.txt")" "备份失败后新侧内容未被回滚改动"
+  check_file "$BF/base/secret.txt" "备份失败后新侧 secret.txt 仍在"
+fi
+
+echo "== 16. rollback 拒绝缺 .info 的备份 =="
+MI=$SANDBOX/missinginfo
+mkdir -p "$MI/base" "$MI/backup/20261216-000000" "$MI/legacy"
+printf 'live\n' >"$MI/base/index.html"
+printf 'stale\n' >"$MI/backup/20261216-000000/index.html"
+if env BASE_ROOT="$MI/base" BACKUP_ROOT="$MI/backup" LEGACY_ROOT="$MI/legacy" \
+  NGINX_BIN="skip" bash "$SCRIPT_DIR/rollback.sh" >/dev/null 2>&1; then
+  fail "无参 rollback 不应自动选中缺 .info 的备份"
+fi
+ok "无参 rollback 跳过缺 .info 的备份"
+check_eq "live" "$(cat "$MI/base/index.html")" "缺 .info 的备份未被恢复进新侧"
+mi_rc=0
+mi_out=$(env BASE_ROOT="$MI/base" BACKUP_ROOT="$MI/backup" LEGACY_ROOT="$MI/legacy" \
+  NGINX_BIN="skip" bash "$SCRIPT_DIR/rollback.sh" 20261216-000000 2>&1) || mi_rc=$?
+[ "$mi_rc" -ne 0 ] || fail "显式指定缺 .info 的备份也应被拒绝"
+ok "显式指定缺 .info 的备份被拒绝"
+case "$mi_out" in
+*"元数据"* | *"不完整"* | *".info"*) ok "拒绝时给出元数据缺失提示" ;;
+*) fail "拒绝时应提示元数据缺失（实际：${mi_out}）" ;;
+esac
+check_eq "live" "$(cat "$MI/base/index.html")" "显式拒绝后新侧仍为回滚前内容"
 
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

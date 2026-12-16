@@ -79,7 +79,11 @@ main() {
   if dir_has_entries "$BASE_ROOT"; then
     empty_base=0
     log "备份当前新侧：$BASE_ROOT → $backup_dir"
-    rsync -a --checksum "$BASE_ROOT"/ "$backup_dir"/
+    if ! rsync -a --checksum "$BASE_ROOT"/ "$backup_dir"/; then
+      # 失败时立刻删掉半截备份：它没有 .info，但也不能留在 BACKUP_ROOT 里。
+      rm -rf "$backup_dir"
+      die "备份当前新侧失败（rsync 非 0）：已删除半截备份 ${backup_dir}，latest 未更新，新侧未改动"
+    fi
   else
     log "当前新侧为空或不存在，记录空基线备份：$backup_dir"
   fi

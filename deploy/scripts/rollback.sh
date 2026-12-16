@@ -40,6 +40,25 @@ cleanup_rollback() {
   fi
 }
 
+# 备份完整性：备份目录存在，且同级 .info 元数据齐全
+# （TIMESTAMP / BASE_ROOT / EMPTY_BASE；EMPTY_BASE=0 时目录不得为空）。
+# 备份 rsync 中途失败留下的半截目录没有 .info，不得被自动或显式选中。
+backup_is_complete() {
+  local dir=$1 info=$1.info key empty
+  [ -d "$dir" ] || return 1
+  [ -f "$info" ] || return 1
+  for key in TIMESTAMP BASE_ROOT EMPTY_BASE; do
+    grep -q "^$key=" "$info" 2>/dev/null || return 1
+  done
+  empty=$(awk -F= '/^EMPTY_BASE=/{print $2; exit}' "$info")
+  case "$empty" in
+  0) dir_has_entries "$dir" || return 1 ;;
+  1) ;;
+  *) return 1 ;;
+  esac
+  return 0
+}
+
 newest_backup() {
   local d name newest=
   for d in "$BACKUP_ROOT"/*/; do
@@ -50,6 +69,7 @@ newest_backup() {
     20*) ;;
     *) continue ;;
     esac
+    backup_is_complete "$d" || continue
     if [ -z "$newest" ] || [[ "$name" > "$newest" ]]; then
       newest=$name
     fi
@@ -89,11 +109,18 @@ main() {
   cbackup_dir=$(canonical_path "$backup_dir")
   cbackup_root=$(canonical_path "$BACKUP_ROOT")
   same_or_inside "$cbackup_dir" "$cbackup_root" ||
-    die "备份目录必须位于 BACKUP_ROOT 之内：${backup_dir}（BACKUP_ROOT=$BACKUP_ROOT）"
+    die "备份目录必须位于 BACKUP_ROOT 之内：${backup_dir}（BACKUP_ROOT=${BACKUP_ROOT}）"
   if [ "$cbackup_dir" = "$cbackup_root" ]; then
     die "回滚目标不能是备份根本身：${backup_dir}（会连带 latest 与所有历史备份）"
   fi
   [ -d "$backup_dir" ] || die "备份目录不存在：$backup_dir"
+  if ! backup_is_complete "$backup_dir"; then
+    if [ -n "${1:-}" ]; then
+      die "指定的备份不完整（缺元数据 ${backup_dir}.info 或内容不全），拒绝回滚：${backup_dir}"
+    else
+      die "目标备份不完整（缺元数据 ${backup_dir}.info 或内容不全），拒绝回滚：${backup_dir}；请检查 latest 或显式指定完整备份"
+    fi
+  fi
   info="$backup_dir.info"
 
   log "回滚目标：$backup_dir"

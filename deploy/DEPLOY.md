@@ -1,6 +1,10 @@
 # 部署与恢复说明（软件追踪系统 / gz-intranet）
 
-本文件说明软件追踪系统在广州服务器（SSH alias `gz`，Tailscale IP `100.121.159.73`，域名 `gz-server.tail91d850.ts.net`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/gz-intranet.conf`，数据样例在 `deploy/software-tracker/`。
+本文件说明软件追踪系统在广州服务器（SSH alias `gz`，内网地址 `10.144.144.254`，主机名 `gz-server`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/gz-intranet.conf`，数据样例在 `deploy/software-tracker/`。
+
+> 访问地址（S7 实测，2026-12-16）：HTTP `http://10.144.144.254/`（80）；HTTPS `https://10.144.144.254:8443/` 或 `https://gz-server.tail91d850.ts.net:8443/`（8443，**不是 443**，服务器没有监听 443）。HTTP:80 当前直接提供站点，**不跳转 HTTPS**。
+>
+> 内网通道为 EasyTier（gz 的 `10.144.144.254` 在 `tun0`）；gz 上 Tailscale 服务未运行（`systemctl is-active tailscaled` → inactive，2026-12-16 实测）。历史文档里的 Tailscale 地址 `100.121.159.73` 已失效。
 
 本文件与数据样例、nginx 模板均**不含证书私钥与任何推送凭证**；Bark 凭证只以 gz 上 600 权限文件存在，经 `notify.sh` 调用，不写入任何文件、仓库、日志、网页或对话。
 
@@ -84,24 +88,27 @@ ssh gz 'chmod 644 /home/ubuntu/software-tracker/status.json /home/ubuntu/softwar
 
 ## 3. 安装 nginx 站点配置（含只读 alias）（S7）
 
-站点配置源是 `deploy/nginx/gz-intranet.conf`（同一 server 内新旧两侧 + 数据 alias；监听 `10.144.144.254:80` 与 `10.144.144.254:8443` / `10.1.0.8:8443`；HTTPS 在 8443，不是 443）。软件追踪系统的只读 alias 段如下（逐字）：
+站点配置源是 `deploy/nginx/gz-intranet.conf`（同一 server 内新旧两侧 + 数据 alias；监听 `10.144.144.254:80`、`10.144.144.254:8443 ssl` 与 `10.1.0.8:8443 ssl`；HTTPS 在 8443，不是 443）。软件追踪系统的只读 alias 段如下（与配置源逐字一致；deny 名单已在 S6/SEC-01 补齐）：
 
 ```nginx
 location /software-tracker/data/ {
     alias /home/ubuntu/software-tracker/;
     allow all;
-    location ~ (config\.json|\.md|\.conf)$ { deny all; }
+    location ~ (config\.json|\.md|\.conf|\.py|\.sh|\.log)$ { deny all; }
     try_files $uri =404;
 }
 ```
 
-安装 / 切换流程（完整顺序与 report-only 预演见 `deploy/nginx/csp-report-only.md`；**先部署新侧 `/var/www/base`，再切 nginx 配置**）。确认 gz 上的仓库 checkout 已含该配置（`ssh gz 'git -C /var/www/html pull'`），再把它安装为站点配置、停用旧配置，然后**校验并 restart**（用 restart 不用 reload，避免子项目一遇到过的旧配置未生效问题）：
+安装 / 切换流程（完整顺序与 report-only 预演见 `deploy/nginx/csp-report-only.md`；**先部署新侧 `/var/www/base`，再切 nginx 配置**）。
+
+> 不要为了更新这份配置而在 `/var/www/html` 里 `git pull`：那是旧侧站点根，部署流程不应写入旧侧（ADR 0003）。从开发机把钉死版本的配置传上去：
 
 ```bash
-ssh gz 'sudo cp /var/www/html/deploy/nginx/gz-intranet.conf /etc/nginx/sites-available/gz-intranet && \
+scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
+ssh gz 'sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet && \
         sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet && \
-        sudo rm -f /etc/nginx/sites-enabled/guiyang && \
-        sudo nginx -t && sudo systemctl restart nginx'
+        sudo nginx -t && sudo systemctl reload nginx'
+# reload 后行为异常时再 restart：sudo systemctl restart nginx
 ```
 
 复核：
@@ -109,14 +116,16 @@ ssh gz 'sudo cp /var/www/html/deploy/nginx/gz-intranet.conf /etc/nginx/sites-ava
 ```bash
 ssh gz 'sudo nginx -t'
 ssh gz 'sudo systemctl is-active nginx'   # 期望 active
-ssh gz 'sudo nginx -T 2>&1'               # 应含 listen 10.144.144.254:80;、listen …:8443 ssl; 与 location /software-tracker/data/、alias /home/ubuntu/software-tracker/
+ssh gz 'sudo nginx -T 2>&1' | grep -E 'listen|server_name|root /var/www|alias /home/ubuntu/software-tracker'
 ```
 
-配置源不含任何公网监听端口、公网域名或公网证书路径，只监听 Tailscale 地址。
+配置源不含任何公网监听端口、公网域名或公网证书路径；只在内网地址上监听（EasyTier `10.144.144.254` 与内网网卡 `10.1.0.8`）。
 
-### 3.1 tailnet 内验证只读白名单
+### 3.1 内网内验证只读白名单
 
-在 tailnet 内验证：`status.json` 与 `history.json` 返回 200；`config.json` 与 `监控执行日志.md` 返回 403。
+在同一内网（EasyTier）的设备上验证：`status.json` 与 `history.json` 返回 200；`config.json` 与 `监控执行日志.md` 返回 403。
+
+> 若 `gz-server.tail91d850.ts.net` 不能解析（2026-12-16 实测 NXDOMAIN），把下面 URL 的主机名换成 `10.144.144.254`。证书只签了域名（无 IP SAN），用 IP 时 `curl -k` 可用，但浏览器会提示名称不匹配。
 
 ```bash
 # 期望 200
@@ -184,22 +193,20 @@ automation.list()   # 复核 status 回到 active
 
 ## 6. 从仓库恢复部署（逆向步骤 / 换机或误删后）
 
-1. 准备环境：安装 nginx 与 Tailscale，确认 `ssh gz` 可免密登录、可免密 sudo，`gz-server.tail91d850.ts.net` 可解析。
-2. 拉取代码到网站根（**删除 `/var/www/html` 属破坏性操作，须发起人在场确认目录路径后执行**）：
+1. 准备环境：安装 nginx；先恢复内网通道（EasyTier），确认 `ssh gz` 可免密登录（当前内网地址 `10.144.144.254`）、可免密 sudo。`gz-server.tail91d850.ts.net` 只是证书域名，当前不一定可解析（2026-12-16 实测 NXDOMAIN），以 IP 地址为准。
+2. 拉取代码到旧侧网站根（**删除 `/var/www/html` 属破坏性操作，须发起人在场确认目录路径后执行**）：
    ```bash
    ssh gz 'sudo rm -rf /var/www/html && \
            sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html'
    ```
-   > 若目录已存在且只想更新，用 `ssh gz 'git -C /var/www/html pull'` 即可，不必删除。
-3. 签发 Tailscale HTTPS 证书（若尚未签发）：
-   ```bash
-   ssh gz 'cd /etc/ssl && sudo tailscale cert gz-server.tail91d850.ts.net'
-   ```
-4. 按第 3 步安装 `deploy/nginx/gz-intranet.conf`，`sudo nginx -t && sudo systemctl restart nginx`（restart 不用 reload）。
-5. 按第 1 步重建 `/home/ubuntu/software-tracker/` 与权限。**追踪数据不在仓库中**，需发起人从私有备份恢复 `config.json`、`status.json`、`history.json`、`监控执行日志.md` 后按 1.2 设权限；按第 2 节迁入初始历史。
-6. 按第 4 步重装 gz cron；按第 3.1 步复核只读白名单。
-7. 公网复核：公网 IP 的 80/443 应超时/拒绝；nginx 仍只监听 Tailscale 地址。域名 `suishouyiji.icu` 的 A/AAAA 记录由发起人在域名商处理（本流程不代做 DNS 操作）。
-8. 本机自动化保持 paused（若此前已暂停），不随恢复改动。
+   > 若目录已存在且只想更新，用 `ssh gz 'git -C /var/www/html pull'` 即可，不必删除。该 checkout 服务旧侧工具；新侧入口页不要从这里执行。
+3. 证书（HTTPS 8443 需要）：现有证书在 `/etc/ssl/gz-server.tail91d850.ts.net.{crt,key}`（CN=`gz-server.tail91d850.ts.net`，到期 2027-03-13）。`tailscale cert` 依赖 Tailscale，而 gz 上 `tailscaled` 当前未运行；续期方案待确认 [VERIFY]，见 `deploy/证书续期.md`。HTTP:80 不依赖证书。
+4. 按第 3 步安装 `deploy/nginx/gz-intranet.conf`，`sudo nginx -t && sudo systemctl reload nginx`（reload 异常时再 restart）。
+5. 恢复新侧入口页（**先部署新侧，再切配置**）：开发机 `npm ci && npm run build && npm run check:dist` → `rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/` → `ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'`。若 `/var/backups/gz-intranet-base/` 有备份，也可用 `rollback.sh <备份名>` 切回。
+6. 按第 1 步重建 `/home/ubuntu/software-tracker/` 与权限。**追踪数据不在仓库中**，需发起人从私有备份恢复 `config.json`、`status.json`、`history.json`、`监控执行日志.md` 后按 1.2 设权限；按第 2 节迁入初始历史。
+7. 按第 4 步重装 gz cron；按第 3.1 步复核只读白名单。
+8. 公网复核：公网 IP 的 80/443 应超时/拒绝；nginx 只监听内网地址（`10.144.144.254` 与 `10.1.0.8`）。域名 `suishouyiji.icu` 的 A/AAAA 记录由发起人在域名商处理（本流程不代做 DNS 操作）。
+9. 本机自动化保持 paused（若此前已暂停），不随恢复改动。
 
 ---
 
@@ -242,10 +249,10 @@ npm ci && npm run build && npm run check:dist
 rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
 ```
 
-在 gz 上执行（脚本来自仓库 checkout；`dist/` 不入库）：
+在 gz 上执行（脚本放在非站点目录；本次部署在 `/home/ubuntu/gz-deploy-scripts/`，是仓库 `deploy/scripts/` 的副本，`dist/` 不入库）：
 
 ```bash
-ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'
 ```
 
 `deploy.sh` 依次执行：
@@ -260,10 +267,10 @@ ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts
 
 ```bash
 # 回滚到最近一次备份
-ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh'
+ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh'
 
 # 回滚到指定备份（BACKUP_ROOT 下的目录名或绝对路径）
-ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
+ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh 20261216-101500'
 ```
 
 `rollback.sh` 从 `BACKUP_ROOT/latest`（或指定备份）用 rsync 切回 `/var/www/base`，再做 `nginx -t` + reload，并打印耗时（超过 300 秒告警）。静态产物只有入口页与哈希资源，恢复通常数秒，满足 5 分钟上限；旧侧 `/var/www/html` 全程不参与。
@@ -284,7 +291,7 @@ ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
 
 ```bash
 bash -n deploy/scripts/*.sh          # 无输出，语法通过
-bash deploy/scripts/sandbox-test.sh  # 69 项断言全部通过
+bash deploy/scripts/sandbox-test.sh  # 全部断言通过（当前树 113 项）
 ```
 
 沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
@@ -327,7 +334,17 @@ PASS 无备份时 rollback.sh 返回非 0
 PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
 PASS DEPLOY.md 无 sudo DIST_DIR= 形式
 
-全部通过：69 项断言（上方为第 1–7b 节节选；第 8–16 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释、bash 3.2 下的失效锁清理与超时消息、备份 rsync 失败清理、rollback 备份完整性、文档 lint）
+全部通过：113 项断言（上方为第 1–7 节节选；第 7b–18 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释、bash 3.2 下的失效锁清理与超时消息、备份 rsync 失败清理、rollback 备份完整性、文档 lint、data alias deny）
 ```
 
-> 备份会随时间累积（默认不自动清理）。确认无需保留的旧备份后，由运维在 `BACKUP_ROOT` 内手工删除；不要在站点根内清理。
+S7 在 gz（bash 5.3.9）上复跑同一脚本：114/114 通过（`S7-deploy.md` §6；当时的钉死树含一条条件式文档 lint）。root 下的两条 rsync 失败用例也在 gz 人工验证 PASS。本次文档改动后为 113 项，全部通过。
+
+### 7.6 备份与恢复
+
+| 备份对象 | 位置 | 说明 |
+| --- | --- | --- |
+| 新侧入口页 | `/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`（同级 `.info`，`latest` 符号链接） | `deploy.sh` 每次部署前自动备份；`rollback.sh` 切回 |
+| nginx 配置 | `/etc/nginx/backups/` | 手工备份；S7 的切换前配置为 `gz-intranet.pre-s7.20261216-212308` |
+| 旧侧与工具数据 | 不在本流程内 | `/var/www/html` 与各工具数据目录由运维另备；本流程从不写入旧侧 |
+
+恢复顺序：先确认 nginx 配置可用（`nginx -t`），再恢复新侧（`rollback.sh <备份名>`），最后按 `deploy/nginx/csp-report-only.md` §3.3 复核入口与六工具。备份会随时间累积且默认不自动清理；确认无用后由运维在 `BACKUP_ROOT` 内手工删除，不要在站点根内清理。

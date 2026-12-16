@@ -1,0 +1,17 @@
+# Docs / 文档索引
+
+> Working docs are Chinese-first (the operator is the main reader); the public README is bilingual, English first. 工作文档以中文为主（主要读者是运维者本人）；对外 README 为英中双语，英文在前。
+
+Diátaxis 分类：
+
+| 文档 | 类型 | 读者 | 内容 |
+| --- | --- | --- | --- |
+| [`../README.md`](../README.md) | tutorial / 门面 | 访客、新用户 | 项目是什么、快速开始、地址、部署入口 |
+| [`data-model.md`](data-model.md) | reference | 贡献者、运维 | `Tool` 模型与四个只读数据 alias |
+| [`how-to-add-a-tool.md`](how-to-add-a-tool.md) | how-to | 贡献者 | 接入新工具的步骤与自检 |
+| [`standards/`](standards/index.md) | reference | 贡献者 | 工具卡元数据标准 |
+| [`adr/`](adr/) | explanation | 新用户、贡献者 | 为什么选 Astro、CSP 策略、两侧部署拓扑 |
+| [`visual-verification.md`](visual-verification.md) | reference（历史验收） | 贡献者 | T6 视觉/可访问性证据与数值 |
+| [`screenshots/`](screenshots/) | reference | 访客 | 真实截图、Lighthouse 原始 JSON、生成命令 |
+| [`../deploy/DEPLOY.md`](../deploy/DEPLOY.md) | how-to | 运维 | 部署、备份、回滚、恢复 |
+| [`../deploy/nginx/csp-report-only.md`](../deploy/nginx/csp-report-only.md) | how-to | 运维 | CSP 预演、nginx 切换与配置回滚 |

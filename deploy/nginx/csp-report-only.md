@@ -2,6 +2,8 @@
 
 配套配置源：`deploy/nginx/gz-intranet.conf`。本文只给可照做的步骤，**不在本地执行**：本机没有 nginx、没有 sudo、也没有服务器访问权，全部服务器操作留到 S7 由发起人在场执行。
 
+> **状态（S8，2026-12-16）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。本文保留为下次变更的可执行流程。
+
 范围：同一 nginx server 内新旧两侧拓扑 + `map $uri $csp` 分级 CSP + 安全头 + `/_astro/` 长缓存。配置只引用证书路径，不含证书内容或私钥。
 
 ---
@@ -17,7 +19,8 @@
 | `/ai-radar/`、`/software-tracker/` | 不设例外，强制严格策略；上线前按第 2 节预演 |
 | `/birthday/` | 不新增豁免；`onsubmit` 是既有缺陷，只在 report-only 中记录 |
 | `/_astro/` | `Cache-Control: public, max-age=31536000, immutable`（该 location 内重复了全套安全头，避免 `add_header` 继承丢失） |
-| HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443，S7 实测后定） |
+| HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443）。S7 实测：80 直接 200 提供站点，不重定向；现状保留 |
+| HSTS | `Strict-Transport-Security` 由 server 级 `add_header` 在 80 与 8443 都发送。8443 不是 443，HSTS 不会把 `http://host:80` 自动升级到 8443；按现状保留头、不扩大承诺 |
 
 > 访问地址以实际 `listen` 为准（`deploy/nginx/gz-intranet.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
 
@@ -50,6 +53,8 @@ add_header Content-Security-Policy-Report-Only $csp_report_only always;
 
 `$csp_report_only` 为空时 nginx 不发送该响应头，所以不会影响其它路径。
 
+> 已知盲区：`/birthday/` 的 include 内各 location 自带 `add_header`（含 CSP），server 级的 Report-Only 头在这些 location 不会继承；S7 对 `/birthday/` 的「零违规」不构成 report-only 证据。`onsubmit` 缺陷留 S10。
+
 ### 2.2 校验并生效
 
 ```bash
@@ -72,6 +77,8 @@ sudo nginx -t && sudo systemctl reload nginx
 - `/birthday/`：`onsubmit` 的内联事件处理器预计会被 `script-src` 拦截，这是**既有缺陷**，只记录，**不为它放宽 `script-src`**。
 - 预演结束后**删除** 2.1 的两段临时内容，确认文件与仓库配置源一致（或直接进入第 3 节覆盖安装）。
 
+S7 实测（2026-12-16）：`/ai-radar/`（7 个视图切换 + 刷新）与 `/software-tracker/`（打开详情）零违规；`/birthday/` 只打开页面、未提交表单，且由于上述盲区不能作为证据。采集通路用注入探针自检过（能记录 `info` 级违规），不是采集失效。
+
 ---
 
 ## 3. 上线（切换为强制策略）
@@ -88,46 +95,46 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 3.1 备份与清场
 
-`sites-enabled/*` 会被 nginx 通配 include，**`.bak` 文件留在该目录会被当成第二个 server 块**，因此备份不能留在 `sites-enabled`。
+`sites-enabled/*` 会被 nginx 通配 include，**`.bak` 文件留在该目录会被当成第二个 server 块**，因此备份不能留在 `sites-enabled`，也不能放在会被 include 的目录。
 
 ```bash
-# sites-enabled 下的 .bak 会被 include 通配进来，先清理
-sudo rm -f /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16
+sudo mkdir -p /etc/nginx/backups
 
-# 现网配置备份（放 sites-available，不会被 include）
-sudo cp -a /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-available/gz-intranet.bak.2026-12-16
+# 若 sites-enabled 下存在 .bak：移出（不要只改扩展名留在原目录）
+if [ -e /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16 ]; then
+  sudo mv /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16 \
+          /etc/nginx/backups/gz-intranet.sites-enabled.bak.2026-12-16
+fi
+
+# 现网配置备份：放 /etc/nginx/backups（不会被 include），带时间戳
+sudo cp -a /etc/nginx/sites-available/gz-intranet \
+            /etc/nginx/backups/gz-intranet.pre-change.$(date +%Y%m%d-%H%M%S)
+ls -l /etc/nginx/backups/
 ```
+
+S7 实际留档：切换前配置 `gz-intranet.pre-s7.20261216-212308`、report-only 预演补丁 `gz-intranet.report-only-rehearsal.20261216-212626`、原 `.bak` 文件 `gz-intranet.sites-enabled.bak.2026-12-16`。
 
 ### 3.2 安装与校验
 
-配置源是仓库里的 `deploy/nginx/gz-intranet.conf`。gz 上的 checkout 在 `/var/www/html`，**可能落后于复核版本**（2026-12-16 复核时 gz 是 `5ca76d4`，连 `deploy/nginx/` 目录都没有）。先更新 checkout 并确认文件存在：
-
-```bash
-ssh gz 'sudo git -C /var/www/html pull'
-ssh gz 'ls -l /var/www/html/deploy/nginx/gz-intranet.conf'
-```
-
-若 gz 的 checkout 不能更新（或你不信任它的版本），改从开发机把复核过的配置传上去：
+配置源是仓库里的 `deploy/nginx/gz-intranet.conf`。**不要**在 gz 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
 
 ```bash
 scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
 ```
 
-然后安装（源路径二选一：gz checkout 或上一步传到 `/tmp` 的副本）：
+安装并校验（安装后核对两侧 sha256 一致）：
 
 ```bash
-# 方式一：gz checkout 里的配置（已更新到复核版本）
-sudo install -m 0644 /var/www/html/deploy/nginx/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
-# 方式二：开发机传到 /tmp 的配置
-# sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
+# 开发机
+scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
+shasum -a 256 deploy/nginx/gz-intranet.conf
 
+# gz（ssh gz 后执行）
+sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
 sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet
-
-# 确认没有多余站点文件（尤其 .bak）
-ls -l /etc/nginx/sites-enabled/
-
-# 必须通过后才能继续
-sudo nginx -t
+ls -l /etc/nginx/sites-enabled/          # 只应有 gz-intranet，无 .bak
+sudo nginx -t                           # 必须通过才能继续
+sha256sum /etc/nginx/sites-available/gz-intranet
 ```
 
 ### 3.3 生效与复核
@@ -138,7 +145,7 @@ sudo systemctl reload nginx
 sudo systemctl is-active nginx
 ```
 
-tailnet 内复核（在任一 tailnet 设备执行）：
+内网内复核（在任一内网设备执行；若域名不可解析，把 `gz-server.tail91d850.ts.net` 换成 `10.144.144.254`。证书只签了域名、无 IP SAN，用 IP 时 `curl -k` 可用，浏览器会提示名称不匹配）：
 
 ```bash
 # 入口页与哈希资源走新侧
@@ -160,47 +167,56 @@ curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/config.j
 curl -sI http://10.144.144.254/ | head -5
 ```
 
+S7 实测（2026-12-16，gz，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与三条 `style-src` 豁免逐条符合；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。
+
 ---
 
 ## 4. 回滚
 
-在清理备份之前，任何一步失败都可回滚：
+在清理备份之前，任何一步失败都可回滚。配置回滚（用 §3.1 的切换前备份；S7 实际为 `/etc/nginx/backups/gz-intranet.pre-s7.20261216-212308`）：
 
 ```bash
-sudo install -m 0644 /etc/nginx/sites-available/gz-intranet.bak.2026-12-16 /etc/nginx/sites-available/gz-intranet
+ls -l /etc/nginx/backups/                         # 选一份 gz-intranet.pre-* 备份
+sudo install -m 0644 /etc/nginx/backups/gz-intranet.pre-s7.20261216-212308 \
+                    /etc/nginx/sites-available/gz-intranet
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-回滚只涉及配置文件；新侧 `/var/www/base` 与旧侧 `/var/www/html` 都未被本次配置改动，无需动文件。
+回滚只涉及配置文件；新侧 `/var/www/base` 与旧侧 `/var/www/html` 都未被本次配置改动。若新侧内容本身有问题，用 `deploy/DEPLOY.md` §7.3 的 `rollback.sh` 单独回滚内容。
 
 ---
 
 ## 5. 清理
 
-验收通过（第 3.3 节全部符合预期）后再删除回滚副本：
+验收通过（第 3.3 节全部符合预期）后再删除不再需要的回滚副本。注意 `gz-intranet.pre-s7.*` 是配置回滚的最后一层保险，确认不再需要前不要删：
 
 ```bash
-sudo rm -f /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16
-sudo rm -f /etc/nginx/sites-available/gz-intranet.bak.2026-12-16
-ls -l /etc/nginx/sites-enabled/   # 不应再有 .bak
+ls -l /etc/nginx/backups/
+# 确认无用后再删，例如：
+# sudo rm -f /etc/nginx/backups/gz-intranet.sites-enabled.bak.2026-12-16
+ls -l /etc/nginx/sites-enabled/   # 不应有 .bak
 ```
 
 ---
 
-## 6. 待验证项（S7 登记）
+## 6. 待验证项（S7 登记，S8 回填）
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| `sudo nginx -t` | **待验证** | 本机无 nginx，未执行；只在 S7 的 gz 上验证 |
-| reload 后响应头 | **待验证** | 第 3.3 节 curl 清单 |
-| report-only 预演结果 | **待验证** | 第 2 节，需浏览器操作 |
-| HTTP:80 实际行为 | **待验证** | 保持现状不跳转，S7 实测后再定是否需要调整 |
-| HSTS 在 8443 的作用 | **待验证** | HSTS 只对默认 443 的升级有意义；8443 为非标准端口，按现状保留头、不扩大承诺 |
-| `/birthday/` 的 `onsubmit` | **已知缺陷** | report-only 记录，不新增 `script-src` 豁免 |
+| `sudo nginx -t` | **已验证（S7）** | gz nginx 1.30.4：安装后 syntax ok / test successful，无冲突警告（`S7-deploy.md` V18） |
+| reload 后响应头 | **已验证（S7）** | CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、HSTS 均在；`/_astro/` 为 immutable（V9–V12） |
+| report-only 预演结果 | **已验证（S7）** | `/ai-radar/`（7 视图 + 刷新）、`/software-tracker/` 零违规；`/birthday/` 未提交表单且有 snippet CSP 盲区，不作为证据（§2） |
+| HTTP:80 实际行为 | **已验证（S7）** | 直接 200 提供站点，**不跳转 HTTPS**；现状保留（V14） |
+| HSTS 在 8443 的作用 | **已验证头存在；作用有限** | 80 与 8443 响应均带 HSTS；8443 非 443，不会把 `http://host:80` 升级到 8443。按现状保留、不扩大承诺（V11） |
+| `/birthday/` 的 `onsubmit` | **已知缺陷（未修）** | 只在提交表单时触发；未放宽 `script-src`；留 S10 |
+
+> 结论：S7 登记项均已实测或有明确处置；唯一未关闭的是 `/birthday/` 的 `onsubmit` 既有缺陷。
 
 ---
 
-## 7. 本机静态校验记录（T3，2026-12-16）
+## 7. 本机静态校验记录（T3，2026-12-16，历史）
+
+> S7 已在 gz 上用真实 nginx 完成验证（§6）；以下是当时本机无 nginx 时的静态校验，保留作记录。
 
 本机没有 nginx 二进制，无法执行真正的语法检查；已做的静态校验：
 

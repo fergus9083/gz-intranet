@@ -1,150 +1,182 @@
-# gz-intranet · 内网导航基座
+# gz-intranet
+# 内网导航基座
 
-仅通过 Tailscale 内网访问的个人导航站基座：入口页列出六个工具，共享同一套页头、页脚与「深空仪表台 · 单点信号」视觉。基座用 Astro 7.5.2 构建纯静态 MPA，生产由 nginx 直出，零客户端运行时、严格 CSP、产物零内联零外链。
+A static, strict-CSP intranet portal for six self-hosted tools, built with Astro and served by nginx.
+用 Astro 构建、nginx 直出的六工具内网导航基座：严格 CSP、纯静态、零客户端运行时。
 
-- 访问：仅 tailnet 内设备可达。明文 HTTP：`http://10.144.144.254`（80）；HTTPS：`https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，不是 443）。
-- 六个工具：密码生成器、软件追踪、生日提醒、演唱会行程、Go 额度、AI 雷达。
-- 旧工具页面仍在旧侧 `/var/www/html`；基座只负责入口页与共享层，不重做各工具业务。
-
----
-
-## 1. 开发
-
-### 环境要求
-
-- Node **≥ 22.23.4**（`package.json` 的 `engines`；本机验证用 24.24.0），npm 随 Node 提供。
-- 用 npm：仓库只提交 `package-lock.json`，不要混用其它包管理器。
-
-### 安装与本地运行
-
-```bash
-npm ci        # 按 lockfile 安装
-npm run dev   # Astro 开发服务器（热更新）
-npm run preview  # 预览已构建的 dist/
-```
-
-### 目录结构
-
-```text
-src/
-├── pages/          路由与页面组合：index.astro（入口页）、tool-skeleton.astro（新工具模板）
-├── layouts/        BaseLayout.astro（<head>、共享页头页脚、引入 base-v2.css）
-├── components/     SiteHeader / SiteFooter / ToolGrid / ToolCard
-├── data/tools.ts   入口页工具卡的唯一数据源
-└── styles/base-v2.css  新基座样式与设计令牌
-scripts/check-dist.mjs  构建产物门禁（零内联、零外链）
-deploy/                 nginx 配置、部署/回滚脚本、DEPLOY.md
-docs/                   ADR、标准、接入指南、验收记录
-```
-
-### 开发约定
-
-- 页面只做路由与组合；共享层不含任何单个工具的业务逻辑。
-- 样式写在 `src/styles/base-v2.css`（或组件内普通 CSS）；不写内联 `style=`、不引外部字体或 CDN。
-- 工具卡数据只改 `src/data/tools.ts`，规则见 `docs/standards/base/tool-metadata.md`。
-- 旧侧 `assets/css/base.css` 保持不动；新样式另起 `base-v2.css`。
+![Desktop entry page with six tool cards / 桌面宽度下的入口页，六张工具卡](docs/screenshots/entry-desktop.png)
 
 ---
 
-## 2. 构建
+## What this is / 这是什么
+
+**English.** This repository is the shared front end of my personal intranet site: one entry page that links to six self-hosted tools, plus the layout, components, design tokens and deploy scripts those pages share. It exists because the old site was hand-written HTML with a single global stylesheet, and every new tool copied the same header and footer. The base now owns that shell, so adding a tool is one metadata entry.
+
+The six tools still live on the legacy side of the same nginx server (`/var/www/html`). This repository only owns the entry page (`/var/www/base`) and the shared layer, so a redesign here cannot touch a tool's business logic.
+
+**中文。** 本仓库是我个人内网站的共享前端：一个链接到六个自托管工具的入口页，加上这些页面共用的布局、组件、设计令牌与部署脚本。它存在的理由是旧站是手写 HTML + 一份全局样式表，每加一个工具就复制一遍页头页脚。现在基座负责这层外壳，接入一个工具只需一条元数据。
+
+六个工具仍在同一台 nginx 服务器的旧侧（`/var/www/html`）。本仓库只负责新侧入口页（`/var/www/base`）与共享层，所以这里改版不会碰到工具的业务逻辑。
+
+---
+
+## Features / 特性
+
+- **Static by design / 纯静态**：Astro 7.5.2 static MPA; production is nginx serving files, with no Node or SSR process. Node is only needed for development and build. Astro 7.5.2 静态多页；生产由 nginx 直出文件，无常驻 Node / SSR；Node 只用于开发与构建。
+- **Strict CSP / 严格 CSP**：the base paths send `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'`; only three documented legacy paths get `style-src 'unsafe-inline'`. 基座路径发送严格策略；只有三条有记录的旧路径放宽 `style-src`。
+- **Two-root deployment / 两侧部署**：new entry page in `/var/www/base`, legacy tools in `/var/www/html`, one nginx server. 新侧入口页在 `/var/www/base`，旧工具在 `/var/www/html`，同一个 nginx server。
+- **Safe deploys / 安全部署**：path guards, backups, `nginx -t` gate, automatic rollback, and a sandbox suite covering guards, rollback, locking and failure injection. 路径护栏、备份、`nginx -t` 门禁、失败自动回滚，沙箱测试覆盖护栏、回滚、锁与故障注入。
+- **Build gate / 构建门禁**：`npm run check:dist` rejects inline `<style>` / bare `<script>` / `on*=` / `style=` / `javascript:` and external URLs in the output. 检查产物中的内联与外链。
+- **Accessible and small / 可访问且轻量**：375 px layout without horizontal scroll, keyboard focus rings, Lighthouse accessibility 100; the entry page is about 2.3 KB gzipped. 375px 无横向滚动、键盘焦点环、Lighthouse 可访问性 100；入口页 gzip 约 2.3 KB。
+- **One data source / 单一数据源**：tool cards come only from `src/data/tools.ts`. 工具卡只来自 `src/data/tools.ts`。
+
+---
+
+## Quick start / 快速开始
+
+**Requirements / 环境要求**
+
+- Node **≥ 22.23.4** (`package.json` `engines`; verified with 24.24.0) / Node **≥ 22.23.4**（`package.json` 的 `engines`；本机用 24.24.0 验证）
+- npm is the canonical package manager (the repo commits `package-lock.json`; pnpm/yarn are not supported) / npm 是唯一支持的包管理器（仓库提交 `package-lock.json`；不支持 pnpm/yarn）
+
+**Install and run / 安装与运行**
 
 ```bash
 npm ci
-npm run build      # astro build → dist/
-npm run check:dist # 构建产物门禁
-npm test           # check-dist 自身的单元测试
+npm run dev -- --port 4321 --host 127.0.0.1
+# open http://127.0.0.1:4321/
 ```
 
-- `astro.config.mjs`：`output: 'static'`、`build.inlineStylesheets: 'never'`、`vite.build.assetsInlineLimit: 0`、`assetsDir: '_astro'`。样式一律输出为文件，资源落在 `/_astro/`。
-- `npm run check:dist` 扫描 `dist/` 下的 HTML/CSS，命中任一项即失败：`<style>` 块、无 `src` 的 `<script>`、`on*=`、`style=`、`javascript:`、`http(s)://` 外链、CSS 外部 `url()` / `@import`。目录不存在时返回 2。
-- 产物是纯静态文件，不需要常驻 Node / SSR 服务。
+**Build and test / 构建与测试**
+
+```bash
+npm run build       # astro build → dist/
+npm run check:dist  # build-output gate
+npm test            # unit tests for the gate itself
+```
+
+**Preview the build / 预览构建产物**
+
+```bash
+npm run preview -- --port 4322 --host 127.0.0.1
+# open http://127.0.0.1:4322/
+```
+
+These commands were run on 2026-12-16 (macOS, Node 24.24.0); `npm test` is 22/22 and `check:dist` reports 3 files (2 HTML, 1 CSS).
+以上命令已于 2026-12-16 在本机（macOS，Node 24.24.0）实际运行；`npm test` 22/22，`check:dist` 报告 3 个文件（2 HTML、1 CSS）。
 
 ---
 
-## 3. 部署
+## Access addresses / 访问地址
 
-### 拓扑：新旧两侧物理分离
-
-同一 nginx server 内两个物理根（见 `docs/adr/0003-two-root-deployment-topology.md`）：
-
-| 侧 | 根路径 | 提供内容 |
+| Service | URL | Notes |
 | --- | --- | --- |
-| 新侧 | `/var/www/base` | 只放入口页构建产物；仅由 `location = /` 与 `location ^~ /_astro/` 提供 |
-| 旧侧 | `/var/www/html` | 六个旧工具、`assets/css/base.css`、`/birthday/` 代理与四个数据 alias；部署/回滚**从不写入** |
+| HTTP | `http://10.144.144.254/`（80） | Primary address. Port 80 serves the site directly and does **not** redirect to HTTPS. 主地址；80 直接提供站点，**不跳转** HTTPS。 |
+| HTTPS | `https://10.144.144.254:8443/` | Port 8443; there is **no listener on 443**. The certificate is issued for the host name only (no IP SAN), so a browser will warn about a name mismatch on the IP address; `curl -k` is used in the runbooks. 8443；**没有** 443。证书只签了域名（无 IP SAN），用 IP 打开浏览器会提示名称不匹配；手册里的 curl 用 `-k`。 |
+| HTTPS (host name) | `https://gz-server.tail91d850.ts.net:8443/` | Same certificate. Use only if the name resolves on your device; on 2026-12-16 it did not resolve from the dev machine. 同一证书；域名能解析时可用，2026-12-16 本机实测不能解析。 |
 
-### 部署用户与权限
+> [!NOTE]
+> Neither address is reachable from the public internet; nginx only listens on intranet addresses. The intranet link is EasyTier (`gz` = `10.144.144.254`). Tailscale is no longer running on gz, so old `100.121.159.73` addresses in historical documents do not work.
+> 两个地址都不能从公网访问；nginx 只监听内网地址。内网通道是 EasyTier（`gz` = `10.144.144.254`）。gz 上 Tailscale 已不运行，历史文档里的 `100.121.159.73` 地址不可用。
 
-- 部署用户：具备 sudo 的运维用户；脚本必须以 root 运行（`sudo deploy/scripts/deploy.sh`）。
-- 两侧站点根均为 `root:root`，目录 `755`、文件 `644`；nginx 工作进程 `www-data` 只读，不能写。
-- 备份位置：`/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`，同级 `<备份>.info` 元数据，`latest` 指向最近一次备份。
+---
 
-### nginx 配置
+## Configuration / 配置
 
-- 配置源：`deploy/nginx/gz-intranet.conf`（严格 CSP、安全头、两侧拓扑）。
-- 上线、CSP report-only 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
+- **Tool cards / 工具卡**：edit `src/data/tools.ts` only. Rules: `docs/standards/base/tool-metadata.md`. 只改这个文件；规则见标准文档。
+- **Astro build / 构建**：`astro.config.mjs` sets `output: 'static'`, `inlineStylesheets: 'never'`, `assetsInlineLimit: 0`, `assetsDir: '_astro'`.
+- **Secrets / 密钥**：none for this base. `.env.example` documents that there are no environment-variable secrets; nginx only references certificate paths. 基座没有密钥；`.env.example` 说明无环境变量密钥，nginx 只引用证书路径。
+- **nginx**：`deploy/nginx/gz-intranet.conf` is the site config source. Deploy overrides (`DIST_DIR`, `BASE_ROOT`, `BACKUP_ROOT`, `LEGACY_ROOT`, `NGINX_BIN`) are listed in `deploy/DEPLOY.md` §7.4.
 
-### 一条命令部署
+---
 
-> **上线顺序：先部署新侧 `/var/www/base`（下面的 `deploy.sh`），再切换 nginx 配置（`deploy/nginx/csp-report-only.md` 第 3 节）。** 反向顺序会让 `/` 404（新配置的 `location = /` 直接读 `/var/www/base/index.html`）。
+## Deployment / 部署
 
-在开发机构建并传输产物到 gz 的非站点目录：
+Topology / 拓扑：
+
+| Side | Root | Serves |
+| --- | --- | --- |
+| New / 新侧 | `/var/www/base` | entry-page build output; only `location = /` and `location ^~ /_astro/` |
+| Legacy / 旧侧 | `/var/www/html` | six tools, `assets/css/base.css`, `/birthday/` proxy, four data aliases; deploy and rollback never write here |
+
+Prerequisites / 前置：SSH access to `gz`, sudo, the deploy scripts in `/home/ubuntu/gz-deploy-scripts/`, and a built `dist/`. Setup details are in `deploy/DEPLOY.md` §7. / 能 SSH 到 `gz`、有 sudo、gz 上有 `/home/ubuntu/gz-deploy-scripts/` 的部署脚本，以及已构建的 `dist/`；细节见 `deploy/DEPLOY.md` §7。
+
+Build on the dev machine, copy the output to a non-site directory on gz, then deploy:
 
 ```bash
 npm ci && npm run build && npm run check:dist
 rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'
 ```
 
-在 gz 上（仓库 checkout 处）执行：
+Roll back to the latest backup / 回滚到最近一次备份：
 
 ```bash
-ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
+ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh'
 ```
 
-`deploy.sh` 依次：路径护栏 → 备份当前新侧 → `rsync dist/` 到新侧 → 权限归一 → `nginx -t` 通过后 reload；校验或 reload 失败会自动回滚本次部署。完整步骤、可覆盖环境变量（`DIST_DIR` / `BASE_ROOT` / `BACKUP_ROOT` / `LEGACY_ROOT` / `NGINX_BIN`）见 `deploy/DEPLOY.md` 第 7 节。
+> [!IMPORTANT]
+> Deploy the new side **before** installing or switching nginx configuration. The new `location = /` reads `/var/www/base/index.html`; the reverse order makes `/` return 404.
+> **先部署新侧，再切换 nginx 配置。** 新配置的 `location = /` 直接读 `/var/www/base/index.html`；反序会让 `/` 404。
+
+Full runbook (backups, nginx install, rollback, restore) / 完整手册（备份、nginx 安装、回滚、恢复）：`deploy/DEPLOY.md`。CSP rehearsal and config rollback / CSP 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
 
 ---
 
-## 4. 回滚
+## Adding a tool / 接入新工具
 
-```bash
-# 回滚到最近一次备份
-ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh'
-
-# 回滚到指定备份（备份目录名或绝对路径）
-ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
-```
-
-- 只把新侧 `/var/www/base` 切回备份，再做 `nginx -t` + reload；旧侧全程不参与。
-- 静态产物体积小，通常数秒完成，要求 ≤5 分钟（脚本打印耗时，超时告警）。
-- 备份默认不自动清理；确认无用后由运维在 `/var/backups/gz-intranet-base/` 内手工删除，不要在站点根内清理。
-- 本地演练（不碰真实目录与 nginx）：
-
-```bash
-bash -n deploy/scripts/*.sh
-bash deploy/scripts/sandbox-test.sh
-```
+If the tool page already exists, add one `Tool` to `src/data/tools.ts`. If it does not, copy `src/pages/tool-skeleton.astro`, create the page, then register it. Step-by-step guide: `docs/how-to-add-a-tool.md`.
+工具页已存在时，只在 `src/data/tools.ts` 加一条 `Tool`；还没有页面时，从 `src/pages/tool-skeleton.astro` 复制新建，再登记。分步指南见 `docs/how-to-add-a-tool.md`。
 
 ---
 
-## 5. 接入新工具
+## FAQ / 常见问题
 
-先判断属于哪种情况：
+**Does HTTP redirect to HTTPS? / HTTP 会跳 HTTPS 吗？**
+No. Port 80 serves the site directly; HTTPS is on 8443, not 443. This is the current, documented state.
+不会。80 直接提供站点；HTTPS 在 8443 而不是 443。这是已记录的现状。
 
-1. **工具页已存在**（例如旧侧已有 `/foo/`）：只改 `src/data/tools.ts`，加一条 `Tool`，入口页即出现新卡。
-2. **工具还没有页面**：复制 `src/pages/tool-skeleton.astro` 为 `src/pages/<slug>.astro` 做页面，再登记 `tools.ts`；若该页要由新侧提供，还需在 nginx 配置里把该路径映射到 `/var/www/base`。
+**Why 8443? / 为什么是 8443？**
+That is the port nginx listens on for TLS in this deployment. Nothing listens on 443.
+这是本部署中 nginx 的 TLS 监听端口；443 没有监听。
 
-- 标准：`docs/standards/base/tool-metadata.md`——`src/data/tools.ts` 的 `Tool[]` 是唯一数据源；`id` 为 kebab-case、唯一且与路径段一致；`href` 为同源绝对路径。
-- 模板：`src/pages/tool-skeleton.astro`（复用 `BaseLayout` + 共享页头页脚）。
-- 可执行步骤、字段示例、样式位置与自检清单：`docs/how-to-add-a-tool.md`。
-- 接入通常不需要改 `BaseLayout`、共享组件或 `base-v2.css` 的令牌。
+**Where is the entry page? / 入口页在哪？**
+`/var/www/base` on gz, served by `location = /` and `location ^~ /_astro/`.
+在 gz 的 `/var/www/base`，由这两个 location 提供。
+
+**Where are the six tools? / 六个工具在哪？**
+`/var/www/html` on gz (legacy side), unchanged by this repository's deploy.
+在 gz 的 `/var/www/html`（旧侧），本仓库的部署不改动它。
+
+**Where are backups? / 备份在哪？**
+`/var/backups/gz-intranet-base/` (new side) and `/etc/nginx/backups/` (nginx config).
+新侧在 `/var/backups/gz-intranet-base/`，nginx 配置在 `/etc/nginx/backups/`。
+
+**`/` is 404 after a config switch. What now? / 切配置后 `/` 404 怎么办？**
+Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`deploy/nginx/csp-report-only.md` §4).
+立即补部署新侧（`deploy.sh`），或按 `deploy/nginx/csp-report-only.md` §4 回滚配置。
+
+**Something looks broken. Where do I look? / 出问题看哪里？**
+`sudo nginx -t`, `systemctl is-active nginx`, the nginx error log, and the deploy/rollback output.
+`sudo nginx -t`、`systemctl is-active nginx`、nginx 错误日志，以及部署/回滚脚本输出。
 
 ---
 
-## 相关文档
+## Project docs / 项目文档
 
-- `deploy/DEPLOY.md`：部署、回滚、旧工具运维与恢复步骤。
-- `deploy/nginx/csp-report-only.md`：nginx 上线 / CSP 预演 / 回滚。
-- `docs/standards/base/tool-metadata.md`：工具卡元数据标准。
-- `docs/how-to-add-a-tool.md`：接入新工具指南。
-- `docs/adr/`：架构决策记录（Astro 基座、CSP 策略、两侧部署拓扑）。
-- `docs/visual-verification.md`、`docs/screenshots/`：视觉与可访问性验收。
+- [`deploy/DEPLOY.md`](deploy/DEPLOY.md) — deployment, backup, rollback and restore runbook.
+- [`deploy/nginx/csp-report-only.md`](deploy/nginx/csp-report-only.md) — CSP rehearsal, nginx switch and config rollback.
+- [`docs/how-to-add-a-tool.md`](docs/how-to-add-a-tool.md) — add a tool in 5 minutes.
+- [`docs/data-model.md`](docs/data-model.md) — `Tool` model and read-only data endpoints.
+- [`docs/README.md`](docs/README.md) — documentation index (Diátaxis).
+- [`docs/adr/`](docs/adr/) — architecture decision records.
+- [`docs/standards/base/tool-metadata.md`](docs/standards/base/tool-metadata.md) — tool-card metadata standard.
+- [`docs/visual-verification.md`](docs/visual-verification.md) and [`docs/screenshots/`](docs/screenshots/) — visual and accessibility evidence.
+- [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`LICENSE`](LICENSE)
+
+---
+
+## License / 许可证
+
+License not declared yet; see [`LICENSE`](LICENSE). Third-party components keep their own licenses (Astro is MIT).
+许可证尚未确定，见 [`LICENSE`](LICENSE)。第三方组件沿用各自许可证（Astro 为 MIT）。

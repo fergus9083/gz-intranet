@@ -26,6 +26,7 @@
 - 正面：基座从一开始就无 inline；风险只集中在三条有记录的旧路径；不破坏旧工具。
 - 负面：旧路径仍有临时 `unsafe-inline` 样式豁免；需要维护豁免清单与迁移计划；`/birthday/` 的 `onsubmit` 是一个已存在的兼容问题。
 - 中性：nginx 头需要按 location / map 维护；部署后要 `curl -sI` 验证。
+- S7 实测（2026-12-16）：report-only 预演后已切强制策略；`/ai-radar/`、`/software-tracker/` 零违规，三条旧路径豁免与基座严格策略的响应头均符合。`/birthday/` 的 `onsubmit` 仍是已知缺陷（snippet 自带 CSP，report-only 覆盖不到）。
 
 ## 被否决的选项
 

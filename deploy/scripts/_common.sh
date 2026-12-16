@@ -6,9 +6,9 @@
 # 设计约束：所有写操作只允许落在 BASE_ROOT（新侧）与 BACKUP_ROOT（备份），
 # LEGACY_ROOT（旧侧 /var/www/html）只参与路径比较，脚本从不写入它。
 
-log() { printf '[%s] %s\n' "-e" "$*"; }
+log() { printf '[%s] %s\n' "${LOG_TAG:-intranet-nav}" "$*"; }
 die() {
-  printf '[%s] 错误：%s\n' "-e" "$*" >&2
+  printf '[%s] 错误：%s\n' "${LOG_TAG:-intranet-nav}" "$*" >&2
   exit 1
 }
 

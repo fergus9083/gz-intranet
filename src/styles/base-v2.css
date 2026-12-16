@@ -1,0 +1,234 @@
+/* 新基座样式入口：深空仪表台 · 单点信号。
+   只服务入口页与共享层；不覆盖旧 assets/css/base.css。 */
+
+:root {
+  /* 配色令牌 */
+  --bg: #0b0e14;
+  --panel: #141a26;
+  --border: #2a3446;
+  --text: #e8edf7;
+  --text-muted: #9fb0c9;
+  --accent: #5bd6ff;
+  --accent-2: #ffb454;
+  --success: #7ee787;
+  --danger: #ff7b72;
+  --grid-line: rgba(91, 214, 255, 0.06);
+
+  /* 间距：8 / 13 / 21 循环；区块 48，卡内 12 */
+  --space-1: 8px;
+  --space-2: 13px;
+  --space-3: 21px;
+  --section-gap: 48px;
+  --card-gap: 12px;
+
+  /* 字体：仅系统栈，无字体文件或外链字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --radius: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+}
+
+/* 统一焦点环；全站不抹掉默认焦点样式。 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* 页头：细网格只铺这一带，卡片区不铺。 */
+.masthead {
+  padding: var(--space-3) 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: 0 0;
+}
+
+.masthead-title {
+  margin: 0 0 var(--space-1);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.masthead-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 全页唯一一处非对称：页头右下约 3/4 宽度处的琥珀信号徽标。 */
+.signal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: max-content;
+  margin: var(--space-2) 25% 0 auto;
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.signal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 3px rgba(255, 180, 84, 0.14);
+}
+
+.signal-label {
+  color: var(--accent-2);
+}
+
+/* 工具区 */
+.tools {
+  margin-top: var(--section-gap);
+}
+
+.section-title {
+  margin: 0 0 var(--space-1);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.section-lead {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* 桌面自适应网格；375px 时由下方媒体查询收成单列。 */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-grid-item {
+  display: flex;
+  min-width: 0;
+}
+
+/* 面板卡：1px 发丝边框 + 12px 圆角 + 20–22px 内边距。 */
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  width: 100%;
+  min-height: 96px;
+  padding: 20px 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.tool-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.tool-card:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.tool-card-title {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tool-card-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 页脚 */
+.site-footer {
+  margin-top: var(--section-gap);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.site-footer-text {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .masthead {
+    padding: var(--space-3) 18px;
+  }
+
+  .tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-card {
+    transition: none;
+  }
+
+  .tool-card:hover,
+  .tool-card:focus-visible {
+    transform: none;
+  }
+}

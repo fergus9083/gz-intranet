@@ -1,0 +1,20 @@
+---
+import type { Tool } from '../data/tools';
+import ToolCard from './ToolCard.astro';
+
+interface Props {
+  tools: Tool[];
+}
+
+const { tools } = Astro.props;
+---
+
+<ul class="tool-grid">
+  {
+    tools.map((tool) => (
+      <li class="tool-grid-item">
+        <ToolCard tool={tool} />
+      </li>
+    ))
+  }
+</ul>

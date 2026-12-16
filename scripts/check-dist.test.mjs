@@ -59,6 +59,58 @@ test('CSS 外部 url() 失败', () => {
   assert.equal(run({ '_astro/x.css': 'body{background:url(https://cdn.example/x.png)}' }).code, 1);
 });
 
+test('协议相对 //host 外链失败', () => {
+  assert.equal(run({ 'index.html': '<script src="//cdn.example.com/x.js"></script>' }).code, 1);
+});
+
+test('srcset 外链失败', () => {
+  assert.equal(run({ 'index.html': '<img srcset="https://cdn.example/x.png 1x, /a.png 2x">' }).code, 1);
+});
+
+test('meta refresh 外链失败', () => {
+  assert.equal(run({ 'index.html': '<meta http-equiv="refresh" content="0;url=https://cdn.example/x">' }).code, 1);
+});
+
+test('object data 外链失败', () => {
+  assert.equal(run({ 'index.html': '<object data="https://cdn.example/x.swf"></object>' }).code, 1);
+});
+
+test('form action 外链失败', () => {
+  assert.equal(run({ 'index.html': '<form action="https://cdn.example/post"></form>' }).code, 1);
+});
+
+test('iframe src 外链失败', () => {
+  assert.equal(run({ 'index.html': '<iframe src="https://cdn.example/frame"></iframe>' }).code, 1);
+});
+
+test('base href 外链失败', () => {
+  assert.equal(run({ 'index.html': '<base href="https://cdn.example/">' }).code, 1);
+});
+
+test('HTML 实体编码的 https 外链失败', () => {
+  assert.equal(run({ 'index.html': '<a href="https&#58;//cdn.example/x">x</a>' }).code, 1);
+});
+
+test('HTML 实体编码的 javascript: 失败', () => {
+  assert.equal(run({ 'index.html': '<a href="javascript&#58;alert(1)">x</a>' }).code, 1);
+});
+
+test('属性值前有空白的外链失败', () => {
+  assert.equal(run({ 'index.html': '<a href="  https://cdn.example/x">x</a>' }).code, 1);
+});
+
+test('CSS 协议相对 url() 失败', () => {
+  assert.equal(run({ '_astro/x.css': 'body{background:url(//cdn.example/x.png)}' }).code, 1);
+});
+
+test('CSS @import https 失败', () => {
+  assert.equal(run({ '_astro/x.css': '@import "https://cdn.example/x.css";' }).code, 1);
+});
+
+test('CSS @import 协议相对失败', () => {
+  assert.equal(run({ '_astro/x.css': '@import url(//cdn.example/x.css);' }).code, 1);
+});
+
 test('目录不存在返回 2', () => {
   const res = spawnSync(process.execPath, [script, join(tmpdir(), 'definitely-not-there-xyz')], { encoding: 'utf8' });
   assert.equal(res.status, 2);

@@ -12,14 +12,129 @@ const HTML_CHECKS = [
   { re: /<script(?![^>]*\bsrc\s*=)[^>]*>/i, label: '无 src 的内联 <script>' },
   { re: /\son[a-z]+\s*=/i, label: 'on* 事件属性' },
   { re: /\sstyle\s*=/i, label: 'style= 属性' },
-  { re: /javascript:/i, label: 'javascript: URL' },
-  { re: /(?:src|href)\s*=\s*["']?https?:\/\//i, label: 'http(s):// 外链' },
 ];
 
-const CSS_CHECKS = [
-  { re: /url\(\s*["']?https?:\/\//i, label: 'CSS 外部 url()' },
-  { re: /@import\s+(?:url\()?\s*["']?https?:\/\//i, label: 'CSS 外部 @import' },
-];
+// 会携带 URL 的属性；srcset 单独拆成多个候选。
+const URL_ATTRS = new Set(['src', 'href', 'data', 'action', 'srcset', 'poster', 'formaction', 'xlink:href']);
+
+// HTML 实体：只解常见的命名实体与全部数字实体，够用于门禁的对抗形态。
+const NAMED_ENTITIES = {
+  colon: ':',
+  sol: '/',
+  tab: '\t',
+  newline: '\n',
+  amp: '&',
+  lpar: '(',
+  rpar: ')',
+  num: '#',
+  period: '.',
+  quest: '?',
+  equals: '=',
+};
+
+function decodeEntities(value) {
+  return value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&([a-z]+);/gi, (match, name) => {
+      const decoded = NAMED_ENTITIES[name.toLowerCase()];
+      return decoded === undefined ? match : decoded;
+    });
+}
+
+// 判定单个 URL 值是否指向站外 / 可执行协议。
+// 先解实体再去掉全部空白与控制字符，防 `java\tscript:`、前导空白、`https&#58;//` 之类的绕过。
+function externalUrl(value) {
+  const compact = decodeEntities(value).replace(/[\u0000-\u0020\u007f]+/g, '');
+  const lower = compact.toLowerCase();
+  if (lower.startsWith('javascript:')) return 'javascript: URL';
+  if (lower.startsWith('//')) return '协议相对外链（//host）';
+  if (/^https?:\/\//.test(lower)) return 'http(s):// 外链';
+  return null;
+}
+
+// 扫描标签（引号内的 `>` 不会截断标签），逐个属性检查。
+function* scanTags(text) {
+  let i = text.indexOf('<');
+  while (i !== -1) {
+    const open = /^<([a-zA-Z][a-zA-Z0-9:-]*)/.exec(text.slice(i));
+    if (!open) {
+      i = text.indexOf('<', i + 1);
+      continue;
+    }
+    let j = i + open[0].length;
+    let quote = null;
+    while (j < text.length) {
+      const c = text[j];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'") {
+        quote = c;
+      } else if (c === '>') {
+        break;
+      }
+      j += 1;
+    }
+    yield { tag: open[1].toLowerCase(), attrText: text.slice(i + open[0].length, j) };
+    i = text.indexOf('<', j + 1);
+  }
+}
+
+const ATTR_RE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+function attrMap(attrText) {
+  const attrs = new Map();
+  ATTR_RE.lastIndex = 0;
+  let m;
+  while ((m = ATTR_RE.exec(attrText))) {
+    attrs.set(m[1].toLowerCase(), m[2] ?? m[3] ?? m[4] ?? '');
+  }
+  return attrs;
+}
+
+function htmlUrlViolations(text) {
+  const out = [];
+  for (const { tag, attrText } of scanTags(text)) {
+    const attrs = attrMap(attrText);
+    for (const [name, value] of attrs) {
+      if (!URL_ATTRS.has(name)) continue;
+      if (name === 'srcset') {
+        for (const candidate of value.split(',')) {
+          const url = candidate.trim().split(/\s+/)[0] ?? '';
+          const problem = externalUrl(url);
+          if (problem) out.push(`${problem}（srcset）`);
+        }
+      } else {
+        const problem = externalUrl(value);
+        if (problem) out.push(`${problem}（${name}）`);
+      }
+    }
+    if (tag === 'meta' && (attrs.get('http-equiv') ?? '').trim().toLowerCase() === 'refresh') {
+      const decoded = decodeEntities(attrs.get('content') ?? '');
+      const withUrl = /url\s*=\s*([^;]*)/i.exec(decoded);
+      const target = withUrl ? withUrl[1] : decoded.split(';').slice(1).join(';');
+      const problem = externalUrl(target);
+      if (problem) out.push(`${problem}（meta refresh）`);
+    }
+  }
+  return out;
+}
+
+function cssUrlViolations(text) {
+  const out = [];
+  const urlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+  let m;
+  while ((m = urlRe.exec(text))) {
+    const problem = externalUrl(m[1] ?? m[2] ?? m[3] ?? '');
+    if (problem) out.push(`${problem}（CSS url()）`);
+  }
+  const importRe = /@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^;)\s]+))/gi;
+  while ((m = importRe.exec(text))) {
+    const problem = externalUrl(m[1] ?? m[2] ?? m[3] ?? '');
+    if (problem) out.push(`${problem}（CSS @import）`);
+  }
+  return out;
+}
 
 function walk(dir) {
   const out = [];
@@ -33,10 +148,20 @@ function walk(dir) {
 
 function checkFile(file) {
   const ext = extname(file).toLowerCase();
-  const checks = ext === '.html' ? HTML_CHECKS : ext === '.css' ? CSS_CHECKS : null;
-  if (!checks) return [];
+  const isHtml = ext === '.html';
+  const isCss = ext === '.css';
+  if (!isHtml && !isCss) return [];
   const text = readFileSync(file, 'utf8');
-  return checks.filter((c) => c.re.test(text)).map((c) => ({ file: relative(root, file), label: c.label }));
+  const labels = [];
+  if (isHtml) {
+    for (const check of HTML_CHECKS) {
+      if (check.re.test(text)) labels.push(check.label);
+    }
+    labels.push(...htmlUrlViolations(text));
+  } else {
+    labels.push(...cssUrlViolations(text));
+  }
+  return labels.map((label) => ({ file: relative(root, file), label }));
 }
 
 let stat;

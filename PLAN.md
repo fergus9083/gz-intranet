@@ -190,10 +190,10 @@
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| L-01 | check-dist 门禁覆盖扩展与测试补齐 | `scripts/check-dist.mjs`、`scripts/check-dist.test.mjs` | 无 | 协议相对、srcset、meta refresh、object/form/iframe/base、HTML 实体、引号后空白、CSS 协议相对 `url()`/`@import` 均判违规；CSS `@import` 有单测；现有 9 条测试仍绿 | todo |
-| L-02 | 部署/回滚脚本加固（路径护栏、失败恢复、并发锁） | `deploy/scripts/_common.sh`、`deploy/scripts/deploy.sh`、`deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | `..` 路径不得绕过护栏写入 LEGACY_ROOT；DIST_DIR 与 BASE_ROOT 包含检查用 canonical 路径；rsync 失败自动回滚；并发 deploy 串行化；rollback 在 nginx 失败时恢复回滚前状态；deploy.sh 用法注释改 `sudo env` | todo |
-| L-03 | csp-report-only.md 的验证 URL、安装源与部署顺序 | `deploy/nginx/csp-report-only.md` | 无 | 验证 URL 与 listen（8443/80）一致；安装源明确前置条件或替代路径；写明「先部署 /var/www/base，再切 nginx 配置」 | todo |
-| L-04 | DEPLOY.md / README 的部署顺序与端口说明 | `deploy/DEPLOY.md`、`README.md` | 无 | 明确部署顺序与反向顺序会让 `/` 404；访问地址写明 80/8443 | todo |
+| L-01 | check-dist 门禁覆盖扩展与测试补齐 | `scripts/check-dist.mjs`、`scripts/check-dist.test.mjs` | 无 | 协议相对、srcset、meta refresh、object/form/iframe/base、HTML 实体、引号后空白、CSS 协议相对 `url()`/`@import` 均判违规；CSS `@import` 有单测；现有 9 条测试仍绿 | done |
+| L-02 | 部署/回滚脚本加固（路径护栏、失败恢复、并发锁） | `deploy/scripts/_common.sh`、`deploy/scripts/deploy.sh`、`deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | `..` 路径不得绕过护栏写入 LEGACY_ROOT；DIST_DIR 与 BASE_ROOT 包含检查用 canonical 路径；rsync 失败自动回滚；并发 deploy 串行化；rollback 在 nginx 失败时恢复回滚前状态；deploy.sh 用法注释改 `sudo env` | done |
+| L-03 | csp-report-only.md 的验证 URL、安装源与部署顺序 | `deploy/nginx/csp-report-only.md` | 无 | 验证 URL 与 listen（8443/80）一致；安装源明确前置条件或替代路径；写明「先部署 /var/www/base，再切 nginx 配置」 | done |
+| L-04 | DEPLOY.md / README 的部署顺序与端口说明 | `deploy/DEPLOY.md`、`README.md` | 无 | 明确部署顺序与反向顺序会让 `/` 404；访问地址写明 80/8443 | done |
 
 ### L-01 check-dist 门禁覆盖扩展与测试补齐
 

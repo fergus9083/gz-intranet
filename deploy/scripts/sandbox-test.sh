@@ -437,5 +437,32 @@ case "$mi_out" in
 esac
 check_eq "live" "$(cat "$MI/base/index.html")" "显式拒绝后新侧仍为回滚前内容"
 
+echo "== 17. 无 latest：newest_backup 选中完整备份、拒绝不完整备份 =="
+NL=$SANDBOX/nolatest
+mkdir -p "$NL/base" "$NL/backup/20261216-000000" "$NL/legacy"
+printf 'live\n' >"$NL/base/index.html"
+printf 'old\n' >"$NL/backup/20261216-000000/index.html"
+printf 'TIMESTAMP=20261216-000000\nBASE_ROOT=%s\nEMPTY_BASE=0\n' "$NL/base" >"$NL/backup/20261216-000000.info"
+check_absent "$NL/backup/latest" "前提：备份根没有 latest 指针"
+if env BASE_ROOT="$NL/base" BACKUP_ROOT="$NL/backup" LEGACY_ROOT="$NL/legacy" \
+  NGINX_BIN="skip" bash "$SCRIPT_DIR/rollback.sh" >/dev/null 2>&1; then
+  ok "无 latest 时无参 rollback 选中完整备份并成功"
+else
+  fail "无 latest 时无参 rollback 应选中完整备份（newest_backup 尾斜杠回归）"
+fi
+check_eq "old" "$(cat "$NL/base/index.html")" "无 latest 回滚恢复了备份内容"
+
+# 仅有不完整备份（.info 齐全但 EMPTY_BASE=0 且目录为空）：仍须拒绝。
+NL2=$SANDBOX/nolatest-incomplete
+mkdir -p "$NL2/base" "$NL2/backup/20261216-000001" "$NL2/legacy"
+printf 'live2\n' >"$NL2/base/index.html"
+printf 'TIMESTAMP=20261216-000001\nBASE_ROOT=%s\nEMPTY_BASE=0\n' "$NL2/base" >"$NL2/backup/20261216-000001.info"
+if env BASE_ROOT="$NL2/base" BACKUP_ROOT="$NL2/backup" LEGACY_ROOT="$NL2/legacy" \
+  NGINX_BIN="skip" bash "$SCRIPT_DIR/rollback.sh" >/dev/null 2>&1; then
+  fail "无 latest 且仅有不完整备份时 rollback 应拒绝"
+fi
+ok "无 latest 且仅有不完整备份时 rollback 被拒绝"
+check_eq "live2" "$(cat "$NL2/base/index.html")" "不完整备份未被恢复进新侧"
+
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

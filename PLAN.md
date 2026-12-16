@@ -290,6 +290,7 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 |---|---|---|---|---|---|
 | L-05 | 部署脚本二次加固：bash 3.2 消息边界、备份失败处理、rollback 备份完整性 | `deploy/scripts/_common.sh`、`deploy/scripts/deploy.sh`、`deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | `/bin/bash` 3.2 下失效锁可清理且不残留；备份 rsync 失败时 deploy 非 0 且不产生可被 rollback 选中的半截备份；rollback 拒绝缺 `.info` 的备份；49 项旧断言仍绿 | done |
 | L-06 | DEPLOY.md §3/§6 仍指向 443 旧模板 | `deploy/DEPLOY.md`、`deploy/nginx.conf.template` | 无 | 安装/恢复步骤不再引用旧模板（或模板明示历史禁用）；文档内无 443 安装指引 | done |
+| L-07 | rollback 无 latest 时无法自动选中有效备份（newest_backup 尾斜杠） | `deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | 无 latest 且有完整备份时无参 rollback 成功；不完整备份仍被拒绝；L-05 断言全绿 | done |
 
 ### L-05 部署脚本二次加固
 
@@ -326,6 +327,28 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 **根因假设（排序）**：① §3/§6 是 S5 之前的旧文档，从未随拓扑更新；② 文档 lint 只查 DEPLOY.md 里的地址字符串，不查被引用的模板。
 
 **回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md 的安装命令不再引用 `nginx.conf.template`，且模板头部含「历史」/「不得安装」警示。先红后绿。
+
+### L-07 newest_backup 尾斜杠导致无参 rollback 找不到有效备份
+
+**来源面**：边界（第 3 轮 R3-F1）。
+
+**最小复现**：
+
+```bash
+SB=$(mktemp -d); mkdir -p "$SB/base" "$SB/backup/20261216-000000" "$SB/legacy"
+echo current > "$SB/base/live.txt"; echo old > "$SB/backup/20261216-000000/old.txt"
+printf 'TIMESTAMP=20261216-000000\nBASE_ROOT=%s\nEMPTY_BASE=0\n' "$SB/base" > "$SB/backup/20261216-000000.info"
+env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX_BIN=skip bash deploy/scripts/rollback.sh
+# 期望：回滚成功；实际：错误：没有可用备份（exit 1）
+```
+
+**期望/实际**：`newest_backup` 把 `"$BACKUP_ROOT"/*/` 带尾斜杠的目录传给 `backup_is_complete`，后者拼出 `<dir>/.info`，永远判不完整 → 无 `latest` 时无参回滚永远失败。期望按目录名正常选中完整备份。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/边界/r3-6-new-boundaries.txt`；主窗口复现已记录在 S5-test-report。
+
+**根因假设（排序）**：① `backup_is_complete` 未先 `strip_trailing_slash`；② 测试未覆盖「无 latest + 有完整备份」路径。
+
+**回归测试（先红后绿）**：sandbox-test 增加：无 latest + 完整备份 → rollback 成功；无 latest + 仅不完整备份 → 拒绝。先在当前代码跑红。
 
 ## 状态标记
 

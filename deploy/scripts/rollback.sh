@@ -44,7 +44,9 @@ cleanup_rollback() {
 # （TIMESTAMP / BASE_ROOT / EMPTY_BASE；EMPTY_BASE=0 时目录不得为空）。
 # 备份 rsync 中途失败留下的半截目录没有 .info，不得被自动或显式选中。
 backup_is_complete() {
-  local dir=$1 info=$1.info key empty
+  local dir info key empty
+  dir=$(strip_trailing_slash "$1")
+  info=$dir.info
   [ -d "$dir" ] || return 1
   [ -f "$info" ] || return 1
   for key in TIMESTAMP BASE_ROOT EMPTY_BASE; do

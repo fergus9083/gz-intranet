@@ -1,6 +1,6 @@
 # 部署与恢复说明（软件追踪系统 / gz-intranet）
 
-本文件说明软件追踪系统在广州服务器（SSH alias `gz`，Tailscale IP `100.121.159.73`，域名 `gz-server.tail91d850.ts.net`）上的数据落盘规范、部署与恢复步骤。配套模板：`deploy/nginx.conf.template`，数据样例在 `deploy/software-tracker/`。
+本文件说明软件追踪系统在广州服务器（SSH alias `gz`，Tailscale IP `100.121.159.73`，域名 `gz-server.tail91d850.ts.net`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/gz-intranet.conf`，数据样例在 `deploy/software-tracker/`。
 
 本文件与数据样例、nginx 模板均**不含证书私钥与任何推送凭证**；Bark 凭证只以 gz 上 600 权限文件存在，经 `notify.sh` 调用，不写入任何文件、仓库、日志、网页或对话。
 
@@ -82,9 +82,9 @@ ssh gz 'chmod 644 /home/ubuntu/software-tracker/status.json /home/ubuntu/softwar
 
 ---
 
-## 3. 安装 nginx 只读 alias（S7）
+## 3. 安装 nginx 站点配置（含只读 alias）（S7）
 
-在现有 server 块内（监听 `10.144.144.254:80` 与 `10.144.144.254:8443` / `10.1.0.8:8443`；HTTPS 在 8443，不是 443）新增只读 alias 段（逐字见 `deploy/nginx.conf.template`）：
+站点配置源是 `deploy/nginx/gz-intranet.conf`（同一 server 内新旧两侧 + 数据 alias；监听 `10.144.144.254:80` 与 `10.144.144.254:8443` / `10.1.0.8:8443`；HTTPS 在 8443，不是 443）。软件追踪系统的只读 alias 段如下（逐字）：
 
 ```nginx
 location /software-tracker/data/ {
@@ -95,10 +95,10 @@ location /software-tracker/data/ {
 }
 ```
 
-安装模板为站点配置（只监听 Tailscale IP 的 443），停用旧配置，然后**校验并 restart**（用 restart 不用 reload，避免子项目一遇到过的旧配置未生效问题）：
+安装 / 切换流程（完整顺序与 report-only 预演见 `deploy/nginx/csp-report-only.md`；**先部署新侧 `/var/www/base`，再切 nginx 配置**）。确认 gz 上的仓库 checkout 已含该配置（`ssh gz 'git -C /var/www/html pull'`），再把它安装为站点配置、停用旧配置，然后**校验并 restart**（用 restart 不用 reload，避免子项目一遇到过的旧配置未生效问题）：
 
 ```bash
-ssh gz 'sudo cp /var/www/html/deploy/nginx.conf.template /etc/nginx/sites-available/gz-intranet && \
+ssh gz 'sudo cp /var/www/html/deploy/nginx/gz-intranet.conf /etc/nginx/sites-available/gz-intranet && \
         sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet && \
         sudo rm -f /etc/nginx/sites-enabled/guiyang && \
         sudo nginx -t && sudo systemctl restart nginx'
@@ -112,7 +112,7 @@ ssh gz 'sudo systemctl is-active nginx'   # 期望 active
 ssh gz 'sudo nginx -T 2>&1'               # 应含 listen 10.144.144.254:80;、listen …:8443 ssl; 与 location /software-tracker/data/、alias /home/ubuntu/software-tracker/
 ```
 
-模板不含任何公网监听端口、公网域名或公网证书路径，只监听 Tailscale 地址。
+配置源不含任何公网监听端口、公网域名或公网证书路径，只监听 Tailscale 地址。
 
 ### 3.1 tailnet 内验证只读白名单
 
@@ -195,7 +195,7 @@ automation.list()   # 复核 status 回到 active
    ```bash
    ssh gz 'cd /etc/ssl && sudo tailscale cert gz-server.tail91d850.ts.net'
    ```
-4. 按第 3 步安装 `deploy/nginx.conf.template`，`sudo nginx -t && sudo systemctl restart nginx`（restart 不用 reload）。
+4. 按第 3 步安装 `deploy/nginx/gz-intranet.conf`，`sudo nginx -t && sudo systemctl restart nginx`（restart 不用 reload）。
 5. 按第 1 步重建 `/home/ubuntu/software-tracker/` 与权限。**追踪数据不在仓库中**，需发起人从私有备份恢复 `config.json`、`status.json`、`history.json`、`监控执行日志.md` 后按 1.2 设权限；按第 2 节迁入初始历史。
 6. 按第 4 步重装 gz cron；按第 3.1 步复核只读白名单。
 7. 公网复核：公网 IP 的 80/443 应超时/拒绝；nginx 仍只监听 Tailscale 地址。域名 `suishouyiji.icu` 的 A/AAAA 记录由发起人在域名商处理（本流程不代做 DNS 操作）。
@@ -284,7 +284,7 @@ ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
 
 ```bash
 bash -n deploy/scripts/*.sh          # 无输出，语法通过
-bash deploy/scripts/sandbox-test.sh  # 49 项断言全部通过
+bash deploy/scripts/sandbox-test.sh  # 69 项断言全部通过
 ```
 
 沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
@@ -327,7 +327,7 @@ PASS 无备份时 rollback.sh 返回非 0
 PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
 PASS DEPLOY.md 无 sudo DIST_DIR= 形式
 
-全部通过：49 项断言（上方为第 1–7 节节选；第 8–13 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释与文档 lint）
+全部通过：69 项断言（上方为第 1–7b 节节选；第 8–16 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释、bash 3.2 下的失效锁清理与超时消息、备份 rsync 失败清理、rollback 备份完整性、文档 lint）
 ```
 
 > 备份会随时间累积（默认不自动清理）。确认无需保留的旧备份后，由运维在 `BACKUP_ROOT` 内手工删除；不要在站点根内清理。

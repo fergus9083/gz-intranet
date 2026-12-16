@@ -219,6 +219,19 @@ grep -q "8443" "$README_MD" || fail "README.md 未写明 8443 访问地址"
 grep -q "（80）" "$README_MD" || fail "README.md 未写明 80 访问地址"
 ok "README.md 写明 80/8443 访问地址"
 
+echo "== 7b. 文档 lint：旧 443 模板不得再作为安装源 =="
+if grep -q "nginx\.conf\.template" "$DEPLOY_MD"; then
+  fail "DEPLOY.md 仍引用旧 443 模板 nginx.conf.template（应改指 deploy/nginx/gz-intranet.conf）"
+fi
+ok "DEPLOY.md 不再引用旧 443 模板"
+grep -q "deploy/nginx/gz-intranet.conf" "$DEPLOY_MD" ||
+  fail "DEPLOY.md 未指向现行站点配置源 deploy/nginx/gz-intranet.conf"
+ok "DEPLOY.md 指向现行站点配置源"
+NGINX_TPL="$SCRIPT_DIR/../nginx.conf.template"
+head -n 10 "$NGINX_TPL" | grep -q "历史" || fail "nginx.conf.template 头部缺少「历史配置」标注"
+head -n 10 "$NGINX_TPL" | grep -q "不得安装" || fail "nginx.conf.template 头部缺少「不得安装」警示"
+ok "nginx.conf.template 头部标注历史配置、不得安装"
+
 echo "== 8. 护栏：.. 不得绕过护栏写旧侧 =="
 DOT=$SANDBOX/dotdot
 mkdir -p "$DOT/legacy" "$DOT/backup" "$DOT/dist"

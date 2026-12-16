@@ -1,3 +1,7 @@
+# ⚠️ 历史配置，不得安装。
+# 这是 S5 之前的 443/Tailscale 旧拓扑模板；现行站点配置源是 deploy/nginx/gz-intranet.conf
+# （监听 80/8443，新旧两侧 + CSP）。本文件仅作历史对照保留：不要 cp 到 /etc/nginx，
+# 也不要再 ln -s 启用。
 # gz-intranet —— Tailscale 内网站点 nginx 配置模板（含软件追踪系统）
 # 部署位置：/etc/nginx/sites-available/gz-intranet
 # 启用方式：sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet

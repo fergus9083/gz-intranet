@@ -22,7 +22,7 @@
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T0 | 基座骨架与构建门禁 | `package.json`、`package-lock.json`、`astro.config.mjs`、`tsconfig.json`、`scripts/` | 无 | `npm ci && npm run build && npm run check:dist` 成功；产物无 inline；版本精确锁 | todo |
+| T0 | 基座骨架与构建门禁 | `package.json`、`package-lock.json`、`astro.config.mjs`、`tsconfig.json`、`scripts/` | 无 | `npm ci && npm run build && npm run check:dist` 成功；产物无 inline；版本精确锁 | done |
 
 ### 批次 B2（等 B1 合并后；三枚互斥并行）
 

@@ -21,6 +21,7 @@ artists.json
 # 基座构建产物与依赖（新侧 dist 由构建机生成，不入库）
 /dist/
 /node_modules/
+/.astro/
 
 # 本地环境变量与密钥：真实密钥仍走既有 600/700 文件与 secret-tool/ 约定
 .env

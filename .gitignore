@@ -17,3 +17,20 @@ history.json
 
 # 演唱会行程跟踪：真实关注清单不入库（status.json / history.json / *.log 已有规则覆盖）
 artists.json
+
+# 基座构建产物与依赖（新侧 dist 由构建机生成，不入库）
+/dist/
+/node_modules/
+
+# 本地环境变量与密钥：真实密钥仍走既有 600/700 文件与 secret-tool/ 约定
+.env
+.env.*
+!.env.example
+
+# 数据库 / 日志 / dump / 备份不入库
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.bak

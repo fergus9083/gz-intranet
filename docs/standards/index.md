@@ -1,0 +1,5 @@
+# 标准索引（docs/standards）
+
+| ID | 一句话 | 适用阶段 | 文件 | 状态 |
+|---|---|---|---|---|
+| base.tool-metadata | 入口页工具卡元数据（Tool）的字段、取值与唯一来源约定 | S4 起；接入新工具时 | `docs/standards/base/tool-metadata.md` | 有效 |

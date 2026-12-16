@@ -1,0 +1,218 @@
+/* 视觉样板：深空仪表台 · 单点信号。非产品代码；仅用于 design-session 可视化。 */
+
+:root {
+  --bg: #0b0e14;
+  --bg-elev: #0f1420;
+  --panel: #141a26;
+  --panel-hi: #1a2231;
+  --border: #2a3446;
+  --text: #e8edf7;
+  --text-muted: #9fb0c9;
+  --accent: #5bd6ff;
+  --accent-2: #ffb454;
+  --success: #7ee787;
+  --grid-line: rgba(91, 214, 255, 0.06);
+  --space-1: 8px;
+  --space-2: 13px;
+  --space-3: 21px;
+  --section-gap: 48px;
+  --card-gap: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* 页头带：细网格只铺这里，卡片区不铺 */
+.masthead {
+  position: relative;
+  margin-bottom: var(--section-gap);
+  padding: var(--space-3) 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg-elev);
+}
+
+.site-title {
+  margin: 0 0 var(--space-2);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.site-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* 唯一破口：页头右下约 3/4 宽度处 */
+.signal {
+  position: absolute;
+  right: 25%;
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.signal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 3px rgba(255, 180, 84, 0.14);
+}
+
+.signal-label {
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.section-count {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.section-lead {
+  margin: 0 0 var(--section-gap);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.card-grid {
+  display: grid;
+  gap: var(--card-gap);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.card {
+  position: relative;
+  display: block;
+  min-height: 96px;
+  padding: 20px 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
+}
+
+.card:hover {
+  background: var(--panel-hi);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.card-title {
+  display: block;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-desc {
+  display: block;
+  margin-top: var(--card-gap);
+  padding-right: 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.card-arrow {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.site-footer {
+  margin-top: var(--section-gap);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 24px 16px 48px;
+  }
+
+  .masthead {
+    padding: var(--space-3) 18px;
+  }
+
+  .signal {
+    right: 16px;
+  }
+
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

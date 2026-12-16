@@ -19,6 +19,8 @@
 | `/_astro/` | `Cache-Control: public, max-age=31536000, immutable`（该 location 内重复了全套安全头，避免 `add_header` 继承丢失） |
 | HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443，S7 实测后定） |
 
+> 访问地址以实际 `listen` 为准（`deploy/nginx/gz-intranet.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
+
 > `location = /` 用 `try_files /index.html =404` 而不是 `index`：`index` 会内部跳转到 `/index.html`，重新匹配 `location /` 而落回旧侧 root。
 
 ---
@@ -58,9 +60,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 在 tailnet 内的浏览器打开并操作：
 
-- `https://gz-server.tail91d850.ts.net/ai-radar/`：列表、筛选、图表等主要交互；
-- `https://gz-server.tail91d850.ts.net/software-tracker/`：列表、详情；
-- `https://gz-server.tail91d850.ts.net/birthday/`：只观察、记录。
+- `https://gz-server.tail91d850.ts.net:8443/ai-radar/`：列表、筛选、图表等主要交互；
+- `https://gz-server.tail91d850.ts.net:8443/software-tracker/`：列表、详情；
+- `https://gz-server.tail91d850.ts.net:8443/birthday/`：只观察、记录。
 
 打开 DevTools Console，筛选 `Content Security Policy` / `Refused to`，记录 `blockedURI`、`violatedDirective`、来源页面。没有 report endpoint，报告只存在于浏览器控制台；如需留档，把控制台文本贴进 S7 验收记录（不要建日志文件进仓库）。
 
@@ -73,6 +75,16 @@ sudo nginx -t && sudo systemctl reload nginx
 ---
 
 ## 3. 上线（切换为强制策略）
+
+> **部署顺序：先部署 /var/www/base，再切换 nginx 配置。**
+> 新配置的 `location = /` 用 `try_files /index.html =404` 直接读 `/var/www/base/index.html`；首次上线时该目录还不存在（当前 gz 上就没有）。若先切配置，`/` 会从现在的 200 立刻变成 404，直到新侧部署完成。
+> 正确顺序：
+>
+> 1. 先按 `deploy/DEPLOY.md` 第 7 节部署新侧产物：`sudo env DIST_DIR=... deploy/scripts/deploy.sh`；
+> 2. 确认 `ls /var/www/base/index.html` 存在；
+> 3. 再执行下面的 3.1 / 3.2 / 3.3 切换 nginx 配置。
+>
+> 反向顺序（先切配置、后部署）会让入口页 `/` 404；若已切错，按第 4 节回滚配置，或立即补部署新侧。
 
 ### 3.1 备份与清场
 
@@ -88,10 +100,27 @@ sudo cp -a /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-available/gz-
 
 ### 3.2 安装与校验
 
-仓库在 gz 上位于 `/var/www/html`：
+配置源是仓库里的 `deploy/nginx/gz-intranet.conf`。gz 上的 checkout 在 `/var/www/html`，**可能落后于复核版本**（2026-12-16 复核时 gz 是 `5ca76d4`，连 `deploy/nginx/` 目录都没有）。先更新 checkout 并确认文件存在：
 
 ```bash
+ssh gz 'sudo git -C /var/www/html pull'
+ssh gz 'ls -l /var/www/html/deploy/nginx/gz-intranet.conf'
+```
+
+若 gz 的 checkout 不能更新（或你不信任它的版本），改从开发机把复核过的配置传上去：
+
+```bash
+scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
+```
+
+然后安装（源路径二选一：gz checkout 或上一步传到 `/tmp` 的副本）：
+
+```bash
+# 方式一：gz checkout 里的配置（已更新到复核版本）
 sudo install -m 0644 /var/www/html/deploy/nginx/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
+# 方式二：开发机传到 /tmp 的配置
+# sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
+
 sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet
 
 # 确认没有多余站点文件（尤其 .bak）
@@ -113,19 +142,19 @@ tailnet 内复核（在任一 tailnet 设备执行）：
 
 ```bash
 # 入口页与哈希资源走新侧
-curl -skI https://gz-server.tail91d850.ts.net/ | grep -iE 'content-security-policy|cache-control|x-frame|x-content|referrer|strict-transport'
-curl -skI https://gz-server.tail91d850.ts.net/_astro/<实际文件名>.css | grep -i cache-control   # 期望 immutable
+curl -skI https://gz-server.tail91d850.ts.net:8443/ | grep -iE 'content-security-policy|cache-control|x-frame|x-content|referrer|strict-transport'
+curl -skI https://gz-server.tail91d850.ts.net:8443/_astro/<实际文件名>.css | grep -i cache-control   # 期望 immutable
 
 # 旧侧行为不变
-curl -skI https://gz-server.tail91d850.ts.net/assets/css/base.css | head -1    # 200
-curl -skI https://gz-server.tail91d850.ts.net/password-generator/ | grep -i content-security-policy   # 含 style-src 'self' 'unsafe-inline'
-curl -skI https://gz-server.tail91d850.ts.net/ai-radar/ | grep -i content-security-policy             # 严格，无 unsafe-inline
-curl -skI https://gz-server.tail91d850.ts.net/software-tracker/ | grep -i content-security-policy    # 严格，无 unsafe-inline
-curl -skI https://gz-server.tail91d850.ts.net/go-quota/ | grep -i content-security-policy             # 含 style-src 'unsafe-inline'
+curl -skI https://gz-server.tail91d850.ts.net:8443/assets/css/base.css | head -1    # 200
+curl -skI https://gz-server.tail91d850.ts.net:8443/password-generator/ | grep -i content-security-policy   # 含 style-src 'self' 'unsafe-inline'
+curl -skI https://gz-server.tail91d850.ts.net:8443/ai-radar/ | grep -i content-security-policy             # 严格，无 unsafe-inline
+curl -skI https://gz-server.tail91d850.ts.net:8443/software-tracker/ | grep -i content-security-policy    # 严格，无 unsafe-inline
+curl -skI https://gz-server.tail91d850.ts.net:8443/go-quota/ | grep -i content-security-policy             # 含 style-src 'unsafe-inline'
 
 # data alias 白名单/黑名单仍生效
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'  # 200
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'  # 403
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'  # 200
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'  # 403
 
 # HTTP:80 只记录现状，不作为本次变更项
 curl -sI http://10.144.144.254/ | head -5

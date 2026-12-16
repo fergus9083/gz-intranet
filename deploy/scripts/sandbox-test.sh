@@ -189,6 +189,19 @@ if grep -q "ssh gz 'sudo DIST_DIR=" "$DEPLOY_MD"; then
 fi
 ok "DEPLOY.md 无 sudo DIST_DIR= 形式"
 
+CSP_MD="$SCRIPT_DIR/../nginx/csp-report-only.md"
+bare_urls=$(grep -o "https://gz-server[^ )'\"]*" "$CSP_MD" | grep -v ":8443" || true)
+[ -z "$bare_urls" ] || fail "csp-report-only.md 的 gz-server URL 缺 :8443（实际只监听 80/8443）：$bare_urls"
+ok "csp-report-only.md 的 gz-server URL 都带 :8443（与 listen 一致）"
+if grep -q "/var/www/html/deploy/nginx" "$CSP_MD"; then
+  grep -q "git -C /var/www/html pull" "$CSP_MD" ||
+    fail "csp-report-only.md 引用 gz checkout 的 deploy/nginx，却没有更新 checkout 的前置命令"
+  ok "csp-report-only.md 的安装源带 checkout 前置条件"
+fi
+grep -q "先部署 /var/www/base，再切换 nginx 配置" "$CSP_MD" ||
+  fail "csp-report-only.md 缺少「先部署 /var/www/base，再切换 nginx 配置」的顺序说明"
+ok "csp-report-only.md 写明先部署新侧再切配置"
+
 echo "== 8. 护栏：.. 不得绕过护栏写旧侧 =="
 DOT=$SANDBOX/dotdot
 mkdir -p "$DOT/legacy" "$DOT/backup" "$DOT/dist"

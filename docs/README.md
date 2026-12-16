@@ -15,3 +15,4 @@ Diátaxis 分类：
 | [`screenshots/`](screenshots/) | reference | 访客 | 真实截图、Lighthouse 原始 JSON、生成命令 |
 | [`../deploy/DEPLOY.md`](../deploy/DEPLOY.md) | how-to | 运维 | 部署、备份、回滚、恢复 |
 | [`../deploy/nginx/csp-report-only.md`](../deploy/nginx/csp-report-only.md) | how-to | 运维 | CSP 预演、nginx 切换与配置回滚 |
+| [`known-issues.md`](known-issues.md) / [`../SECURITY.md`](../SECURITY.md) | reference | 贡献者、运维 | 已知问题与保留例外；安全漏洞的私密上报渠道 |

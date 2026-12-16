@@ -21,7 +21,7 @@
 
 ## 2. 只读数据入口（nginx alias）
 
-配置源：`deploy/nginx/gz-intranet.conf`。四个 alias 各自带 deny 正则；路径必须在白名单内才返回 200。
+配置源：`deploy/nginx/intranet-nav.conf`。四个 alias 各自带 deny 正则；路径必须在白名单内才返回 200。
 
 | URL 前缀 | 服务器目录 | deny 正则（摘要） |
 | --- | --- | --- |

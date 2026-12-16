@@ -7,7 +7,7 @@
 # 用法：
 #   sudo deploy/scripts/rollback.sh                 # 回滚到最近一次备份
 #   sudo deploy/scripts/rollback.sh 20261216-101500 # 回滚到指定备份
-#   sudo deploy/scripts/rollback.sh /var/backups/gz-intranet-base/20261216-101500
+#   sudo deploy/scripts/rollback.sh /var/backups/intranet-nav-base/20261216-101500
 #
 # 环境变量：BASE_ROOT / BACKUP_ROOT / LEGACY_ROOT / NGINX_BIN，含义同 deploy.sh。
 #
@@ -21,7 +21,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 LOG_TAG=rollback
 
 DEFAULT_BASE_ROOT=/var/www/base
-DEFAULT_BACKUP_ROOT=/var/backups/gz-intranet-base
+DEFAULT_BACKUP_ROOT=/var/backups/intranet-nav-base
 DEFAULT_LEGACY_ROOT=/var/www/html
 
 BASE_ROOT=$(strip_trailing_slash "${BASE_ROOT:-$DEFAULT_BASE_ROOT}")
@@ -129,7 +129,7 @@ main() {
   start=$(date +%s)
 
   # 先快照回滚前的新侧：nginx 校验失败时恢复它，避免新侧留在未知状态。
-  PREV_DIR=$(mktemp -d "${TMPDIR:-/tmp}/gz-rollback-prev.XXXXXX")
+  PREV_DIR=$(mktemp -d "${TMPDIR:-/tmp}/intranet-nav-prev.XXXXXX")
   if [ -d "$BASE_ROOT" ]; then
     rsync -a --checksum "$BASE_ROOT"/ "$PREV_DIR"/
   fi

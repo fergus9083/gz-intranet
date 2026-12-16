@@ -44,7 +44,7 @@ MAIN_REPO = "anomalyco/opencode"
 RUNE_REPO = "anomalyco/opencode-rune"
 TARGET_VERSION = (2, 6, 0)  # 主仓「v2.6.0 或更高」
 PR_NUMBER = 70557
-UA = "software-tracker/1.0 (gz-intranet)"
+UA = "software-tracker/1.0 (intranet-nav)"
 
 SOURCES_ENV = "ST_TRACKER_SOURCES"      # 指向隔离数据源 fixture（演练用）
 DATA_DIR_ENV = "ST_TRACKER_DATA_DIR"    # 指向隔离数据目录（演练用，避免污染真实 history.json）

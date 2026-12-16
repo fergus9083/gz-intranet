@@ -12,13 +12,13 @@
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-SANDBOX=$(mktemp -d "${TMPDIR:-/tmp}/gz-base-sandbox.XXXXXX")
+SANDBOX=$(mktemp -d "${TMPDIR:-/tmp}/intranet-nav-sandbox.XXXXXX")
 cleanup() { rm -rf "$SANDBOX"; }
 trap cleanup EXIT
 
 OLD_ROOT=$SANDBOX/var/www/html
 BASE_ROOT=$SANDBOX/var/www/base
-BACKUP_ROOT=$SANDBOX/var/backups/gz-intranet-base
+BACKUP_ROOT=$SANDBOX/var/backups/intranet-nav-base
 DIST_DIR=$SANDBOX/dist
 NGINX_LOG=$SANDBOX/nginx.log
 NGINX_BIN=$SANDBOX/bin/nginx
@@ -221,11 +221,11 @@ ok "README.md 写明 80/8443 访问地址"
 
 echo "== 7b. 文档 lint：旧 443 模板不得再作为安装源 =="
 if grep -q "nginx\.conf\.template" "$DEPLOY_MD"; then
-  fail "DEPLOY.md 仍引用旧 443 模板 nginx.conf.template（应改指 deploy/nginx/gz-intranet.conf）"
+  fail "DEPLOY.md 仍引用旧 443 模板 nginx.conf.template（应改指 deploy/nginx/intranet-nav.conf）"
 fi
 ok "DEPLOY.md 不再引用旧 443 模板"
-grep -q "deploy/nginx/gz-intranet.conf" "$DEPLOY_MD" ||
-  fail "DEPLOY.md 未指向现行站点配置源 deploy/nginx/gz-intranet.conf"
+grep -q "deploy/nginx/intranet-nav.conf" "$DEPLOY_MD" ||
+  fail "DEPLOY.md 未指向现行站点配置源 deploy/nginx/intranet-nav.conf"
 ok "DEPLOY.md 指向现行站点配置源"
 NGINX_TPL="$SCRIPT_DIR/../nginx.conf.template"
 head -n 10 "$NGINX_TPL" | grep -q "历史" || fail "nginx.conf.template 头部缺少「历史配置」标注"
@@ -465,7 +465,7 @@ ok "无 latest 且仅有不完整备份时 rollback 被拒绝"
 check_eq "live2" "$(cat "$NL2/base/index.html")" "不完整备份未被恢复进新侧"
 
 echo "== 18. data alias deny 名单：从真实 nginx 配置提取并核对 =="
-NGINX_CONF="$SCRIPT_DIR/../nginx/gz-intranet.conf"
+NGINX_CONF="$SCRIPT_DIR/../nginx/intranet-nav.conf"
 check_file "$NGINX_CONF" "站点配置源存在"
 
 # 取某个 data location 块内的 alias 行（保留缩进，逐字比较）。

@@ -6,13 +6,13 @@
 #
 # 用法：
 #   sudo deploy/scripts/deploy.sh
-#   sudo env DIST_DIR=/home/ubuntu/gz-base-dist deploy/scripts/deploy.sh
+#   sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist deploy/scripts/deploy.sh
 #   （必须用 sudo env：默认 sudoers 的 env_reset 会丢掉 sudo 后面的环境变量）
 #
 # 环境变量（默认值即 gz 生产目标）：
 #   DIST_DIR     构建产物目录                         默认 <仓库根>/dist
 #   BASE_ROOT    新侧站点根                           默认 /var/www/base
-#   BACKUP_ROOT  新侧备份目录                         默认 /var/backups/gz-intranet-base
+#   BACKUP_ROOT  新侧备份目录                         默认 /var/backups/intranet-nav-base
 #   LEGACY_ROOT  旧侧站点根（仅用于护栏比较，从不写入） 默认 /var/www/html
 #   NGINX_BIN    nginx 可执行文件；设为 skip 跳过校验与重载（仅限沙箱）
 #
@@ -27,7 +27,7 @@ REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 LOG_TAG=deploy
 
 DEFAULT_BASE_ROOT=/var/www/base
-DEFAULT_BACKUP_ROOT=/var/backups/gz-intranet-base
+DEFAULT_BACKUP_ROOT=/var/backups/intranet-nav-base
 DEFAULT_LEGACY_ROOT=/var/www/html
 
 DIST_DIR=$(strip_trailing_slash "${DIST_DIR:-$REPO_ROOT/dist}")

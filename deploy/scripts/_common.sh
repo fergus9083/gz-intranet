@@ -6,9 +6,9 @@
 # 设计约束：所有写操作只允许落在 BASE_ROOT（新侧）与 BACKUP_ROOT（备份），
 # LEGACY_ROOT（旧侧 /var/www/html）只参与路径比较，脚本从不写入它。
 
-log() { printf '[%s] %s\n' "${LOG_TAG:-gz-base}" "$*"; }
+log() { printf '[%s] %s\n' "-e" "$*"; }
 die() {
-  printf '[%s] 错误：%s\n' "${LOG_TAG:-gz-base}" "$*" >&2
+  printf '[%s] 错误：%s\n' "-e" "$*" >&2
   exit 1
 }
 
@@ -208,7 +208,7 @@ restore_payload() {
   if [ "$empty" -eq 1 ]; then
     local empty_dir
     log "备份记录为「部署前新侧为空」：清空 $BASE_ROOT"
-    empty_dir=$(mktemp -d "${TMPDIR:-/tmp}/gz-base-empty.XXXXXX")
+    empty_dir=$(mktemp -d "${TMPDIR:-/tmp}/intranet-nav-empty.XXXXXX")
     rsync -a --checksum --delete "$empty_dir"/ "$BASE_ROOT"/
     rmdir "$empty_dir"
   else

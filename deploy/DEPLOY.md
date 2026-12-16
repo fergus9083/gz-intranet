@@ -1,6 +1,6 @@
-# 部署与恢复说明（软件追踪系统 / gz-intranet）
+# 部署与恢复说明（软件追踪系统 / Intranet Nav）
 
-本文件说明软件追踪系统在广州服务器（SSH alias `gz`，内网地址 `10.144.144.254`，主机名 `gz-server`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/gz-intranet.conf`，数据样例在 `deploy/software-tracker/`。
+本文件说明软件追踪系统在广州服务器（SSH alias `gz`，内网地址 `10.144.144.254`，主机名 `gz-server`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/intranet-nav.conf`，数据样例在 `deploy/software-tracker/`。
 
 > 访问地址（S7 实测，2026-12-16）：HTTP `http://10.144.144.254/`（80）；HTTPS `https://10.144.144.254:8443/` 或 `https://gz-server.tail91d850.ts.net:8443/`（8443，**不是 443**，服务器没有监听 443）。HTTP:80 当前直接提供站点，**不跳转 HTTPS**。
 >
@@ -88,7 +88,7 @@ ssh gz 'chmod 644 /home/ubuntu/software-tracker/status.json /home/ubuntu/softwar
 
 ## 3. 安装 nginx 站点配置（含只读 alias）（S7）
 
-站点配置源是 `deploy/nginx/gz-intranet.conf`（同一 server 内新旧两侧 + 数据 alias；监听 `10.144.144.254:80`、`10.144.144.254:8443 ssl` 与 `10.1.0.8:8443 ssl`；HTTPS 在 8443，不是 443）。软件追踪系统的只读 alias 段如下（与配置源逐字一致；deny 名单已在 S6/SEC-01 补齐）：
+站点配置源是 `deploy/nginx/intranet-nav.conf`（同一 server 内新旧两侧 + 数据 alias；监听 `10.144.144.254:80`、`10.144.144.254:8443 ssl` 与 `10.1.0.8:8443 ssl`；HTTPS 在 8443，不是 443）。软件追踪系统的只读 alias 段如下（与配置源逐字一致；deny 名单已在 S6/SEC-01 补齐）：
 
 ```nginx
 location /software-tracker/data/ {
@@ -104,9 +104,9 @@ location /software-tracker/data/ {
 > 不要为了更新这份配置而在 `/var/www/html` 里 `git pull`：那是旧侧站点根，部署流程不应写入旧侧（ADR 0003）。从开发机把钉死版本的配置传上去：
 
 ```bash
-scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
-ssh gz 'sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet && \
-        sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet && \
+scp deploy/nginx/intranet-nav.conf gz:/tmp/intranet-nav.conf
+ssh gz 'sudo install -m 0644 /tmp/intranet-nav.conf /etc/nginx/sites-available/intranet-nav && \
+        sudo ln -sf /etc/nginx/sites-available/intranet-nav /etc/nginx/sites-enabled/intranet-nav && \
         sudo nginx -t && sudo systemctl reload nginx'
 # reload 后行为异常时再 restart：sudo systemctl restart nginx
 ```
@@ -197,12 +197,12 @@ automation.list()   # 复核 status 回到 active
 2. 拉取代码到旧侧网站根（**删除 `/var/www/html` 属破坏性操作，须发起人在场确认目录路径后执行**）：
    ```bash
    ssh gz 'sudo rm -rf /var/www/html && \
-           sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html'
+           sudo git clone https://github.com/fergus9083/intranet-nav.git /var/www/html'
    ```
    > 若目录已存在且只想更新，用 `ssh gz 'git -C /var/www/html pull'` 即可，不必删除。该 checkout 服务旧侧工具；新侧入口页不要从这里执行。
 3. 证书（HTTPS 8443 需要）：现有证书在 `/etc/ssl/gz-server.tail91d850.ts.net.{crt,key}`（CN=`gz-server.tail91d850.ts.net`，到期 2027-03-13）。`tailscale cert` 依赖 Tailscale，而 gz 上 `tailscaled` 当前未运行；续期方案待确认 [VERIFY]，见 `deploy/证书续期.md`。HTTP:80 不依赖证书。
-4. 按第 3 步安装 `deploy/nginx/gz-intranet.conf`，`sudo nginx -t && sudo systemctl reload nginx`（reload 异常时再 restart）。
-5. 恢复新侧入口页（**先部署新侧，再切配置**）：开发机 `npm ci && npm run build && npm run check:dist` → `rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/` → `ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'`。若 `/var/backups/gz-intranet-base/` 有备份，也可用 `rollback.sh <备份名>` 切回。
+4. 按第 3 步安装 `deploy/nginx/intranet-nav.conf`，`sudo nginx -t && sudo systemctl reload nginx`（reload 异常时再 restart）。
+5. 恢复新侧入口页（**先部署新侧，再切配置**）：开发机 `npm ci && npm run build && npm run check:dist` → `rsync -a --checksum dist/ gz:/home/ubuntu/intranet-nav-dist/` → `ssh gz 'sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist /home/ubuntu/intranet-nav-deploy-scripts/deploy.sh'`。若 `/var/backups/intranet-nav-base/` 有备份，也可用 `rollback.sh <备份名>` 切回。
 6. 按第 1 步重建 `/home/ubuntu/software-tracker/` 与权限。**追踪数据不在仓库中**，需发起人从私有备份恢复 `config.json`、`status.json`、`history.json`、`监控执行日志.md` 后按 1.2 设权限；按第 2 节迁入初始历史。
 7. 按第 4 步重装 gz cron；按第 3.1 步复核只读白名单。
 8. 公网复核：公网 IP 的 80/443 应超时/拒绝；nginx 只监听内网地址（`10.144.144.254` 与 `10.1.0.8`）。域名 `suishouyiji.icu` 的 A/AAAA 记录由发起人在域名商处理（本流程不代做 DNS 操作）。
@@ -235,8 +235,8 @@ automation.list()   # 复核 status 回到 active
 | 部署用户 | 具备 sudo 的运维用户；脚本必须以 root 运行（`sudo deploy/scripts/deploy.sh`），因为新侧与备份都属于 root |
 | 新侧站点根 | `/var/www/base`（部署/回滚**只写这里**） |
 | 旧侧站点根 | `/var/www/html`（部署/回滚**从不写入**，也不对其使用 `rm -rf` / `--delete`） |
-| 备份位置 | `/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`；同级 `<备份>.info` 元数据；`latest` 符号链接指向最近一次备份。备份目录 root 所有、700，元数据 600 |
-| 构建产物来源 | `DIST_DIR`，默认仓库根 `dist/`；gz 上通常先传到 `/home/ubuntu/gz-base-dist/` 再指定 |
+| 备份位置 | `/var/backups/intranet-nav-base/<YYYYmmdd-HHMMSS>/`；同级 `<备份>.info` 元数据；`latest` 符号链接指向最近一次备份。备份目录 root 所有、700，元数据 600 |
+| 构建产物来源 | `DIST_DIR`，默认仓库根 `dist/`；gz 上通常先传到 `/home/ubuntu/intranet-nav-dist/` 再指定 |
 
 权限与 S3-arch §2 一致：新旧两侧站点根都是 `root:root`，目录 `755`、文件 `644`；`www-data` 只通过 other 位读取，不能写。部署脚本只对新侧做一次权限归一（root 下 `chown -R root:root` + `chmod -R u=rwX,go=rX`），旧侧权限不动。
 
@@ -246,13 +246,13 @@ automation.list()   # 复核 status 回到 active
 
 ```bash
 npm ci && npm run build && npm run check:dist
-rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
+rsync -a --checksum dist/ gz:/home/ubuntu/intranet-nav-dist/
 ```
 
-在 gz 上执行（脚本放在非站点目录；本次部署在 `/home/ubuntu/gz-deploy-scripts/`，是仓库 `deploy/scripts/` 的副本，`dist/` 不入库）：
+在 gz 上执行（脚本放在非站点目录；本次部署在 `/home/ubuntu/intranet-nav-deploy-scripts/`，是仓库 `deploy/scripts/` 的副本，`dist/` 不入库）：
 
 ```bash
-ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist /home/ubuntu/intranet-nav-deploy-scripts/deploy.sh'
 ```
 
 `deploy.sh` 依次执行：
@@ -267,10 +267,10 @@ ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scrip
 
 ```bash
 # 回滚到最近一次备份
-ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh'
+ssh gz 'sudo /home/ubuntu/intranet-nav-deploy-scripts/rollback.sh'
 
 # 回滚到指定备份（BACKUP_ROOT 下的目录名或绝对路径）
-ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh 20261216-101500'
+ssh gz 'sudo /home/ubuntu/intranet-nav-deploy-scripts/rollback.sh 20261216-101500'
 ```
 
 `rollback.sh` 从 `BACKUP_ROOT/latest`（或指定备份）用 rsync 切回 `/var/www/base`，再做 `nginx -t` + reload，并打印耗时（超过 300 秒告警）。静态产物只有入口页与哈希资源，恢复通常数秒，满足 5 分钟上限；旧侧 `/var/www/html` 全程不参与。
@@ -281,7 +281,7 @@ ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh 20261216-101500'
 | --- | --- | --- |
 | `DIST_DIR` | `<仓库根>/dist` | 构建产物目录 |
 | `BASE_ROOT` | `/var/www/base` | 新侧站点根 |
-| `BACKUP_ROOT` | `/var/backups/gz-intranet-base` | 新侧备份根 |
+| `BACKUP_ROOT` | `/var/backups/intranet-nav-base` | 新侧备份根 |
 | `LEGACY_ROOT` | `/var/www/html` | 旧侧站点根；仅用于护栏比较，从不写入 |
 | `NGINX_BIN` | `nginx` | nginx 可执行文件；`skip` 仅用于沙箱 |
 
@@ -343,7 +343,7 @@ S7 在 gz（bash 5.3.9）上复跑同一脚本：114/114 通过（`S7-deploy.md`
 
 | 备份对象 | 位置 | 说明 |
 | --- | --- | --- |
-| 新侧入口页 | `/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`（同级 `.info`，`latest` 符号链接） | `deploy.sh` 每次部署前自动备份；`rollback.sh` 切回 |
+| 新侧入口页 | `/var/backups/intranet-nav-base/<YYYYmmdd-HHMMSS>/`（同级 `.info`，`latest` 符号链接） | `deploy.sh` 每次部署前自动备份；`rollback.sh` 切回 |
 | nginx 配置 | `/etc/nginx/backups/` | 手工备份；S7 的切换前配置为 `gz-intranet.pre-s7.20261216-212308` |
 | 旧侧与工具数据 | 不在本流程内 | `/var/www/html` 与各工具数据目录由运维另备；本流程从不写入旧侧 |
 

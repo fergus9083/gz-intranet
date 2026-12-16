@@ -1,4 +1,4 @@
-# gz-intranet
+# Intranet Nav
 # 内网导航基座
 
 A static, strict-CSP intranet portal for six self-hosted tools, built with Astro and served by nginx.
@@ -86,7 +86,7 @@ These commands were run on 2026-12-16 (macOS, Node 24.24.0); `npm test` is 22/22
 - **Tool cards / 工具卡**：edit `src/data/tools.ts` only. Rules: `docs/standards/base/tool-metadata.md`. 只改这个文件；规则见标准文档。
 - **Astro build / 构建**：`astro.config.mjs` sets `output: 'static'`, `inlineStylesheets: 'never'`, `assetsInlineLimit: 0`, `assetsDir: '_astro'`.
 - **Secrets / 密钥**：none for this base. `.env.example` documents that there are no environment-variable secrets; nginx only references certificate paths. 基座没有密钥；`.env.example` 说明无环境变量密钥，nginx 只引用证书路径。
-- **nginx**：`deploy/nginx/gz-intranet.conf` is the site config source. Deploy overrides (`DIST_DIR`, `BASE_ROOT`, `BACKUP_ROOT`, `LEGACY_ROOT`, `NGINX_BIN`) are listed in `deploy/DEPLOY.md` §7.4.
+- **nginx**：`deploy/nginx/intranet-nav.conf` is the site config source. Deploy overrides (`DIST_DIR`, `BASE_ROOT`, `BACKUP_ROOT`, `LEGACY_ROOT`, `NGINX_BIN`) are listed in `deploy/DEPLOY.md` §7.4.
 
 ---
 
@@ -99,20 +99,20 @@ Topology / 拓扑：
 | New / 新侧 | `/var/www/base` | entry-page build output; only `location = /` and `location ^~ /_astro/` |
 | Legacy / 旧侧 | `/var/www/html` | six tools, `assets/css/base.css`, `/birthday/` proxy, four data aliases; deploy and rollback never write here |
 
-Prerequisites / 前置：SSH access to `gz`, sudo, the deploy scripts in `/home/ubuntu/gz-deploy-scripts/`, and a built `dist/`. Setup details are in `deploy/DEPLOY.md` §7. / 能 SSH 到 `gz`、有 sudo、gz 上有 `/home/ubuntu/gz-deploy-scripts/` 的部署脚本，以及已构建的 `dist/`；细节见 `deploy/DEPLOY.md` §7。
+Prerequisites / 前置：SSH access to `gz`, sudo, the deploy scripts in `/home/ubuntu/intranet-nav-deploy-scripts/`, and a built `dist/`. Setup details are in `deploy/DEPLOY.md` §7. / 能 SSH 到 `gz`、有 sudo、gz 上有 `/home/ubuntu/intranet-nav-deploy-scripts/` 的部署脚本，以及已构建的 `dist/`；细节见 `deploy/DEPLOY.md` §7。
 
 Build on the dev machine, copy the output to a non-site directory on gz, then deploy:
 
 ```bash
 npm ci && npm run build && npm run check:dist
-rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
-ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /home/ubuntu/gz-deploy-scripts/deploy.sh'
+rsync -a --checksum dist/ gz:/home/ubuntu/intranet-nav-dist/
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist /home/ubuntu/intranet-nav-deploy-scripts/deploy.sh'
 ```
 
 Roll back to the latest backup / 回滚到最近一次备份：
 
 ```bash
-ssh gz 'sudo /home/ubuntu/gz-deploy-scripts/rollback.sh'
+ssh gz 'sudo /home/ubuntu/intranet-nav-deploy-scripts/rollback.sh'
 ```
 
 > [!IMPORTANT]
@@ -149,8 +149,8 @@ That is the port nginx listens on for TLS in this deployment. Nothing listens on
 在 gz 的 `/var/www/html`（旧侧），本仓库的部署不改动它。
 
 **Where are backups? / 备份在哪？**
-`/var/backups/gz-intranet-base/` (new side) and `/etc/nginx/backups/` (nginx config).
-新侧在 `/var/backups/gz-intranet-base/`，nginx 配置在 `/etc/nginx/backups/`。
+`/var/backups/intranet-nav-base/` (new side) and `/etc/nginx/backups/` (nginx config).
+新侧在 `/var/backups/intranet-nav-base/`，nginx 配置在 `/etc/nginx/backups/`。
 
 **`/` is 404 after a config switch. What now? / 切配置后 `/` 404 怎么办？**
 Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`deploy/nginx/csp-report-only.md` §4).
@@ -178,5 +178,5 @@ Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`d
 
 ## License / 许可证
 
-License not declared yet; see [`LICENSE`](LICENSE). Third-party components keep their own licenses (Astro is MIT).
-许可证尚未确定，见 [`LICENSE`](LICENSE)。第三方组件沿用各自许可证（Astro 为 MIT）。
+MIT, see [`LICENSE`](LICENSE). Third-party components keep their own licenses (Astro is MIT).
+MIT，见 [`LICENSE`](LICENSE)。第三方组件沿用各自许可证（Astro 为 MIT）。

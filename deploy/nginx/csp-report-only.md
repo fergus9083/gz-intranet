@@ -1,6 +1,6 @@
 # CSP report-only 预演与上线 / 回滚流程（T3）
 
-配套配置源：`deploy/nginx/gz-intranet.conf`。本文只给可照做的步骤，**不在本地执行**：本机没有 nginx、没有 sudo、也没有服务器访问权，全部服务器操作留到 S7 由发起人在场执行。
+配套配置源：`deploy/nginx/intranet-nav.conf`。本文只给可照做的步骤，**不在本地执行**：本机没有 nginx、没有 sudo、也没有服务器访问权，全部服务器操作留到 S7 由发起人在场执行。
 
 > **状态（S8，2026-12-16）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。本文保留为下次变更的可执行流程。
 
@@ -22,7 +22,7 @@
 | HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443）。S7 实测：80 直接 200 提供站点，不重定向；现状保留 |
 | HSTS | `Strict-Transport-Security` 由 server 级 `add_header` 在 80 与 8443 都发送。8443 不是 443，HSTS 不会把 `http://host:80` 自动升级到 8443；按现状保留头、不扩大承诺 |
 
-> 访问地址以实际 `listen` 为准（`deploy/nginx/gz-intranet.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
+> 访问地址以实际 `listen` 为准（`deploy/nginx/intranet-nav.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
 
 > `location = /` 用 `try_files /index.html =404` 而不是 `index`：`index` 会内部跳转到 `/index.html`，重新匹配 `location /` 而落回旧侧 root。
 
@@ -34,7 +34,7 @@
 
 ### 2.1 临时补丁
 
-在 gz 上编辑 `/etc/nginx/sites-available/gz-intranet`（现网文件），在 http 上下文（文件顶部、任何 `server` 块之外）加入：
+在 gz 上编辑 `/etc/nginx/sites-available/intranet-nav`（现网文件），在 http 上下文（文件顶部、任何 `server` 块之外）加入：
 
 ```nginx
 # 临时：CSP report-only 预演，预演结束后删除
@@ -101,13 +101,13 @@ S7 实测（2026-12-16）：`/ai-radar/`（7 个视图切换 + 刷新）与 `/so
 sudo mkdir -p /etc/nginx/backups
 
 # 若 sites-enabled 下存在 .bak：移出（不要只改扩展名留在原目录）
-if [ -e /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16 ]; then
-  sudo mv /etc/nginx/sites-enabled/gz-intranet.bak.2026-12-16 \
+if [ -e /etc/nginx/sites-enabled/intranet-nav.bak.2026-12-16 ]; then
+  sudo mv /etc/nginx/sites-enabled/intranet-nav.bak.2026-12-16 \
           /etc/nginx/backups/gz-intranet.sites-enabled.bak.2026-12-16
 fi
 
 # 现网配置备份：放 /etc/nginx/backups（不会被 include），带时间戳
-sudo cp -a /etc/nginx/sites-available/gz-intranet \
+sudo cp -a /etc/nginx/sites-available/intranet-nav \
             /etc/nginx/backups/gz-intranet.pre-change.$(date +%Y%m%d-%H%M%S)
 ls -l /etc/nginx/backups/
 ```
@@ -116,25 +116,25 @@ S7 实际留档：切换前配置 `gz-intranet.pre-s7.20261216-212308`、report-
 
 ### 3.2 安装与校验
 
-配置源是仓库里的 `deploy/nginx/gz-intranet.conf`。**不要**在 gz 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
+配置源是仓库里的 `deploy/nginx/intranet-nav.conf`。**不要**在 gz 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
 
 ```bash
-scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
+scp deploy/nginx/intranet-nav.conf gz:/tmp/intranet-nav.conf
 ```
 
 安装并校验（安装后核对两侧 sha256 一致）：
 
 ```bash
 # 开发机
-scp deploy/nginx/gz-intranet.conf gz:/tmp/gz-intranet.conf
-shasum -a 256 deploy/nginx/gz-intranet.conf
+scp deploy/nginx/intranet-nav.conf gz:/tmp/intranet-nav.conf
+shasum -a 256 deploy/nginx/intranet-nav.conf
 
 # gz（ssh gz 后执行）
-sudo install -m 0644 /tmp/gz-intranet.conf /etc/nginx/sites-available/gz-intranet
-sudo ln -sf /etc/nginx/sites-available/gz-intranet /etc/nginx/sites-enabled/gz-intranet
-ls -l /etc/nginx/sites-enabled/          # 只应有 gz-intranet，无 .bak
+sudo install -m 0644 /tmp/intranet-nav.conf /etc/nginx/sites-available/intranet-nav
+sudo ln -sf /etc/nginx/sites-available/intranet-nav /etc/nginx/sites-enabled/intranet-nav
+ls -l /etc/nginx/sites-enabled/          # 只应有 intranet-nav，无 .bak
 sudo nginx -t                           # 必须通过才能继续
-sha256sum /etc/nginx/sites-available/gz-intranet
+sha256sum /etc/nginx/sites-available/intranet-nav
 ```
 
 ### 3.3 生效与复核
@@ -178,7 +178,7 @@ S7 实测（2026-12-16，gz，全部符合）：入口 200 且安全头齐全（
 ```bash
 ls -l /etc/nginx/backups/                         # 选一份 gz-intranet.pre-* 备份
 sudo install -m 0644 /etc/nginx/backups/gz-intranet.pre-s7.20261216-212308 \
-                    /etc/nginx/sites-available/gz-intranet
+                    /etc/nginx/sites-available/intranet-nav
 sudo nginx -t && sudo systemctl reload nginx
 ```
 

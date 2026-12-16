@@ -3,12 +3,12 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 本项目的重要变更记录在此。格式遵循 Keep a Changelog，版本号遵循 SemVer。
 
-No tag exists yet; the entries below summarize the first release. The version number and tag are confirmed at release time (S9), not here.
-尚无 tag；以下为首个版本的汇总。版本号与 tag 在发布时（S9）由人确认，不在此处自行写入。
+No tag existed before this release; the entries below are the first release. Version confirmed at release time (S9): `0.1.0`.
+此前无 tag；以下为首个版本的内容。版本号在发布时（S9）确认：`0.1.0`。
 
-## [Unreleased]
+## [0.1.0] - 2026-12-16
 
-SemVer candidate: `0.1.0` (first release; to be confirmed). / SemVer 候选：`0.1.0`（首个版本，待确认）。
+First release, MIT licensed. / 首个版本，MIT 许可证。
 
 ### Added / 新增
 

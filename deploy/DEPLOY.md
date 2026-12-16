@@ -200,3 +200,129 @@ automation.list()   # 复核 status 回到 active
 6. 按第 4 步重装 gz cron；按第 3.1 步复核只读白名单。
 7. 公网复核：公网 IP 的 80/443 应超时/拒绝；nginx 仍只监听 Tailscale 地址。域名 `suishouyiji.icu` 的 A/AAAA 记录由发起人在域名商处理（本流程不代做 DNS 操作）。
 8. 本机自动化保持 paused（若此前已暂停），不随恢复改动。
+
+---
+
+## 7. 基座入口页：新侧部署与回滚（T4）
+
+本章只涉及入口页基座的构建产物。拓扑见 `docs/adr/0003-two-root-deployment-topology.md`：**旧侧 `/var/www/html` 零改动，新侧 `/var/www/base` 只放入口页产物**，由 `location = /` 与 `location ^~ /_astro/` 提供。
+
+脚本（均在 `deploy/scripts/`）：
+
+| 文件 | 作用 |
+| --- | --- |
+| `deploy.sh` | 备份当前新侧 → 同步 `dist/` → `nginx -t` → reload；失败自动回滚 |
+| `rollback.sh` | 把新侧备份切回 `/var/www/base`，不涉及旧侧 |
+| `_common.sh` | 两者共用的路径护栏、权限归一、nginx 校验、备份恢复 |
+| `sandbox-test.sh` | 本地 `mktemp` 沙箱模拟部署 + 回滚 + 失败回滚 + 护栏 |
+
+### 7.1 部署用户、路径与权限
+
+| 项 | 值 |
+| --- | --- |
+| 部署用户 | 具备 sudo 的运维用户；脚本必须以 root 运行（`sudo deploy/scripts/deploy.sh`），因为新侧与备份都属于 root |
+| 新侧站点根 | `/var/www/base`（部署/回滚**只写这里**） |
+| 旧侧站点根 | `/var/www/html`（部署/回滚**从不写入**，也不对其使用 `rm -rf` / `--delete`） |
+| 备份位置 | `/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`；同级 `<备份>.info` 元数据；`latest` 符号链接指向最近一次备份。备份目录 root 所有、700，元数据 600 |
+| 构建产物来源 | `DIST_DIR`，默认仓库根 `dist/`；gz 上通常先传到 `/home/ubuntu/gz-base-dist/` 再指定 |
+
+权限与 S3-arch §2 一致：新旧两侧站点根都是 `root:root`，目录 `755`、文件 `644`；`www-data` 只通过 other 位读取，不能写。部署脚本只对新侧做一次权限归一（root 下 `chown -R root:root` + `chmod -R u=rwX,go=rX`），旧侧权限不动。
+
+### 7.2 一条命令部署
+
+构建在开发机完成，产物传到 gz 的非站点目录：
+
+```bash
+npm ci && npm run build && npm run check:dist
+rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
+```
+
+在 gz 上执行（脚本来自仓库 checkout；`dist/` 不入库）：
+
+```bash
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
+```
+
+`deploy.sh` 依次执行：
+
+1. 路径护栏：`BASE_ROOT` 不得与旧侧 `LEGACY_ROOT` 互相包含、不得是符号链接；`BACKUP_ROOT` 不得与新侧或旧侧重叠。
+2. 备份当前新侧到 `BACKUP_ROOT/<时间戳>/`（新侧原本为空时记录 `EMPTY_BASE=1`），更新 `latest`。
+3. `rsync -a --checksum --delete "$DIST_DIR"/ /var/www/base/`：`--delete` 的作用域仅限新侧。
+4. 新侧权限归一。
+5. `nginx -t` 通过后 `nginx -s reload`；若校验或 reload 失败，自动把本次备份切回新侧，并把 `latest` 指回上一份可用备份。
+
+### 7.3 回滚（≤5 分钟）
+
+```bash
+# 回滚到最近一次备份
+ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh'
+
+# 回滚到指定备份（BACKUP_ROOT 下的目录名或绝对路径）
+ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
+```
+
+`rollback.sh` 从 `BACKUP_ROOT/latest`（或指定备份）用 rsync 切回 `/var/www/base`，再做 `nginx -t` + reload，并打印耗时（超过 300 秒告警）。静态产物只有入口页与哈希资源，恢复通常数秒，满足 5 分钟上限；旧侧 `/var/www/html` 全程不参与。
+
+### 7.4 可覆盖的环境变量
+
+| 变量 | 默认 | 用途 |
+| --- | --- | --- |
+| `DIST_DIR` | `<仓库根>/dist` | 构建产物目录 |
+| `BASE_ROOT` | `/var/www/base` | 新侧站点根 |
+| `BACKUP_ROOT` | `/var/backups/gz-intranet-base` | 新侧备份根 |
+| `LEGACY_ROOT` | `/var/www/html` | 旧侧站点根；仅用于护栏比较，从不写入 |
+| `NGINX_BIN` | `nginx` | nginx 可执行文件；`skip` 仅用于沙箱 |
+
+非 root 运行时，只有同时覆盖 `BASE_ROOT` 与 `BACKUP_ROOT`（即沙箱模式）才允许继续，否则要求 sudo。
+
+### 7.5 本地沙箱模拟结果（证据）
+
+```bash
+bash -n deploy/scripts/*.sh          # 无输出，语法通过
+bash deploy/scripts/sandbox-test.sh  # 26 项断言全部通过
+```
+
+沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
+
+```text
+== 1. 模拟部署 ==
+PASS 新侧入口页被替换
+PASS 新哈希资源已上线
+PASS 新侧旧资源被 --delete 清理
+PASS 旧侧目录零改动
+PASS nginx -t 通过后才 reload
+PASS 部署前新侧已备份
+PASS 备份内容为部署前版本
+== 2. 模拟回滚 ==
+PASS 回滚恢复入口页
+PASS 回滚恢复旧资源
+PASS 回滚移除部署新增资源
+PASS 回滚后旧侧仍零改动
+== 2b. 回滚目标不能是备份根 ==
+PASS 回滚目标为备份根时被拒绝
+PASS latest 指向备份根自身时被拒绝
+== 3. nginx -t 失败自动回滚 ==
+PASS nginx -t 失败时 deploy.sh 返回非 0
+PASS 失败部署已自动回滚
+PASS latest 指回上一份可用备份
+PASS 失败部署后旧侧仍零改动
+== 4. 护栏：拒绝与旧侧重叠的 BASE_ROOT ==
+PASS BASE_ROOT 与旧侧重叠时被拒绝
+== 4b. 护栏：拒绝符号链接的新侧 ==
+PASS BASE_ROOT 是符号链接时被拒绝
+== 4c. 护栏：拒绝 BACKUP_ROOT 是旧侧祖先 ==
+PASS BACKUP_ROOT 是旧侧祖先时被拒绝
+== 5. 首次部署（新侧不存在）回滚为空基线 ==
+PASS 首次部署上线
+PASS 空基线回滚清空新侧
+PASS 空基线回滚不动旧侧
+== 6. 无备份时回滚报错 ==
+PASS 无备份时 rollback.sh 返回非 0
+== 7. 文档命令形态 ==
+PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
+PASS DEPLOY.md 无 sudo DIST_DIR= 形式
+
+全部通过：26 项断言
+```
+
+> 备份会随时间累积（默认不自动清理）。确认无需保留的旧备份后，由运维在 `BACKUP_ROOT` 内手工删除；不要在站点根内清理。

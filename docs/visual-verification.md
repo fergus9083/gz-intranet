@@ -4,25 +4,25 @@
 - 分支：`s4/T6`，基线 `48705968f2060c81f0983cd341f482e75bb429ed`
 - 日期：2026-12-16
 - 验收对象：`src/pages/index.astro` 渲染的入口页（T1 已合并产物）
-- 结论：**视觉、键盘、对比度、性能项全部通过；六工具 href 的现网 404 核对因本机未连 Tailscale 内网而未能完成（见 §7）。本环境有可用浏览器，截图与 Lighthouse 均为真实运行结果。**
+- 结论：**视觉、键盘、对比度、性能项全部通过；六工具 href 由主窗口现网实测无 404（5×200 + 1×302，本 ticket 未独立复测，见 §7）。本环境有可用浏览器，截图与 Lighthouse 均为真实运行结果。**
 
 ## 0. 验收结论一览
 
 | 验收项 | 结果 | 证据 |
 |---|---|---|
 | 浏览器 / Playwright 可用性 | ✅ 浏览器可用 | Chrome 159.0.8154.108；`npx playwright --version` = 1.66.0（未安装浏览器内核，未使用） |
-| 375px / 桌面各一组截图 | ✅ 真实截图 | `docs/screenshots/entry-375.png`（375×812）、`entry-desktop.png`（1440×900） |
+| 375px / 桌面各一组截图 | ✅ 真实截图（视口 + 全页） | 375×812 视口、375×1062 全页；1440×900 视口与全页，见 §2 |
 | brief §8-1 间距 8/13/21 | ✅ | 计算样式实测 §3.1 |
 | brief §8-2 区块 48 / 卡内 12 | ✅ | 计算样式实测 §3.2 |
 | brief §8-3 页头右下唯一琥珀徽标 | ✅ | 全页琥珀元素仅 `.signal` 一组，§3.3 |
 | brief §8-4 375px 单列、无横向滚动、触控 ≥44px | ✅ | 单列 343px；scrollWidth 375 = clientWidth 375；卡片 343×97.19px，§3.4 |
-| Tab 可达六卡、焦点环可见、无 `outline:none` | ✅ | 真实 Tab 键事件走查 §4 |
+| Tab 可达六卡、焦点环可见、无 `outline:none` | ✅ | CDP 合成 Tab 事件走查（非物理键盘，§4） |
 | 对比度：正文 / muted ≥4.5:1（目标 ≥7:1）、焦点环 ≥3:1 | ✅ | 正文 16.45:1、muted 8.76:1、焦点环 11.50:1，§5 |
 | Lighthouse 移动端性能 / 可访问性 ≥90 | ✅ 100 / 100 | Lighthouse 13.8.0，§6.2 |
 | 入口页核心资源 gzip ≤200KB | ✅ 2,312 B | 逐文件实测 §6.1 |
-| 六 href 不 404 | ⚠️ 本地基座预览为 404（预期）；现网核对 blocked:需 Tailscale 内网连通 | §7 |
+| 六 href 不 404 | ✅ 现网主窗口实测 5×200 + `/birthday/` 302（非 404）；本 ticket 未能独立复测 | §7 |
 | 产物无 `<style>` / 裸 `<script>` / `on*=` / `style=` / `javascript:` / 外链 | ✅ | `npm run check:dist` + 逐项 grep，§8 |
-| `docs/screenshots/` 存在 | ✅ | 含两张真实截图与 `README.md` |
+| `docs/screenshots/` 存在 | ✅ | 含四张真实截图、Lighthouse 原始 JSON 与 `README.md` |
 
 ## 1. 环境与构建
 
@@ -46,10 +46,14 @@ check-dist: 干净（2 个文件，其中 1 个 HTML、1 个 CSS；无内联、�
 
 ## 2. 截图
 
-| 文件 | 尺寸 | 说明 |
-|---|---|---|
-| `docs/screenshots/entry-375.png` | 375×812 | 375px 窄屏，单列六卡 |
-| `docs/screenshots/entry-desktop.png` | 1440×900 | 桌面，720px 内容区居中，两列 |
+| 文件 | 像素尺寸 | 视口 / 全页 | 说明 |
+|---|---|---|---|
+| `docs/screenshots/entry-375.png` | 375×812 | 视口截图 | 812px 高只显示前 5 张卡（第 5 张底部约 2.4px 被裁），第 6 张在视口外 |
+| `docs/screenshots/entry-375-full.png` | 375×1062 | 全页截图（CDP `captureBeyondViewport: true`） | 六张卡与页脚完整 |
+| `docs/screenshots/entry-desktop.png` | 1440×900 | 视口截图 | 720px 内容区居中，两列；内容约 695px 高，全部在视口内 |
+| `docs/screenshots/entry-desktop-full.png` | 1440×900 | 全页截图（同上） | 内容不超视口，与 `entry-desktop.png` 逐像素相同 |
+
+每张 PNG 的 sha256 见 `docs/screenshots/README.md`。
 
 生成命令（Chrome 无头模式，真实渲染）：
 
@@ -60,6 +64,8 @@ CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
   --window-size=1440,900 --screenshot=docs/screenshots/entry-desktop.png http://127.0.0.1:4321/
 ```
+
+全页截图用 CDP：`Page.getLayoutMetrics` 取 `contentSize`，再 `Page.captureScreenshot({ captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } })`。
 
 布局数值通过 Chrome DevTools Protocol 的 `Runtime.evaluate` 读取 `getComputedStyle` 与 `getBoundingClientRect` 获得（只读页面，不改仓库）。
 
@@ -111,7 +117,7 @@ CSS 令牌实测：`--space-1: 8px`、`--space-2: 13px`、`--space-3: 21px`（`s
 
 ## 4. 键盘走查与焦点环
 
-在 375px 下向页面发送真实 Tab 键事件（CDP `Input.dispatchKeyEvent`），逐次记录 `document.activeElement`：
+在 375px 下向页面发送 CDP `Input.dispatchKeyEvent` 合成的 Tab 键事件（**非物理键盘**），逐次记录 `document.activeElement`：
 
 | Tab 次序 | 焦点元素 | `:focus-visible` | 计算 outline |
 |---|---|---|---|
@@ -125,6 +131,7 @@ CSS 令牌实测：`--space-1: 8px`、`--space-2: 13px`、`--space-3: 21px`（`s
 | 8 | `.tool-card` → `/password-generator/` | true | 同上 |
 
 - Tab 顺序与 `src/data/tools.ts` 的 DOM 顺序一致：password-generator → software-tracker → birthday → concert-tracker → go-quota → ai-radar。
+- 第 7 次 Tab 回绕到 `BODY` 是 CDP 合成按键序列的结果，与物理键盘在浏览器 UI 与页面之间的焦点行为可能不同；本走查只用于验证页面内六卡的顺序与焦点环。
 - 遍历全部 CSSOM 规则，**没有** `outline: none` / `outline-style: none` 规则；源码中只有 `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`（`src/styles/base-v2.css:59-63`）。
 - `prefers-reduced-motion: reduce` 模拟下：`.tool-card` 的 `transition` 与 `transform` 均为 `none`。
 
@@ -169,14 +176,15 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
 | `dist/_astro/index.CxSV9-f9.css` | 3,154 B | **1,272 B** |
 | 合计 | 5,501 B | **2,312 B**（≤200KB，约占 1.1%） |
 
-复核：`for f in $(find dist -type f); do gzip -c "$f" | wc -c; done`。
+复核：`for f in $(find dist -type f | sort); do printf '%s raw=%s gz=%s\n' "$f" "$(wc -c < "$f")" "$(gzip -c "$f" | wc -c)"; done`。
 
 ### 6.2 Lighthouse 移动端（默认移动模拟与节流）
 
 - 命令：`npx --yes lighthouse@13.8.0 http://127.0.0.1:4321/ --only-categories=performance,accessibility --chrome-flags='--headless=new --disable-gpu' --output=json`
-- 版本：Lighthouse 13.8.0，HeadlessChrome 159
+- 版本：Lighthouse 13.8.0，HeadlessChrome 159；`formFactor: mobile`、`throttlingMethod: simulate`、`fetchTime: 2026-12-16T09:15:09.910Z`
+- 原始 JSON：`docs/screenshots/entry-lighthouse-mobile.json`
 - **Performance 100 / Accessibility 100**
-- 关键指标：FCP 0.8s、LCP 0.8s、Speed Index 0.8s、CLS 0、TBT 0ms
+- 关键指标（JSON `numericValue` 原值，未取整）：FCP **751.07 ms**、LCP **751.07 ms**、Speed Index **751.07 ms**、TBT **0 ms**、CLS **0**；`displayValue` 显示为 `0.8 s` 是 Lighthouse 的取整展示。三项 751.07 ms 相同是该单文档页面的 Lighthouse 原始结果，不是手工取整。
 - 关键审计：`color-contrast`、`link-name`、`document-title`、`html-has-lang` 全部通过
 
 ## 7. 六工具 href 与 404 核对
@@ -192,8 +200,9 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
   | 六个工具路径 | 均 404 |
 
   这是**预期**结果：本仓库只构建入口页，六个工具属于旧侧 `/var/www/html`，生产由 `deploy/nginx/gz-intranet.conf` 的 `location / { try_files $uri $uri/ =404; }`（默认 root 旧侧）承接；`/birthday/` 另有 include，`/software-tracker/` 等有 data alias。
-- 现网核对：`curl https://gz-server.tail91d850.ts.net/...` 在本机返回 curl exit 6（无法解析主机名），即本机当前未连接 Tailscale 内网。**无法在本环境证明现网六路径不 404。**
-- 结论：**blocked:需 Tailscale 内网连通**。本地静态证据（`src/data/tools.ts` + `deploy/nginx/gz-intranet.conf`）显示六路径均由旧侧提供，非基座产物缺失；待内网可达时用 `curl -o /dev/null -w '%{http_code}'` 对六路径复测。
+- 现网核对（本 ticket）：`curl https://gz-server.tail91d850.ts.net/...` 在本机返回 curl exit 6（无法解析主机名），即本机当前未连接 Tailscale 内网，无法独立复测。
+- 现网核对（**主窗口实测，本 ticket 未独立复测**）：合并前主窗口对六链接执行 curl：`/password-generator/`、`/software-tracker/`、`/concert-tracker/`、`/go-quota/`、`/ai-radar/` 均 **200**，`/birthday/` **302**（重定向，非 404）。因此现网六链接无 404。
+- 结论：现网无 404（依据主窗口实测）；本 ticket 自身的复测仍 **blocked:需 Tailscale 内网连通**。本地静态证据（`src/data/tools.ts` + `deploy/nginx/gz-intranet.conf`）显示六路径均由旧侧提供，非基座产物缺失。
 
 ## 8. 产物内联 / 外链检查
 
@@ -212,7 +221,7 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
 
 ## 9. 未完成 / 阻塞项
 
-1. **六 href 现网 404 核对**：`blocked:需 Tailscale 内网连通`（本机 DNS 无法解析 `gz-server.tail91d850.ts.net`）。其余项均已完成。
+1. **六 href 现网 404 核对**：现网结果由主窗口实测（5×200 + `/birthday/` 302，无 404）；本 ticket 因本机 DNS 无法解析 `gz-server.tail91d850.ts.net`，独立复测 `blocked:需 Tailscale 内网连通`。其余项均已完成。
 2. 未使用 Playwright 截图（本机无 Playwright 浏览器内核）；改用已安装的 Chrome 无头模式，截图为真实渲染，不是伪造或手绘。
 3. Lighthouse 为本地预览环境的移动端结果；生产 nginx 的头与缓存策略由 T3/S7 负责，不在本报告范围。
 

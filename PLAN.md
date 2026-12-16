@@ -183,6 +183,105 @@
 - [ ] 清单条目问需求质量、不以 Verify/Test/Confirm/Check 开头，带 `[Spec §X.Y]` 等标记且 ≥80% 可追溯（本清单 24 条均带标记）。
 - [ ] 成文清单 24 条，在默认 15–25 区间内，未预勾。
 
+## S5 回灌批次 S5-loop-1（S5 复核发现）
+
+> 由 S5 整体复核生成；只修本批次。不扩大范围、不改旧工具路径与数据接口（`/etc/nginx` 与 `/var/www/html` 不在本批修复范围内）。
+> 每枚 ticket 的「回归测试」必须先加、先跑红，再修。
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| L-01 | check-dist 门禁覆盖扩展与测试补齐 | `scripts/check-dist.mjs`、`scripts/check-dist.test.mjs` | 无 | 协议相对、srcset、meta refresh、object/form/iframe/base、HTML 实体、引号后空白、CSS 协议相对 `url()`/`@import` 均判违规；CSS `@import` 有单测；现有 9 条测试仍绿 | todo |
+| L-02 | 部署/回滚脚本加固（路径护栏、失败恢复、并发锁） | `deploy/scripts/_common.sh`、`deploy/scripts/deploy.sh`、`deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | `..` 路径不得绕过护栏写入 LEGACY_ROOT；DIST_DIR 与 BASE_ROOT 包含检查用 canonical 路径；rsync 失败自动回滚；并发 deploy 串行化；rollback 在 nginx 失败时恢复回滚前状态；deploy.sh 用法注释改 `sudo env` | todo |
+| L-03 | csp-report-only.md 的验证 URL、安装源与部署顺序 | `deploy/nginx/csp-report-only.md` | 无 | 验证 URL 与 listen（8443/80）一致；安装源明确前置条件或替代路径；写明「先部署 /var/www/base，再切 nginx 配置」 | todo |
+| L-04 | DEPLOY.md / README 的部署顺序与端口说明 | `deploy/DEPLOY.md`、`README.md` | 无 | 明确部署顺序与反向顺序会让 `/` 404；访问地址写明 80/8443 | todo |
+
+### L-01 check-dist 门禁覆盖扩展与测试补齐
+
+**要交付的端到端行为**：`npm run check:dist` 能拦住常见的「外链 / 内联」写法，而不只是 `src|href` 的 `http(s)://`。
+
+**来源面**：边界（B-01）、静态（F2、F3）、单元（F1）。
+
+**最小复现**：
+
+```bash
+D=$(mktemp -d); printf '%s' '<script src="//cdn.example.com/x.js"></script>' > "$D/a.html"
+node scripts/check-dist.mjs "$D"   # 期望非 0；实际 exit 0「干净」
+D=$(mktemp -d); printf '%s' '@import "https://cdn.example.com/x.css";' > "$D/a.css"
+node scripts/check-dist.mjs "$D"   # 功能有效但无单测锁定
+```
+
+**期望/实际**：期望对协议相对 `//host`、`srcset`、`meta refresh`、`object data`、`form action`、`iframe src`、`base href`、HTML 实体（`https&#58;//`、`javascript&#58;`）、属性值前空白、CSS `url(//…)`/`@import "//…"` 判违规；实际全部放行。当前生成物（3 文件）确认干净，不夸大。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/边界/1a-check-dist-基础对抗用例.txt`、`1c-check-dist-属性与扩展名.txt`。
+
+**根因假设（排序）**：① 正则只认 `http(s)://` 且只扫描 `src|href`；② 未对属性值做实体解码/trim；③ 文件扩展名白名单只有 `.html/.css`；④ `walk()` 跟随符号链接。③④ 可选，优先级低于 ①②。
+
+**回归测试（先红后绿）**：在 `check-dist.test.mjs` 为每个新增形态各加一条 fixture（断言 exit 1），并补 CSS `@import "https://…"` 用例；修复前这些用例必须红。
+
+### L-02 部署/回滚脚本加固（路径护栏、失败恢复、并发锁）
+
+**要交付的端到端行为**：在任何由环境变量给出的路径组合下，脚本都不会写旧侧；部署失败不会留下半套站点；并发执行不会互相踩踏；回滚失败不会把新侧留在未知状态。
+
+**来源面**：边界（B-03、B-04、B-05、B-06、B-07）、集成（F-01）。
+
+**最小复现**（全部在 mktemp 沙箱，不碰真实路径）：
+
+```bash
+# B-03：.. 绕过护栏写入 LEGACY_ROOT（已由 S5 主窗口复现：legacy/old.txt 被 --delete 删除）
+SB=$(mktemp -d); mkdir -p "$SB/legacy" "$SB/backup" "$SB/dist"; echo old > "$SB/legacy/old.txt"; echo new > "$SB/dist/index.html"
+env BASE_ROOT="$SB/not-yet/../legacy" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" DIST_DIR="$SB/dist" NGINX_BIN=skip bash deploy/scripts/deploy.sh
+# B-04：DIST_DIR 是指向 BASE_ROOT/sub 的符号链接 → rsync --delete 清空新侧
+# B-05：dist 含 chmod 000 文件 → rsync 半更新后 exit 23，无回滚
+# B-06：两个 deploy.sh 并发 → 新侧混合两套产物；备份可捕获半截状态
+# B-07：rollback 时 nginx -t 失败 → 新侧已被替换/清空，latest 不变
+grep -n "sudo DIST_DIR" deploy/scripts/deploy.sh   # F-01：注释与 DEPLOY.md 矛盾
+```
+
+**期望/实际**：期望全部被护栏拒绝、失败自动恢复、并发串行；实际见上述各条（详见边界面证据）。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/边界/2-deploy-rollback-边界.txt`（2a–2g）、`$RUNS/gz-intranet-frontend/S5-evidence/集成/REPORT.md` F-01。
+
+**根因假设（排序）**：① `canonical_path` 对不存在的路径段只做字面拼接，`..` 未被解析；② `DIST_DIR`↔`BASE_ROOT` 包含检查用原始字符串而非 canonical 路径；③ 只有 nginx 校验失败分支有 `restore_payload`，rsync 失败被 `set -e` 直接终止；④ 无互斥锁；⑤ rollback 先改新侧后 `nginx -t`，且无「回滚的回滚」快照。
+
+**回归测试（先红后绿）**：在 `sandbox-test.sh` 增加断言：`..` 路径被拒绝、DIST_DIR 符号链接指向 BASE 内被拒绝、rsync 失败后新侧等于部署前、两个并发 deploy 的最终状态一致、rollback nginx 失败后新侧等于回滚前、deploy.sh 注释含 `sudo env DIST_DIR=`。先让断言红，再修。
+
+### L-03 csp-report-only.md 的验证 URL、安装源与部署顺序
+
+**要交付的端到端行为**：照文档一步步做，命令能在 gz 上直接执行并得到预期响应。
+
+**来源面**：静态（F1）、集成（F-02、F-04 部分）。
+
+**最小复现**：
+
+```bash
+ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz checkout=5ca76d4）
+# 文档第 3.3 节用 https://gz-server.tail91d850.ts.net/...（隐式 443），而 gz 只监听 80/8443
+```
+
+**期望/实际**：期望验证 URL 用 `https://10.144.144.254:8443`（或 `http://10.144.144.254`）；安装源有前置步骤（更新 gz checkout）或改为从开发机传配置；写明先部署新侧再切配置。实际三者都缺。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/集成/live-repo-head.txt`、`live-checkout-search.txt`；静态面 F1 引文。
+
+**根因假设（排序）**：① 文档按 443/Tailscale HTTPS 习惯写 URL，未对照实际 listen；② 假设 gz checkout 与本地 HEAD 同步；③ 未考虑 `/var/www/base` 首次部署前切换配置的 404 窗口。
+
+**回归测试（先红后绿）**：加一条文档 lint（grep 断言）：出现 `https://gz-server` 时必须带 `:8443`；引用 `/var/www/html/deploy/nginx` 时必须同时出现更新 checkout 的前置命令；必须出现部署顺序说明。先在当前文档上跑红。
+
+### L-04 DEPLOY.md / README 的部署顺序与端口说明
+
+**要交付的端到端行为**：运维照文档操作不会出现「配置先切、入口页 404」的窗口，也不会把地址记成 443。
+
+**来源面**：集成（F-04）、静态（F5 的端口部分）。
+
+**最小复现**：读 `deploy/DEPLOY.md` §7 与 `README.md`，找不到「先 deploy.sh 再装 nginx 配置」的顺序；`DEPLOY.md:87,112` 仍写 `100.121.159.73:443`。
+
+**期望/实际**：期望明确顺序并标注反向顺序的后果；端口写 80/8443。实际缺。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/集成/REPORT.md` F-04、F5 静态引文。
+
+**根因假设（排序）**：① 部署与配置安装分属两个 ticket（T3/T4），文档各写各的；② 历史文档沿用旧 443 拓扑。
+
+**回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md §7 含部署顺序关键词（如「先」+`deploy.sh`+`nginx`），且不含无标注的 `100.121.159.73:443`。先红后绿。
+
 ## 状态标记
 
 `todo` → `doing` → `review` → `done`；异常用 `blocked:<原因>`。

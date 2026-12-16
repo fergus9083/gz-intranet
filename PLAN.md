@@ -282,6 +282,51 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 
 **回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md §7 含部署顺序关键词（如「先」+`deploy.sh`+`nginx`），且不含无标注的 `100.121.159.73:443`。先红后绿。
 
+## S5 回灌批次 S5-loop-2（第 2 轮复核发现）
+
+> S5-loop-1 修复后的第 2 轮复核新发现 / 未修好项。只修本批次。
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| L-05 | 部署脚本二次加固：bash 3.2 消息边界、备份失败处理、rollback 备份完整性 | `deploy/scripts/_common.sh`、`deploy/scripts/deploy.sh`、`deploy/scripts/rollback.sh`、`deploy/scripts/sandbox-test.sh` | 无 | `/bin/bash` 3.2 下失效锁可清理且不残留；备份 rsync 失败时 deploy 非 0 且不产生可被 rollback 选中的半截备份；rollback 拒绝缺 `.info` 的备份；49 项旧断言仍绿 | done |
+| L-06 | DEPLOY.md §3/§6 仍指向 443 旧模板 | `deploy/DEPLOY.md`、`deploy/nginx.conf.template` | 无 | 安装/恢复步骤不再引用旧模板（或模板明示历史禁用）；文档内无 443 安装指引 | done |
+
+### L-05 部署脚本二次加固
+
+**来源面**：静态（第 2 轮 P1）、边界（第 2 轮 F1、F2）。
+
+**最小复现**：
+
+```bash
+/bin/bash -uc 'x=1; echo "$x（y）"'          # x�: unbound variable（应打印 1（y））
+# 失效锁：mkdir -p "$SB/backup/.deploy.lock"; echo 999999 > "$SB/backup/.deploy.lock/pid"
+#         再跑 deploy → 期望清理失效锁并继续；实际在 log 行崩溃、锁残留
+# 备份失败：BASE 含 chmod 000 文件 → deploy 备份 rsync exit 23，留下半截备份；
+#           随后无参 rollback 选中它，--delete 删掉新侧 secret.txt 且 exit 0
+```
+
+**期望/实际**：期望消息不崩、失效锁被清理、备份失败即中止且半截备份不会被 rollback 选中；实际三条均不满足。
+
+**证据**：`$RUNS/gz-intranet-frontend/S5-evidence/边界/r2-5-lock-boundary.txt`、`r2-6-new-boundaries.txt`（X-2）。
+
+**根因假设（排序）**：① 消息里 `$var` 紧跟全角字符未用 `${var}`（bash 3.2 把多字节首字节并入变量名）；② 备份 rsync 未检查退出码；③ `newest_backup` 只看目录名不看 `.info`；④ rollback 未校验备份完整性。
+
+**回归测试（先红后绿）**：sandbox-test 增加：用 `/bin/bash` 显式跑失效锁清理、备份 rsync 失败后 latest 不更新且 rollback 拒绝、缺 `.info` 的目录不被选中。先在当前代码跑红。
+
+### L-06 DEPLOY.md 旧 443 模板指引
+
+**来源面**：静态（第 2 轮 P2，第 1 轮 S-F5 未修部分）。
+
+**最小复现**：读 `deploy/DEPLOY.md` §3（`:98` 写「只监听 Tailscale IP 的 443」，`:101` 安装 `deploy/nginx.conf.template`）与 `deploy/nginx.conf.template:9`（`listen 100.121.159.73:443 ssl;`）。
+
+**期望/实际**：期望安装/恢复步骤指向 `deploy/nginx/gz-intranet.conf`，或明示旧模板历史禁用；实际照做会用旧 443 配置覆盖现网 80/8443 配置。
+
+**证据**：静态第 2 轮 P2 引文。
+
+**根因假设（排序）**：① §3/§6 是 S5 之前的旧文档，从未随拓扑更新；② 文档 lint 只查 DEPLOY.md 里的地址字符串，不查被引用的模板。
+
+**回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md 的安装命令不再引用 `nginx.conf.template`，且模板头部含「历史」/「不得安装」警示。先红后绿。
+
 ## 状态标记
 
 `todo` → `doing` → `review` → `done`；异常用 `blocked:<原因>`。

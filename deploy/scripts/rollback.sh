@@ -29,6 +29,17 @@ BACKUP_ROOT=$(strip_trailing_slash "${BACKUP_ROOT:-$DEFAULT_BACKUP_ROOT}")
 LEGACY_ROOT=$(strip_trailing_slash "${LEGACY_ROOT:-$DEFAULT_LEGACY_ROOT}")
 NGINX_BIN=${NGINX_BIN:-nginx}
 
+# 回滚前的新侧快照（nginx 失败时恢复用）；由 EXIT trap 清理。
+PREV_DIR=
+
+cleanup_rollback() {
+  release_lock
+  if [ -n "$PREV_DIR" ] && [ -d "$PREV_DIR" ]; then
+    rm -rf "$PREV_DIR"
+    PREV_DIR=
+  fi
+}
+
 newest_backup() {
   local d name newest=
   for d in "$BACKUP_ROOT"/*/; do
@@ -70,15 +81,17 @@ resolve_backup() {
 main() {
   validate_paths "$BASE_ROOT" "$BACKUP_ROOT" "$LEGACY_ROOT"
   require_root_or_sandbox "$DEFAULT_BASE_ROOT" "$DEFAULT_BACKUP_ROOT"
+  acquire_lock "$BACKUP_ROOT/.deploy.lock"
+  trap 'cleanup_rollback' EXIT
 
   local backup_dir info start elapsed cbackup_dir cbackup_root
   backup_dir=$(resolve_backup "${1:-}")
   cbackup_dir=$(canonical_path "$backup_dir")
   cbackup_root=$(canonical_path "$BACKUP_ROOT")
   same_or_inside "$cbackup_dir" "$cbackup_root" ||
-    die "备份目录必须位于 BACKUP_ROOT 之内：$backup_dir（BACKUP_ROOT=$BACKUP_ROOT）"
+    die "备份目录必须位于 BACKUP_ROOT 之内：${backup_dir}（BACKUP_ROOT=$BACKUP_ROOT）"
   if [ "$cbackup_dir" = "$cbackup_root" ]; then
-    die "回滚目标不能是备份根本身：$backup_dir（会连带 latest 与所有历史备份）"
+    die "回滚目标不能是备份根本身：${backup_dir}（会连带 latest 与所有历史备份）"
   fi
   [ -d "$backup_dir" ] || die "备份目录不存在：$backup_dir"
   info="$backup_dir.info"
@@ -86,9 +99,20 @@ main() {
   log "回滚目标：$backup_dir"
   start=$(date +%s)
 
+  # 先快照回滚前的新侧：nginx 校验失败时恢复它，避免新侧留在未知状态。
+  PREV_DIR=$(mktemp -d "${TMPDIR:-/tmp}/gz-rollback-prev.XXXXXX")
+  if [ -d "$BASE_ROOT" ]; then
+    rsync -a --checksum "$BASE_ROOT"/ "$PREV_DIR"/
+  fi
+
   restore_payload "$backup_dir" "$info"
   normalize_permissions
-  nginx_check_and_reload
+  if ! nginx_check_and_reload; then
+    log "nginx 校验或重载失败：恢复回滚前的新侧"
+    restore_payload "$PREV_DIR" ""
+    normalize_permissions
+    die "回滚失败（新侧已恢复到回滚前状态）"
+  fi
 
   elapsed=$(($(date +%s) - start))
   log "回滚完成，用时 ${elapsed}s（要求 ≤300s）"

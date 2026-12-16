@@ -44,29 +44,53 @@ dir_has_entries() {
 
 dir_is_empty() { ! dir_has_entries "$1"; }
 
-# canonical_path：尽量解析符号链接，得到用于护栏比较的真实路径（不要求路径已存在）。
+# canonical_path：解析为用于护栏比较的真实路径（不要求路径已存在）。
+# 按 POSIX 语义逐段解析：符号链接先展开，再处理 ..，所以 `link/..` 与字面父目录一致；
+# 不存在的尾段按字面归一（只做 . / .. / 重复斜杠折叠）。
 canonical_path() {
-  local p=$1 suffix= parent real
-  if [ -d "$p" ]; then
-    if real=$(cd "$p" 2>/dev/null && pwd -P); then
-      printf '%s' "$real"
-      return 0
+  local p=$1 resolved= rest comp candidate target hops=0
+  case "$p" in
+  /*) rest=${p#/} ;;
+  *)
+    rest=$PWD/$p
+    rest=${rest#/}
+    ;;
+  esac
+  while [ -n "$rest" ]; do
+    comp=${rest%%/*}
+    if [ "$comp" = "$rest" ]; then
+      rest=
+    else
+      rest=${rest#*/}
     fi
-  fi
-  if [ -e "$p" ]; then
-    printf '%s' "$p"
-    return 0
-  fi
-  while [ ! -d "$p" ] && [ "$p" != "/" ]; do
-    suffix="/${p##*/}$suffix"
-    p=${p%/*}
-    [ -n "$p" ] || p=/
+    case "$comp" in
+    '' | .) continue ;;
+    ..)
+      resolved=${resolved%/*}
+      continue
+      ;;
+    esac
+    candidate=$resolved/$comp
+    if [ -L "$candidate" ]; then
+      hops=$((hops + 1))
+      if [ "$hops" -gt 40 ]; then
+        # 符号链接环：保守地保留字面路径
+        resolved=$candidate
+        continue
+      fi
+      target=$(readlink "$candidate")
+      case "$target" in
+      /*)
+        resolved=
+        rest=${target#/}${rest:+/$rest}
+        ;;
+      *) rest=$target${rest:+/$rest} ;;
+      esac
+    else
+      resolved=$candidate
+    fi
   done
-  if parent=$(cd "$p" 2>/dev/null && pwd -P); then
-    printf '%s%s' "${parent%/}" "$suffix"
-  else
-    printf '%s%s' "${p%/}" "$suffix"
-  fi
+  printf '%s' "${resolved:-/}"
 }
 
 # 护栏：新侧与旧侧不得互相包含；备份不得与新侧或旧侧重叠；新侧不得是符号链接。
@@ -85,7 +109,7 @@ validate_paths() {
   [ "$base" != "/" ] || die "BASE_ROOT 不能是 /"
   [ "$backup" != "/" ] || die "BACKUP_ROOT 不能是 /"
   if [ -L "$base" ]; then
-    die "BASE_ROOT 不能是符号链接：$base（防止顺着链接写到旧侧）"
+    die "BASE_ROOT 不能是符号链接：${base}（防止顺着链接写到旧侧）"
   fi
   if [ -L "$backup" ]; then
     die "BACKUP_ROOT 不能是符号链接：$backup"
@@ -111,12 +135,14 @@ validate_paths() {
 }
 
 # 非 root 只允许在完整覆盖生产默认路径时运行（即沙箱模式）。
+# 用 canonical 路径与默认值比较，`/var/www/./base` 之类的写法不能冒充「已覆盖」。
 require_root_or_sandbox() {
   local default_base=$1 default_backup=$2
   if [ "$(id -u)" -eq 0 ]; then
     return 0
   fi
-  if [ "$BASE_ROOT" = "$default_base" ] || [ "$BACKUP_ROOT" = "$default_backup" ]; then
+  if [ "$(canonical_path "$BASE_ROOT")" = "$(canonical_path "$default_base")" ] ||
+    [ "$(canonical_path "$BACKUP_ROOT")" = "$(canonical_path "$default_backup")" ]; then
     die "写 $default_base 或 $default_backup 需要 root：请用 sudo 运行；沙箱测试请同时用环境变量覆盖 BASE_ROOT 与 BACKUP_ROOT"
   fi
   log "非 root 且已覆盖 BASE_ROOT/BACKUP_ROOT：按沙箱模式继续（跳过 chown）"
@@ -129,7 +155,7 @@ normalize_permissions() {
   chmod 755 "$BASE_ROOT"
   if [ "$(id -u)" -eq 0 ]; then
     chown -R root:root "$BASE_ROOT"
-    log "权限已归一：$BASE_ROOT（root:root 755，文件 644；www-data 只读）"
+    log "权限已归一：${BASE_ROOT}（root:root 755，文件 644；www-data 只读）"
   else
     log "沙箱模式：跳过 chown，仅设置 $BASE_ROOT 为目录 755 / 文件 644"
   fi
@@ -188,5 +214,39 @@ restore_payload() {
   else
     log "从备份恢复：$backup_dir → $BASE_ROOT"
     rsync -a --checksum --delete "$backup_dir"/ "$BASE_ROOT"/
+  fi
+}
+
+# 并发锁：用 mkdir 的原子性实现（macOS 无 flock）。锁目录记录持有者 pid，
+# 持有者已不在时清理失效锁；由 EXIT trap 释放。
+LOCK_DIR=
+LOCK_HELD=0
+
+acquire_lock() {
+  local lock_dir=$1 pid= waited=0
+  mkdir -p "${lock_dir%/*}"
+  while ! mkdir "$lock_dir" 2>/dev/null; do
+    pid=$(cat "$lock_dir/pid" 2>/dev/null || true)
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      log "清理失效锁：$lock_dir（持有者 pid $pid 已不在）"
+      rm -rf "$lock_dir"
+      continue
+    fi
+    waited=$((waited + 1))
+    if [ "$waited" -ge 300 ]; then
+      die "等待部署锁超时：$lock_dir（持有者 pid ${pid:-未知}）"
+    fi
+    sleep 0.2 2>/dev/null || sleep 1
+  done
+  printf '%s\n' "$$" >"$lock_dir/pid"
+  LOCK_DIR=$lock_dir
+  LOCK_HELD=1
+  trap 'release_lock' EXIT
+}
+
+release_lock() {
+  if [ "$LOCK_HELD" = 1 ] && [ -n "$LOCK_DIR" ]; then
+    rm -rf "$LOCK_DIR"
+    LOCK_HELD=0
   fi
 }

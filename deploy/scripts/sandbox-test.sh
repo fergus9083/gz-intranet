@@ -189,5 +189,123 @@ if grep -q "ssh gz 'sudo DIST_DIR=" "$DEPLOY_MD"; then
 fi
 ok "DEPLOY.md 无 sudo DIST_DIR= 形式"
 
+echo "== 8. 护栏：.. 不得绕过护栏写旧侧 =="
+DOT=$SANDBOX/dotdot
+mkdir -p "$DOT/legacy" "$DOT/backup" "$DOT/dist"
+printf 'old\n' >"$DOT/legacy/old.txt"
+printf 'new\n' >"$DOT/dist/index.html"
+if env BASE_ROOT="$DOT/not-yet/../legacy" BACKUP_ROOT="$DOT/backup" LEGACY_ROOT="$DOT/legacy" \
+  DIST_DIR="$DOT/dist" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+  fail "BASE_ROOT 含 .. 且物理落入旧侧时应拒绝"
+fi
+ok "BASE_ROOT 含 .. 且物理落入旧侧时被拒绝"
+check_eq "old" "$(cat "$DOT/legacy/old.txt")" "旧侧未被 .. 路径写入"
+check_absent "$DOT/legacy/index.html" "旧侧没有出现部署产物"
+if env BASE_ROOT="$DOT/safe/base/../base" BACKUP_ROOT="$DOT/backup2" LEGACY_ROOT="$DOT/legacy" \
+  DIST_DIR="$DOT/dist" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+  ok ".. 解析后不重叠时仍可部署"
+else
+  fail ".. 解析后不重叠时不应被拒绝"
+fi
+check_file "$DOT/safe/base/index.html" ".. 路径部署落到解析后的新侧"
+
+echo "== 9. 护栏：DIST_DIR 符号链接指向新侧内部 =="
+DL=$SANDBOX/distlink
+mkdir -p "$DL/base/sub" "$DL/backup" "$DL/real-dist"
+printf 'keep\n' >"$DL/base/keep.txt"
+printf 'x\n' >"$DL/base/sub/x.txt"
+printf 'new\n' >"$DL/real-dist/index.html"
+ln -s "$DL/base/sub" "$DL/dlink"
+if env BASE_ROOT="$DL/base" BACKUP_ROOT="$DL/backup" LEGACY_ROOT="$OLD_ROOT" \
+  DIST_DIR="$DL/dlink" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+  fail "DIST_DIR 符号链接指向 BASE_ROOT 内时应拒绝"
+fi
+ok "DIST_DIR 符号链接指向 BASE_ROOT 内时被拒绝"
+check_file "$DL/base/keep.txt" "新侧未被 DIST_DIR 链接清空"
+
+echo "== 10. rsync 失败自动回滚 =="
+if [ "$(id -u)" -eq 0 ]; then
+  echo "SKIP rsync 失败回滚（root 可读 chmod 000 文件，构造不出失败）"
+else
+  RS=$SANDBOX/rsyncfail
+  mkdir -p "$RS/base" "$RS/backup" "$RS/dist"
+  printf 'keep\n' >"$RS/base/keep.txt"
+  printf 'new\n' >"$RS/dist/index.html"
+  printf 'secret\n' >"$RS/dist/secret.txt"
+  chmod 000 "$RS/dist/secret.txt"
+  if env BASE_ROOT="$RS/base" BACKUP_ROOT="$RS/backup" LEGACY_ROOT="$OLD_ROOT" \
+    DIST_DIR="$RS/dist" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1; then
+    chmod 644 "$RS/dist/secret.txt"
+    fail "rsync 失败时 deploy.sh 应返回非 0"
+  fi
+  chmod 644 "$RS/dist/secret.txt"
+  ok "rsync 失败时 deploy.sh 返回非 0"
+  check_eq "keep" "$(cat "$RS/base/keep.txt")" "rsync 失败后新侧恢复为部署前"
+  check_absent "$RS/base/index.html" "rsync 失败不留下半套产物"
+fi
+
+echo "== 11. 并发 deploy 串行化 =="
+CC=$SANDBOX/concurrent
+mkdir -p "$CC/base" "$CC/backup" "$CC/distA" "$CC/distB" "$CC/bin"
+i=0
+while [ "$i" -lt 200 ]; do
+  i=$((i + 1))
+  printf 'A\n' >"$CC/distA/f$i.txt"
+  printf 'B\n' >"$CC/distB/f$i.txt"
+done
+printf 'A\n' >"$CC/distA/index.html"
+printf 'B\n' >"$CC/distB/index.html"
+REAL_RSYNC=$(command -v rsync)
+cat >"$CC/bin/rsync" <<MOCK
+#!/usr/bin/env bash
+sleep 0.3
+exec "$REAL_RSYNC" "\$@"
+MOCK
+chmod +x "$CC/bin/rsync"
+(
+  env PATH="$CC/bin:$PATH" BASE_ROOT="$CC/base" BACKUP_ROOT="$CC/backup" LEGACY_ROOT="$OLD_ROOT" \
+    DIST_DIR="$CC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+) &
+pidA=$!
+(
+  env PATH="$CC/bin:$PATH" BASE_ROOT="$CC/base" BACKUP_ROOT="$CC/backup" LEGACY_ROOT="$OLD_ROOT" \
+    DIST_DIR="$CC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+) &
+pidB=$!
+rcA=0
+rcB=0
+wait "$pidA" || rcA=$?
+wait "$pidB" || rcB=$?
+check_eq "0 0" "$rcA $rcB" "两个并发部署都成功（被串行化）"
+idx=$(cat "$CC/base/index.html")
+variants=$(cat "$CC"/base/f*.txt | sort -u | tr -d '\n')
+check_eq "$idx" "$variants" "并发部署后新侧来自同一套产物（无混合）"
+check_absent "$CC/backup/.deploy.lock" "部署结束后释放锁"
+
+echo "== 12. rollback 在 nginx 失败时恢复回滚前状态 =="
+RB=$SANDBOX/rbfail
+mkdir -p "$RB/base" "$RB/backup/20261216-000000" "$RB/legacy"
+printf 'live\n' >"$RB/base/index.html"
+printf 'old\n' >"$RB/backup/20261216-000000/index.html"
+ln -s 20261216-000000 "$RB/backup/latest"
+touch "$FAIL_NGINX_TEST"
+if env BASE_ROOT="$RB/base" BACKUP_ROOT="$RB/backup" LEGACY_ROOT="$RB/legacy" \
+  NGINX_BIN="$NGINX_BIN" bash "$SCRIPT_DIR/rollback.sh" >/dev/null 2>&1; then
+  rm -f "$FAIL_NGINX_TEST"
+  fail "nginx 失败时 rollback.sh 应返回非 0"
+fi
+rm -f "$FAIL_NGINX_TEST"
+ok "nginx 失败时 rollback.sh 返回非 0"
+check_eq "live" "$(cat "$RB/base/index.html")" "rollback 失败后新侧恢复为回滚前状态"
+
+echo "== 13. deploy.sh 用法注释 =="
+grep -q "sudo env DIST_DIR=" "$SCRIPT_DIR/deploy.sh" || fail "deploy.sh 用法注释缺少 sudo env DIST_DIR="
+ok "deploy.sh 用法注释使用 sudo env DIST_DIR="
+if grep -q "sudo DIST_DIR=" "$SCRIPT_DIR/deploy.sh"; then
+  fail "deploy.sh 仍有 sudo DIST_DIR= 形式"
+fi
+ok "deploy.sh 无 sudo DIST_DIR= 形式"
+
+
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

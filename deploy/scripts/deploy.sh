@@ -6,7 +6,8 @@
 #
 # 用法：
 #   sudo deploy/scripts/deploy.sh
-#   sudo DIST_DIR=/home/ubuntu/gz-base-dist deploy/scripts/deploy.sh
+#   sudo env DIST_DIR=/home/ubuntu/gz-base-dist deploy/scripts/deploy.sh
+#   （必须用 sudo env：默认 sudoers 的 env_reset 会丢掉 sudo 后面的环境变量）
 #
 # 环境变量（默认值即 gz 生产目标）：
 #   DIST_DIR     构建产物目录                         默认 <仓库根>/dist
@@ -39,16 +40,23 @@ main() {
   validate_paths "$BASE_ROOT" "$BACKUP_ROOT" "$LEGACY_ROOT"
   require_root_or_sandbox "$DEFAULT_BASE_ROOT" "$DEFAULT_BACKUP_ROOT"
 
-  if same_or_inside "$DIST_DIR" "$BASE_ROOT" || same_or_inside "$BASE_ROOT" "$DIST_DIR"; then
-    die "DIST_DIR 与 BASE_ROOT 不能互相包含：DIST_DIR=$DIST_DIR BASE_ROOT=$BASE_ROOT"
+  # 包含检查用 canonical 路径：DIST_DIR 是指向 BASE_ROOT 内部的符号链接时也必须拒绝。
+  local cdist cbase
+  cdist=$(canonical_path "$DIST_DIR")
+  cbase=$(canonical_path "$BASE_ROOT")
+  if same_or_inside "$cdist" "$cbase" || same_or_inside "$cbase" "$cdist"; then
+    die "DIST_DIR 与 BASE_ROOT 不能互相包含：DIST_DIR=$DIST_DIR($cdist) BASE_ROOT=$BASE_ROOT($cbase)"
   fi
-  [ -d "$DIST_DIR" ] || die "DIST_DIR 不存在：$DIST_DIR（先在开发机 npm run build 并传输产物）"
+  [ -d "$DIST_DIR" ] || die "DIST_DIR 不存在：${DIST_DIR}（先在开发机 npm run build 并传输产物）"
   if dir_is_empty "$DIST_DIR"; then
     die "DIST_DIR 为空：$DIST_DIR"
   fi
   if [ ! -f "$DIST_DIR/index.html" ]; then
     log "提醒：DIST_DIR 下没有 index.html，确认这是入口页构建产物：$DIST_DIR"
   fi
+
+  # 0) 并发锁：同一 BACKUP_ROOT 上的 deploy / rollback 串行执行
+  acquire_lock "$BACKUP_ROOT/.deploy.lock"
 
   # 1) 备份当前新侧（含元数据；latest 指向最近一次成功发起的备份）
   local ts backup_dir info prev_latest=
@@ -88,7 +96,13 @@ main() {
   # --checksum：避免同尺寸且同秒的文件被 rsync 的 size+mtime 快速检查误判为未变
   log "同步产物：$DIST_DIR → $BASE_ROOT"
   mkdir -p "$BASE_ROOT"
-  rsync -a --checksum --delete "$DIST_DIR"/ "$BASE_ROOT"/
+  if ! rsync -a --checksum --delete "$DIST_DIR"/ "$BASE_ROOT"/; then
+    log "同步产物失败：自动回滚到 $backup_dir"
+    restore_payload "$backup_dir" "$info"
+    normalize_permissions
+    set_latest_backup "$prev_latest"
+    die "部署失败（rsync 失败，新侧已回滚）"
+  fi
   normalize_permissions
 
   # 3) nginx -t 通过后 reload；失败则自动回滚到本次备份

@@ -28,22 +28,22 @@
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T1 | 入口页端到端 | `src/`（页面/布局/组件/`styles/base-v2.css`/`data/tools.ts`） | T0 | 六卡、375px/桌面、焦点环、零 inline/外链、六链接不 404 | todo |
-| T3 | nginx CSP 与安全头（两侧拓扑） | `deploy/nginx/` | 无 | 基座严格 CSP；三条旧路径仅 `style-src` 豁免；旧路径/alias 逐字保留；`nginx -t` 通过；无重复 server 块 | todo |
-| T4 | 部署与回滚脚本 | `deploy/scripts/`、`deploy/DEPLOY.md` | 无 | 只写新侧；备份/回滚 ≤5 分钟；`bash -n` 通过；无明文密钥 | todo |
+| T1 | 入口页端到端 | `src/`（页面/布局/组件/`styles/base-v2.css`/`data/tools.ts`） | T0 | 六卡、375px/桌面、焦点环、零 inline/外链、六链接不 404 | done |
+| T3 | nginx CSP 与安全头（两侧拓扑） | `deploy/nginx/` | 无 | 基座严格 CSP；三条旧路径仅 `style-src` 豁免；旧路径/alias 逐字保留；`nginx -t` 通过；无重复 server 块 | done |
+| T4 | 部署与回滚脚本 | `deploy/scripts/`、`deploy/DEPLOY.md` | 无 | 只写新侧；备份/回滚 ≤5 分钟；`bash -n` 通过；无明文密钥 | done |
 
 ### 批次 B3（等 B2 合并后；两枚互斥并行）
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T2 | 工具骨架第二消费者 | `src/pages/tool-skeleton.astro`（仅此新文件） | T1 | 第二页复用共享页头/页脚；构建通过；零 inline | todo |
-| T6 | 视觉与可访问性验收 | `docs/visual-verification.md`、`docs/screenshots/` | T1 | 375/桌面截图按 brief §8 四条核对；键盘走查；Lighthouse；gzip ≤200KB | todo |
+| T2 | 工具骨架第二消费者 | `src/pages/tool-skeleton.astro`（仅此新文件） | T1 | 第二页复用共享页头/页脚；构建通过；零 inline | done |
+| T6 | 视觉与可访问性验收 | `docs/visual-verification.md`、`docs/screenshots/` | T1 | 375/桌面截图按 brief §8 四条核对；键盘走查；Lighthouse；gzip ≤200KB | done |
 
 ### 批次 B4（等 B3 合并后）
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T5 | README 与接入指南 | `README.md`、`docs/how-to-add-a-tool.md` | T1, T2 | README 五部分；按文档可在不改基座核心下挂入新页面 | todo |
+| T5 | README 与接入指南 | `README.md`、`docs/how-to-add-a-tool.md` | T1, T2 | README 五部分；按文档可在不改基座核心下挂入新页面 | done |
 
 ## Ticket 细则
 

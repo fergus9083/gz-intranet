@@ -350,6 +350,33 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 **回归测试（先红后绿）**：sandbox-test 增加：无 latest + 完整备份 → rollback 成功；无 latest + 仅不完整备份 → 拒绝。先在当前代码跑红。
 
+## S6 回灌批次 S6-loop-1（S6 安全盘点）
+
+> S6 对 S5 延后项的处置：data alias 的 deny 名单缺口已实测确认，按「先记录再回灌」修复。CSP 预演与部署不在本批次。
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| SEC-01 | data alias deny 名单补齐（software / concert / go-quota / ai-radar） | `deploy/nginx/gz-intranet.conf`、`deploy/scripts/sandbox-test.sh` | 无 | 四条 alias 行逐字不变；deny 正则覆盖现存全部非接口文件（software：judge.py/check.sh/cron.log；concert：backup.sh/backup.log；go-quota：`__pycache__/*.pyc`；ai-radar：常见危险扩展）；接口文件（status/history/usage/artists/data.json）不被 deny；sandbox-test 对真实配置做先红后绿断言；更新后的配置在 gz 真实 nginx 1.30.4 上 `nginx -t` 通过 | done |
+
+### SEC-01 data alias deny 名单补齐
+
+**来源面**：S6（S5 延后项 R1I-F03 / R1I-F07 的处置）。
+
+**证据（S6 本轮只读实测，2026-12-16）**：
+
+```text
+200  /software-tracker/data/judge.py     200  /software-tracker/data/check.sh
+200  /software-tracker/data/cron.log     403  /software-tracker/data/config.json
+200  /concert-tracker/data/backup.sh     200  /concert-tracker/data/backup.log
+403  /concert-tracker/data/commit.py     200  /concert-tracker/data/artists.json（接口需要）
+200  /ai-radar/data/data.json            403  /go-quota/data/key
+200  /go-quota/data/__pycache__/collect.cpython-314.pyc
+```
+
+**期望/实际**：期望 data alias 只暴露各工具前端实际读取的接口文件（软件：status.json/history.json；演唱会：status.json/history.json/artists.json；Go 额度：status.json/history.json/usage.json；AI 雷达：data.json）；实际源码、日志与字节码均可读。无凭证泄露（config.json / key 已 403，且为 600 文件）。
+
+**回归测试（先红后绿）**：sandbox-test 从 `deploy/nginx/gz-intranet.conf` 提取每个 data location 的 deny 正则，断言敏感文件名命中、接口文件名不命中、四条 alias 行逐字一致；先在当前配置跑红。
+
 ## 状态标记
 
 `todo` → `doing` → `review` → `done`；异常用 `blocked:<原因>`。

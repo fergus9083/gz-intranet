@@ -464,5 +464,84 @@ fi
 ok "无 latest 且仅有不完整备份时 rollback 被拒绝"
 check_eq "live2" "$(cat "$NL2/base/index.html")" "不完整备份未被恢复进新侧"
 
+echo "== 18. data alias deny 名单：从真实 nginx 配置提取并核对 =="
+NGINX_CONF="$SCRIPT_DIR/../nginx/gz-intranet.conf"
+check_file "$NGINX_CONF" "站点配置源存在"
+
+# 取某个 data location 块内的 alias 行（保留缩进，逐字比较）。
+extract_alias_line() {
+  awk -v loc="location $1" '
+    index($0, loc) > 0 { inblock = 1; next }
+    inblock && /^[ \t]*alias / { print; exit }
+    inblock && /^[ \t]*}[ \t]*$/ { exit }
+  ' "$NGINX_CONF"
+}
+
+# 取某个 data location 块内嵌的 deny 正则：location ~ (<re>) { deny all; }
+extract_deny_re() {
+  awk -v loc="location $1" '
+    index($0, loc) > 0 { inblock = 1; next }
+    inblock && /deny all;/ {
+      line = $0
+      sub(/^[ \t]*location ~ /, "", line)
+      i = index(line, " { deny all; }")
+      if (i > 0) line = substr(line, 1, i - 1)
+      print line
+      exit
+    }
+    inblock && /^[ \t]*}[ \t]*$/ { exit }
+  ' "$NGINX_CONF"
+}
+
+expect_denied() { # location 文件名...
+  local loc="$1" re f
+  shift
+  re=$(extract_deny_re "$loc")
+  [ -n "$re" ] || fail "$loc 缺少内嵌 deny 正则（真实配置未提取到）"
+  for f in "$@"; do
+    if printf '%s\n' "$loc$f" | grep -Eq "$re"; then
+      ok "$loc$f 被 deny 正则命中"
+    else
+      fail "${loc}${f} 未被 deny（正则：${re}）"
+    fi
+  done
+}
+
+expect_allowed() { # location 文件名...
+  local loc="$1" re f
+  shift
+  re=$(extract_deny_re "$loc")
+  [ -n "$re" ] || fail "$loc 缺少内嵌 deny 正则（真实配置未提取到）"
+  for f in "$@"; do
+    if printf '%s\n' "$loc$f" | grep -Eq "$re"; then
+      fail "${loc}${f} 是接口文件却被 deny（正则：${re}）"
+    else
+      ok "$loc$f 保持可读（不被 deny）"
+    fi
+  done
+}
+
+# 四条 alias 行与 HEAD 逐字一致（目录本身是旧侧既有路径，不得改动）。
+check_eq "        alias /home/ubuntu/software-tracker/;" "$(extract_alias_line /software-tracker/data/)" "software-tracker data alias 行逐字一致"
+check_eq "        alias /home/ubuntu/concert-tracker/;" "$(extract_alias_line /concert-tracker/data/)" "concert-tracker data alias 行逐字一致"
+check_eq "        alias /home/ubuntu/go-quota/;" "$(extract_alias_line /go-quota/data/)" "go-quota data alias 行逐字一致"
+check_eq "        alias /home/ubuntu/ai-radar/export/;" "$(extract_alias_line /ai-radar/data/)" "ai-radar data alias 行逐字一致"
+
+# software-tracker：接口 status.json/history.json；源码/脚本/日志/配置必须 deny。
+expect_denied /software-tracker/data/ judge.py check.sh cron.log config.json notes.md site.conf
+expect_allowed /software-tracker/data/ status.json history.json
+
+# concert-tracker：接口 status.json/history.json/artists.json。
+expect_denied /concert-tracker/data/ backup.sh backup.log commit.py README.md app.conf 监控执行日志
+expect_allowed /concert-tracker/data/ status.json history.json artists.json
+
+# go-quota：接口 status.json/history.json/usage.json；字节码与 __pycache__ 必须 deny。
+expect_denied /go-quota/data/ __pycache__/collect.cpython-314.pyc collect.py deploy.sh cron.log key config.json
+expect_allowed /go-quota/data/ status.json history.json usage.json
+
+# ai-radar：接口 data.json；常见危险扩展/密钥文件必须 deny，data.json 不得被 deny。
+expect_denied /ai-radar/data/ config.json README.md app.conf collect.py run.sh cron.log key cache.pyc
+expect_allowed /ai-radar/data/ data.json
+
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

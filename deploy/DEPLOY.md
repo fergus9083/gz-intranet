@@ -84,7 +84,7 @@ ssh gz 'chmod 644 /home/ubuntu/software-tracker/status.json /home/ubuntu/softwar
 
 ## 3. 安装 nginx 只读 alias（S7）
 
-在现有 `100.121.159.73:443` 的 server 块内新增只读 alias 段（逐字见 `deploy/nginx.conf.template`）：
+在现有 server 块内（监听 `10.144.144.254:80` 与 `10.144.144.254:8443` / `10.1.0.8:8443`；HTTPS 在 8443，不是 443）新增只读 alias 段（逐字见 `deploy/nginx.conf.template`）：
 
 ```nginx
 location /software-tracker/data/ {
@@ -109,7 +109,7 @@ ssh gz 'sudo cp /var/www/html/deploy/nginx.conf.template /etc/nginx/sites-availa
 ```bash
 ssh gz 'sudo nginx -t'
 ssh gz 'sudo systemctl is-active nginx'   # 期望 active
-ssh gz 'sudo nginx -T 2>&1'               # 应含 listen 100.121.159.73:443 ssl; 与 location /software-tracker/data/、alias /home/ubuntu/software-tracker/
+ssh gz 'sudo nginx -T 2>&1'               # 应含 listen 10.144.144.254:80;、listen …:8443 ssl; 与 location /software-tracker/data/、alias /home/ubuntu/software-tracker/
 ```
 
 模板不含任何公网监听端口、公网域名或公网证书路径，只监听 Tailscale 地址。
@@ -120,12 +120,12 @@ ssh gz 'sudo nginx -T 2>&1'               # 应含 listen 100.121.159.73:443 ssl
 
 ```bash
 # 期望 200
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/history.json -o /dev/null -w '%{http_code}\n'
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/history.json -o /dev/null -w '%{http_code}\n'
 
 # 期望 403
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'
-curl -sk https://gz-server.tail91d850.ts.net/software-tracker/data/监控执行日志.md -o /dev/null -w '%{http_code}\n'
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'
+curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/监控执行日志.md -o /dev/null -w '%{http_code}\n'
 ```
 
 ---
@@ -207,6 +207,11 @@ automation.list()   # 复核 status 回到 active
 
 本章只涉及入口页基座的构建产物。拓扑见 `docs/adr/0003-two-root-deployment-topology.md`：**旧侧 `/var/www/html` 零改动，新侧 `/var/www/base` 只放入口页产物**，由 `location = /` 与 `location ^~ /_astro/` 提供。
 
+> **上线顺序：先部署新侧（7.2 的 `deploy.sh`），再安装 / 切换 nginx 配置（`deploy/nginx/csp-report-only.md` 第 3 节）。**
+> 反向顺序会让 `/` 直接 404：新配置的 `location = /` 用 `try_files /index.html =404` 读 `/var/www/base/index.html`，首次部署前该文件不存在。切换配置前先确认 `ssh gz 'ls -l /var/www/base/index.html'` 存在。
+>
+> 访问地址：明文 HTTP `http://10.144.144.254`（80），HTTPS `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（**8443，不是 443**）。
+
 脚本（均在 `deploy/scripts/`）：
 
 | 文件 | 作用 |
@@ -279,7 +284,7 @@ ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
 
 ```bash
 bash -n deploy/scripts/*.sh          # 无输出，语法通过
-bash deploy/scripts/sandbox-test.sh  # 26 项断言全部通过
+bash deploy/scripts/sandbox-test.sh  # 49 项断言全部通过
 ```
 
 沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
@@ -322,7 +327,7 @@ PASS 无备份时 rollback.sh 返回非 0
 PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
 PASS DEPLOY.md 无 sudo DIST_DIR= 形式
 
-全部通过：26 项断言
+全部通过：49 项断言（上方为第 1–7 节节选；第 8–13 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释与文档 lint）
 ```
 
 > 备份会随时间累积（默认不自动清理）。确认无需保留的旧备份后，由运维在 `BACKUP_ROOT` 内手工删除；不要在站点根内清理。

@@ -2,7 +2,7 @@
 
 仅通过 Tailscale 内网访问的个人导航站基座：入口页列出六个工具，共享同一套页头、页脚与「深空仪表台 · 单点信号」视觉。基座用 Astro 7.5.2 构建纯静态 MPA，生产由 nginx 直出，零客户端运行时、严格 CSP、产物零内联零外链。
 
-- 访问：仅 tailnet 内设备可达，域名 `gz-server.tail91d850.ts.net`（端口以现网 nginx 配置为准）。
+- 访问：仅 tailnet 内设备可达。明文 HTTP：`http://10.144.144.254`（80）；HTTPS：`https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，不是 443）。
 - 六个工具：密码生成器、软件追踪、生日提醒、演唱会行程、Go 额度、AI 雷达。
 - 旧工具页面仍在旧侧 `/var/www/html`；基座只负责入口页与共享层，不重做各工具业务。
 
@@ -84,6 +84,8 @@ npm test           # check-dist 自身的单元测试
 - 上线、CSP report-only 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
 
 ### 一条命令部署
+
+> **上线顺序：先部署新侧 `/var/www/base`（下面的 `deploy.sh`），再切换 nginx 配置（`deploy/nginx/csp-report-only.md` 第 3 节）。** 反向顺序会让 `/` 404（新配置的 `location = /` 直接读 `/var/www/base/index.html`）。
 
 在开发机构建并传输产物到 gz 的非站点目录：
 

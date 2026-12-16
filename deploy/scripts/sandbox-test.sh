@@ -202,6 +202,23 @@ grep -q "先部署 /var/www/base，再切换 nginx 配置" "$CSP_MD" ||
   fail "csp-report-only.md 缺少「先部署 /var/www/base，再切换 nginx 配置」的顺序说明"
 ok "csp-report-only.md 写明先部署新侧再切配置"
 
+DEPLOY_SEC7=$(sed -n '/^## 7\./,$p' "$DEPLOY_MD")
+printf '%s\n' "$DEPLOY_SEC7" | grep -q "先部署" ||
+  fail "DEPLOY.md 第 7 节缺少部署顺序关键词「先部署」"
+printf '%s\n' "$DEPLOY_SEC7" | grep -q "deploy.sh" ||
+  fail "DEPLOY.md 第 7 节缺少 deploy.sh"
+printf '%s\n' "$DEPLOY_SEC7" | grep -q "nginx" ||
+  fail "DEPLOY.md 第 7 节缺少 nginx"
+ok "DEPLOY.md 第 7 节写明部署顺序（先部署新侧，再切 nginx）"
+if grep -q "100.121.159.73:443" "$DEPLOY_MD"; then
+  fail "DEPLOY.md 仍有无标注的 100.121.159.73:443（实际监听 80/8443）"
+fi
+ok "DEPLOY.md 无过时的 :443 地址"
+README_MD="$SCRIPT_DIR/../../README.md"
+grep -q "8443" "$README_MD" || fail "README.md 未写明 8443 访问地址"
+grep -q "（80）" "$README_MD" || fail "README.md 未写明 80 访问地址"
+ok "README.md 写明 80/8443 访问地址"
+
 echo "== 8. 护栏：.. 不得绕过护栏写旧侧 =="
 DOT=$SANDBOX/dotdot
 mkdir -p "$DOT/legacy" "$DOT/backup" "$DOT/dist"

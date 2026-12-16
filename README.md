@@ -1,127 +1,148 @@
-# gz-intranet · 广州服务器内网导航站（含软件追踪系统）
+# gz-intranet · 内网导航基座
 
-> 仅通过 Tailscale 内网访问的个人导航站。板块一「密码生成器」；板块二「软件追踪系统」——盯住 `anomalyco/opencode-rune` 桌面稳定版的发布状态，并通过 gz 上已有的 Bark 通知中心推送到 iPhone。
+仅通过 Tailscale 内网访问的个人导航站基座：入口页列出六个工具，共享同一套页头、页脚与「深空仪表台 · 单点信号」视觉。基座用 Astro 7.5.2 构建纯静态 MPA，生产由 nginx 直出，零客户端运行时、严格 CSP、产物零内联零外链。
 
-## 1. 业务定位与用途
+- 访问：仅 tailnet 内设备可达，域名 `gz-server.tail91d850.ts.net`（端口以现网 nginx 配置为准）。
+- 六个工具：密码生成器、软件追踪、生日提醒、演唱会行程、Go 额度、AI 雷达。
+- 旧工具页面仍在旧侧 `/var/www/html`；基座只负责入口页与共享层，不重做各工具业务。
 
-把广州服务器改造为**仅 Tailscale 内网可访问**的个人内容入口；本次在已上线的框架下新建「软件追踪系统」业务，不是服务器老化改造或搬迁。
+---
 
-- 导航首页有两张卡片：「密码生成器」（子项目一，原样保留）与「软件追踪」（本次新增）。
-- 「软件追踪」提供"追踪清单 + 通知提醒详情"的管理列表：展示正在追踪的软件及每次检查的通知结果，只读、无增删改。
-- 判定以确定性规则为主（GitHub Releases / Tags / `stable.json`）；规则无法判定时由本机 AI 深度调研并把结论写回 gz 数据文件。
-- gz 每 3 天 09:00（Asia/Shanghai）检查一次；无论"已发布 / 未发布 / 查询失败"都推送通知（"就算没有稳定版出来，你也要告诉我"）。
-- 鉴权由 Tailscale 承担：只有加入同一 tailnet 的设备（如 iPhone、Mac）能访问；公网 80/443 已收口不可达。
-- 追踪数据留在 gz 本地 `/home/ubuntu/software-tracker/`，不进公开仓库；前端通过 nginx 只读映射读取静态 JSON。
+## 1. 开发
 
-访问地址（需在 tailnet 内）：
+### 环境要求
 
-- 导航首页：<https://gz-server.tail91d850.ts.net/>
-- 软件追踪管理列表：<https://gz-server.tail91d850.ts.net/software-tracker/>
-- 只读数据：<https://gz-server.tail91d850.ts.net/software-tracker/data/status.json> 与 `/history.json`
+- Node **≥ 22.23.4**（`package.json` 的 `engines`；本机验证用 24.24.0），npm 随 Node 提供。
+- 用 npm：仓库只提交 `package-lock.json`，不要混用其它包管理器。
 
-公开仓库：<https://github.com/fergus9083/gz-intranet>
+### 安装与本地运行
 
-## 2. 追踪清单配置说明（`config.json`）
+```bash
+npm ci        # 按 lockfile 安装
+npm run dev   # Astro 开发服务器（热更新）
+npm run preview  # 预览已构建的 dist/
+```
 
-清单是 gz 上一份人工可编辑的 JSON（`/home/ubuntu/software-tracker/config.json`，权限 600，不通过 nginx 暴露），管理列表只读展示。首版只放 Rune 一条，后续手工增删。样例见 `deploy/software-tracker/config.sample.json`。
+### 目录结构
 
-| 字段 | 含义 | 首版值 |
+```text
+src/
+├── pages/          路由与页面组合：index.astro（入口页）、tool-skeleton.astro（新工具模板）
+├── layouts/        BaseLayout.astro（<head>、共享页头页脚、引入 base-v2.css）
+├── components/     SiteHeader / SiteFooter / ToolGrid / ToolCard
+├── data/tools.ts   入口页工具卡的唯一数据源
+└── styles/base-v2.css  新基座样式与设计令牌
+scripts/check-dist.mjs  构建产物门禁（零内联、零外链）
+deploy/                 nginx 配置、部署/回滚脚本、DEPLOY.md
+docs/                   ADR、标准、接入指南、验收记录
+```
+
+### 开发约定
+
+- 页面只做路由与组合；共享层不含任何单个工具的业务逻辑。
+- 样式写在 `src/styles/base-v2.css`（或组件内普通 CSS）；不写内联 `style=`、不引外部字体或 CDN。
+- 工具卡数据只改 `src/data/tools.ts`，规则见 `docs/standards/base/tool-metadata.md`。
+- 旧侧 `assets/css/base.css` 保持不动；新样式另起 `base-v2.css`。
+
+---
+
+## 2. 构建
+
+```bash
+npm ci
+npm run build      # astro build → dist/
+npm run check:dist # 构建产物门禁
+npm test           # check-dist 自身的单元测试
+```
+
+- `astro.config.mjs`：`output: 'static'`、`build.inlineStylesheets: 'never'`、`vite.build.assetsInlineLimit: 0`、`assetsDir: '_astro'`。样式一律输出为文件，资源落在 `/_astro/`。
+- `npm run check:dist` 扫描 `dist/` 下的 HTML/CSS，命中任一项即失败：`<style>` 块、无 `src` 的 `<script>`、`on*=`、`style=`、`javascript:`、`http(s)://` 外链、CSS 外部 `url()` / `@import`。目录不存在时返回 2。
+- 产物是纯静态文件，不需要常驻 Node / SSR 服务。
+
+---
+
+## 3. 部署
+
+### 拓扑：新旧两侧物理分离
+
+同一 nginx server 内两个物理根（见 `docs/adr/0003-two-root-deployment-topology.md`）：
+
+| 侧 | 根路径 | 提供内容 |
 | --- | --- | --- |
-| `version` | 配置格式版本 | `1` |
-| `software[].id` | 软件标识 | `opencode-rune` |
-| `software[].name` | 展示名 | `OpenCode Rune（桌面端）` |
-| `software[].repo` | 判定所查仓库 | `anomalyco/opencode-rune` |
-| `software[].tracking_target` | 追踪目标 | `桌面稳定版` |
-| `software[].judge.rule` | 判定口径（文本） | 见第 3 节 |
-| `software[].judge.fallback` | 规则失败时兜底 | `ai_research` |
-| `software[].notify.channel` | 通知渠道 | `bark` |
-| `software[].notify.script` | 推送脚本路径 | `/home/ubuntu/bark-notify/notify.sh` |
-| `software[].status` | `active` / `done` | `active` |
+| 新侧 | `/var/www/base` | 只放入口页构建产物；仅由 `location = /` 与 `location ^~ /_astro/` 提供 |
+| 旧侧 | `/var/www/html` | 六个旧工具、`assets/css/base.css`、`/birthday/` 代理与四个数据 alias；部署/回滚**从不写入** |
 
-`config.json` **不含任何推送凭证或密钥**；命中稳定版并推送成功后，对应软件会被标记 `done`，不再参与后续检查，其他软件不受影响。
+### 部署用户与权限
 
-## 3. 判定口径
+- 部署用户：具备 sudo 的运维用户；脚本必须以 root 运行（`sudo deploy/scripts/deploy.sh`）。
+- 两侧站点根均为 `root:root`，目录 `755`、文件 `644`；nginx 工作进程 `www-data` 只读，不能写。
+- 备份位置：`/var/backups/gz-intranet-base/<YYYYmmdd-HHMMSS>/`，同级 `<备份>.info` 元数据，`latest` 指向最近一次备份。
 
-确定性规则（主路径，写死口径）：主仓 `anomalyco/opencode` 出现**非 prerelease** 的 `v2.6.0` 或更高版本，**且** `anomalyco/opencode-rune` 发布非 `dev-*` 标签或 `stable.json` 上线，判定为「已发布」；否则为「未发布」。
+### nginx 配置
 
-- **AI 兜底**：规则无法判定的情况（典型是"稳定版是否已开始灰度"这类非标准信号），由本机 AI 深度调研并将结论写回 gz 数据文件；写回内容须带证据链接与判定时间（见 `deploy/software-tracker/ai_fallback.md`）。
-- **查询失败**：任一数据源查询失败不得静默跳过，记为 `query_failed` 并推送告警；多源交叉核验降低漏判。
-- **自停条件**：判定「已发布」且推送成功后，该软件标记 `done`，不再参与后续检查；其他软件不受影响。
+- 配置源：`deploy/nginx/gz-intranet.conf`（严格 CSP、安全头、两侧拓扑）。
+- 上线、CSP report-only 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
 
-## 4. 管理列表使用说明
+### 一条命令部署
 
-1. 在 tailnet 内用浏览器打开 <https://gz-server.tail91d850.ts.net/>，点击「软件追踪」卡片进入 <https://gz-server.tail91d850.ts.net/software-tracker/>。
-2. **追踪软件区**：一张表格，每软件一行，字段＝展示名、追踪目标、当前状态（追踪中 / 已命中 / 查询失败）、最新版本号、最近检查时间、判定依据摘要；首版仅一行「OpenCode Rune（桌面端）」。无增删改按钮。
-3. **通知详情区**：按检查时间倒序的流水表格，字段＝检查时间、软件名、判定结果、版本号、下载或依据链接、推送是否成功、判定依据摘要；初始一条为 2026-12-13 22:17:41 +08:00 的「未发布」记录。
-4. **刷新**：页面每 60 秒用相对路径 fetch `data/status.json` 与 `data/history.json`；数据未就绪或 fetch 失败时显示可读错误并保留上次渲染，不静默失败。
-5. **本地预览**：直接以 `file://` 打开 `software-tracker/index.html` 仅作预览；静态 JSON 的 fetch 需要安全上下文，正式功能请经 Tailscale HTTPS 打开。
+在开发机构建并传输产物到 gz 的非站点目录：
 
-页面响应式居中，表格在窄屏可横向滚动，文字与最小高度适配 iPhone Safari；不提供任何写入接口。
-
-## 5. 通知渠道与凭证约束
-
-- 渠道：沿用 gz 已实测的 `/home/ubuntu/bark-notify/notify.sh` 与现有 Bark 凭证，不新建服务、不改手机设置。
-- 触发：每次检查都推送，覆盖三种分支——已发布（版本+下载/依据链接）、未发布（仍未发布，最新 `dev-XXX`）、查询失败（告警）；灰度存疑走 AI 兜底时也会推送告警。
-- 凭证约束：Bark 凭证只以 gz 上 600 权限文件存在，经 `notify.sh` 从该文件读取后调用官方推送接口；不写进脚本、日志、JSON、网页或仓库，不回显。
-- 失败处理：推送失败记入日志并在下次检查重试推送；判定结果已在推送前落盘，不会因推送失败丢失。
-- 凭证不到位时须发起人在自己终端处理；任何环节都不得把凭证写入文件、仓库或对话。
-
-## 6. 目录结构
-
-```
-<gz-intranet 仓库根>/
-├── index.html                  导航页（两张卡片：密码生成器 + 软件追踪）
-├── assets/css/base.css         共享样式（唯一一份，两个板块共用）
-├── password-generator/         子项目一（不动）
-├── software-tracker/           子项目二前端（纯静态）
-│   ├── index.html              管理列表结构（软件区 + 详情区）
-│   └── app.js                  每 60 秒 fetch 两个只读 JSON、渲染、错误提示；无写入
-├── deploy/                     部署模板与恢复说明（不含私钥/凭证）
-│   ├── nginx.conf.template     nginx 配置模板（含软件追踪只读 alias 段）
-│   ├── DEPLOY.md               部署与从仓库恢复步骤
-│   └── software-tracker/       判定/通知脚本与数据样例
-│       ├── check.sh            cron 入口：判定 → 原子写入 → 推送 → 自停
-│       ├── judge.py            确定性规则 + AI 兜底标记 + 原子写回
-│       ├── ai_fallback.md      AI 兜底回写操作说明
-│       ├── config.sample.json  追踪清单样例
-│       ├── status.sample.json  最新状态样例
-│       └── history.sample.json 初始历史样例（仅一条）
-├── .gitignore                  排除个人内容、证书、密钥与真实数据/日志
-├── README.md                   本文档
-├── HANDOFF.md                  决策与交接记录
-└── 立项书.md                    需求与验收文档
+```bash
+npm ci && npm run build && npm run check:dist
+rsync -a --checksum dist/ gz:/home/ubuntu/gz-base-dist/
 ```
 
-真实数据文件 `config.json` / `status.json` / `history.json` / `监控执行日志.md` 只在 gz 本地 `/home/ubuntu/software-tracker/`，不在仓库中；样例以 `.sample.json` 命名不受 `.gitignore` 排除规则影响。
+在 gz 上（仓库 checkout 处）执行：
 
-## 7. 从仓库恢复部署步骤
+```bash
+ssh gz 'sudo env DIST_DIR=/home/ubuntu/gz-base-dist /path/to/repo/deploy/scripts/deploy.sh'
+```
 
-适用于新机器或误删后的恢复（个人数据不在仓库中，需另行从私有备份恢复）：
+`deploy.sh` 依次：路径护栏 → 备份当前新侧 → `rsync dist/` 到新侧 → 权限归一 → `nginx -t` 通过后 reload；校验或 reload 失败会自动回滚本次部署。完整步骤、可覆盖环境变量（`DIST_DIR` / `BASE_ROOT` / `BACKUP_ROOT` / `LEGACY_ROOT` / `NGINX_BIN`）见 `deploy/DEPLOY.md` 第 7 节。
 
-1. 安装 nginx 与 Tailscale，确认 `ssh gz` 可免密登录、可免密 sudo，`gz-server.tail91d850.ts.net` 可解析。
-2. 拉取代码到网站根（删除 `/var/www/html` 属破坏性操作，须发起人在场确认目录路径后执行；若目录已存在改用 `git -C /var/www/html pull`）：
-   ```bash
-   ssh gz 'sudo rm -rf /var/www/html && \
-           sudo git clone https://github.com/fergus9083/gz-intranet.git /var/www/html'
-   ```
-3. 签发证书（若尚未签发）：`ssh gz 'cd /etc/ssl && sudo tailscale cert gz-server.tail91d850.ts.net'`。
-4. 安装 `deploy/nginx.conf.template`：`sudo nginx -t && sudo systemctl restart nginx`（用 restart 不用 reload）。
-5. 重建 `/home/ubuntu/software-tracker/` 与权限（600/644），从私有备份恢复四个数据文件；按 `deploy/DEPLOY.md` 迁入初始历史。
-6. 重装 gz cron `0 9 */3 * *`（`CRON_TZ=Asia/Shanghai`）；tailnet 内复核 `status.json` / `history.json` 返回 200，`config.json` / 日志返回 403。
-7. 公网复核 80/443 不可达，nginx 仍只监听 Tailscale 地址；本机自动化保持 paused。
+---
 
-完整逐步命令见 `deploy/DEPLOY.md`。
+## 4. 回滚
 
-## 8. 与本机自动化的关系
+```bash
+# 回滚到最近一次备份
+ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh'
 
-- 源自动化 `aut_26fc224d3001Kc1dE06i223p2j`（「Rune 稳定版 3 日监控」，cron `0 9 */3 * *`，`Asia/Shanghai`）是追踪任务的原始载体，首轮为手动执行、`runCount=0`，尚未触发。
-- 新系统把定时调度、数据落盘、通知发送与确定性判定迁到 gz cron；本机自动化在 gz 首轮实跑通过后**暂停不删除**（`automation.pause`），保留恢复路径（`automation.resume`），其职责由 gz 调度接替。
-- 原任务目录 `~/Documents/opencode/tasks/2026-12-13-bark-rune-watch/` 保留归档，`tasks/CURRENT` 保持 `2026-12-13-bark-rune-watch` 不变。
-- 顺序：gz cron 先落地并手动实跑通过，再暂停本机自动化；不删除、不改 `CURRENT`。
+# 回滚到指定备份（备份目录名或绝对路径）
+ssh gz 'sudo /path/to/repo/deploy/scripts/rollback.sh 20261216-101500'
+```
 
-## 9. 数据来源与免责声明
+- 只把新侧 `/var/www/base` 切回备份，再做 `nginx -t` + reload；旧侧全程不参与。
+- 静态产物体积小，通常数秒完成，要求 ≤5 分钟（脚本打印耗时，超时告警）。
+- 备份默认不自动清理；确认无用后由运维在 `/var/backups/gz-intranet-base/` 内手工删除，不要在站点根内清理。
+- 本地演练（不碰真实目录与 nginx）：
 
-- 版本与发布状态信息来自 GitHub（`anomalyco/opencode`、`anomalyco/opencode-rune` 的 Releases / Tags 与 `stable.json`），变化快；判定依据仅为自动化辅助，**下载前请复核官方发布页与校验信息**。
-- 官方发布口径：`docs/releasing.md` 写明 "dev is the only desktop channel. There is no stable channel."；首版追踪时最新版本为 `v0.0.0-dev-610`，`stable.json` 返回 404。
-- 上游 PR `anomalyco/opencode#70557` 仍 open（"Hold merge until v2.6.0 Rune rollout begins."，灰度 5% → 100%）；灰度估算非官方承诺。
-- 本系统不下载安装包、不做自动升级；成品效果没有保证，请谨慎使用。
+```bash
+bash -n deploy/scripts/*.sh
+bash deploy/scripts/sandbox-test.sh
+```
+
+---
+
+## 5. 接入新工具
+
+先判断属于哪种情况：
+
+1. **工具页已存在**（例如旧侧已有 `/foo/`）：只改 `src/data/tools.ts`，加一条 `Tool`，入口页即出现新卡。
+2. **工具还没有页面**：复制 `src/pages/tool-skeleton.astro` 为 `src/pages/<slug>.astro` 做页面，再登记 `tools.ts`；若该页要由新侧提供，还需在 nginx 配置里把该路径映射到 `/var/www/base`。
+
+- 标准：`docs/standards/base/tool-metadata.md`——`src/data/tools.ts` 的 `Tool[]` 是唯一数据源；`id` 为 kebab-case、唯一且与路径段一致；`href` 为同源绝对路径。
+- 模板：`src/pages/tool-skeleton.astro`（复用 `BaseLayout` + 共享页头页脚）。
+- 可执行步骤、字段示例、样式位置与自检清单：`docs/how-to-add-a-tool.md`。
+- 接入通常不需要改 `BaseLayout`、共享组件或 `base-v2.css` 的令牌。
+
+---
+
+## 相关文档
+
+- `deploy/DEPLOY.md`：部署、回滚、旧工具运维与恢复步骤。
+- `deploy/nginx/csp-report-only.md`：nginx 上线 / CSP 预演 / 回滚。
+- `docs/standards/base/tool-metadata.md`：工具卡元数据标准。
+- `docs/how-to-add-a-tool.md`：接入新工具指南。
+- `docs/adr/`：架构决策记录（Astro 基座、CSP 策略、两侧部署拓扑）。
+- `docs/visual-verification.md`、`docs/screenshots/`：视觉与可访问性验收。

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import { tools } from '../data/tools';
+---
+
+<BaseLayout title="内网导航 · 工具入口" description="内网自用的六工具入口页。">
+  <section class="tools" aria-labelledby="tools-title">
+    <h2 class="section-title" id="tools-title">我的工具</h2>
+    <p class="section-lead">选择一个工具开始使用。</p>
+    <ToolGrid tools={tools} />
+  </section>
+</BaseLayout>

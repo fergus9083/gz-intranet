@@ -1,0 +1,33 @@
+---
+// 工具页骨架模板：接入一个新工具时，从这里开始。
+//
+// 用法（T5 接入文档可引用本文件为新工具模板）：
+// 1. 复制本文件为 src/pages/<tool-slug>.astro；
+// 2. 把 BaseLayout 的 title / description 改成新工具的名称与简介；
+// 3. 替换 <section> 里的占位内容，保留 BaseLayout 包裹即可获得共享页头/页脚；
+// 4. 不在页面里写内联样式、事件属性或外链资源；样式加到 src/styles/base-v2.css；
+// 5. 若新工具需要出现在入口页，再到 src/data/tools.ts 登记一条元数据。
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="工具页骨架 · 新工具模板"
+  description="接入新工具的页面骨架：复用共享页头与页脚。"
+>
+  <section class="tools" aria-labelledby="skeleton-title">
+    <h2 class="section-title" id="skeleton-title">新工具页从这里开始</h2>
+    <p class="section-lead">
+      复制本页为 src/pages/&lt;tool-slug&gt;.astro，替换下面的占位内容即可。
+    </p>
+    <div class="tool-grid">
+      <div class="tool-grid-item">
+        <div class="tool-card">
+          <span class="tool-card-title">占位内容区</span>
+          <span class="tool-card-desc">
+            把新工具的界面放在这里。共享页头与页脚由 BaseLayout 统一渲染，页面本身无需重复引入。
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

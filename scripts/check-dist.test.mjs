@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,4 +114,24 @@ test('CSS @import 协议相对失败', () => {
 test('目录不存在返回 2', () => {
   const res = spawnSync(process.execPath, [script, join(tmpdir(), 'definitely-not-there-xyz')], { encoding: 'utf8' });
   assert.equal(res.status, 2);
+});
+
+test('符号链接不被跟随（不越出 dist 检查）', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'check-dist-'));
+  const outside = mkdtempSync(join(tmpdir(), 'check-dist-out-'));
+  try {
+    writeFileSync(join(outside, 'evil.html'), '<script>alert(1)</script>');
+    writeFileSync(join(dir, 'index.html'), '<!doctype html>');
+    symlinkSync(join(outside, 'evil.html'), join(dir, 'link.html'));
+    const res = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
+});
+
+test('未闭合的超长 url( 不拖垮解析', () => {
+  const res = run({ '_astro/x.css': `body{background:url(${'a'.repeat(200000)}` });
+  assert.equal(res.code, 0, res.stderr);
 });

@@ -35,3 +35,10 @@ artists.json
 *.dump
 *.sql.gz
 *.bak
+
+# 旧工具目录：不属于本基座交付，留在本地，防止 git add -A 带入公开历史
+/ai-radar/
+/secret-tool/
+/演唱会行程跟踪/
+/生日提醒/
+/额度追踪系统/

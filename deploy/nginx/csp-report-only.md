@@ -20,7 +20,7 @@
 | `/birthday/` | 不新增豁免；`onsubmit` 是既有缺陷，只在 report-only 中记录 |
 | `/_astro/` | `Cache-Control: public, max-age=31536000, immutable`（该 location 内重复了全套安全头，避免 `add_header` 继承丢失） |
 | HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443）。S7 实测：80 直接 200 提供站点，不重定向；现状保留 |
-| HSTS | `Strict-Transport-Security` 由 server 级 `add_header` 在 80 与 8443 都发送。8443 不是 443，HSTS 不会把 `http://host:80` 自动升级到 8443；按现状保留头、不扩大承诺 |
+| HSTS | **S10 起不发送**：当前没有 443 监听，HSTS 只会把 `http://host:80` 升级到打不开的 443。将来加 443 server 块时再在该块单独发送（S7 曾按现状保留，已由 S10 决策取代） |
 
 > 访问地址以实际 `listen` 为准（`deploy/nginx/intranet-nav.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
 

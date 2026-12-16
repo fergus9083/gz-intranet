@@ -249,7 +249,19 @@ npm ci && npm run build && npm run check:dist
 rsync -a --checksum dist/ gz:/home/ubuntu/intranet-nav-dist/
 ```
 
-在 gz 上执行（脚本放在非站点目录；本次部署在 `/home/ubuntu/intranet-nav-deploy-scripts/`，是仓库 `deploy/scripts/` 的副本，`dist/` 不入库）：
+在 gz 上执行（脚本放在非站点目录；本次部署在 `/home/ubuntu/intranet-nav-deploy-scripts/`，是仓库 `deploy/scripts/` 的副本，`dist/` 不入库）。
+
+先让脚本副本与钉死版本一致（回滚脚本本身也会影响故障处置）：
+
+```bash
+TAG=v0.1.0
+rsync -a deploy/scripts/ gz:/home/ubuntu/intranet-nav-deploy-scripts/
+ssh gz 'cd /home/ubuntu/intranet-nav-deploy-scripts && sha256sum *.sh' | sort > /tmp/remote.sha
+(cd deploy/scripts && sha256sum *.sh) | sort > /tmp/local.sha
+diff -u /tmp/local.sha /tmp/remote.sha   # 必须无输出
+```
+
+两份校验和必须逐行一致；不一致就不部署。然后执行：
 
 ```bash
 ssh gz 'sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist /home/ubuntu/intranet-nav-deploy-scripts/deploy.sh'
@@ -291,7 +303,7 @@ ssh gz 'sudo /home/ubuntu/intranet-nav-deploy-scripts/rollback.sh 20261216-10150
 
 ```bash
 bash -n deploy/scripts/*.sh          # 无输出，语法通过
-bash deploy/scripts/sandbox-test.sh  # 全部断言通过（当前树 113 项）
+bash deploy/scripts/sandbox-test.sh  # 全部断言通过（数量以输出为准）
 ```
 
 沙箱用 `mktemp -d` 建假的旧侧 `/var/www/html`、新侧 `/var/www/base`、`BACKUP_ROOT` 与 `dist/`，并用 mock `NGINX_BIN` 记录 `-t` / `-s reload`（不执行真实 nginx）。断言结果：
@@ -334,10 +346,10 @@ PASS 无备份时 rollback.sh 返回非 0
 PASS DEPLOY.md 使用 sudo env DIST_DIR= 形式
 PASS DEPLOY.md 无 sudo DIST_DIR= 形式
 
-全部通过：113 项断言（上方为第 1–7 节节选；第 7b–18 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释、bash 3.2 下的失效锁清理与超时消息、备份 rsync 失败清理、rollback 备份完整性、文档 lint、data alias deny）
+全部通过（上方为第 1–7 节节选；第 7b–19 节另覆盖 .. 路径护栏、DIST_DIR 链接、rsync 失败回滚、并发锁、rollback 失败恢复、用法注释、bash 3.2 下的失效锁清理与超时消息、备份 rsync 失败清理、rollback 备份完整性、文档 lint、data alias deny、失效锁并发与非 ASCII 变量名静态检查）
 ```
 
-S7 在 gz（bash 5.3.9）上复跑同一脚本：114/114 通过（`S7-deploy.md` §6；当时的钉死树含一条条件式文档 lint）。root 下的两条 rsync 失败用例也在 gz 人工验证 PASS。本次文档改动后为 113 项，全部通过。
+S7 在 gz（bash 5.3.9）上复跑同一脚本：114/114 通过（`S7-deploy.md` §6；当时的钉死树含一条条件式文档 lint）。root 下的两条 rsync 失败用例也在 gz 人工验证 PASS。断言数随脚本增长，以当次输出为准。
 
 ### 7.6 备份与恢复
 
@@ -348,3 +360,17 @@ S7 在 gz（bash 5.3.9）上复跑同一脚本：114/114 通过（`S7-deploy.md`
 | 旧侧与工具数据 | 不在本流程内 | `/var/www/html` 与各工具数据目录由运维另备；本流程从不写入旧侧 |
 
 恢复顺序：先确认 nginx 配置可用（`nginx -t`），再恢复新侧（`rollback.sh <备份名>`），最后按 `deploy/nginx/csp-report-only.md` §3.3 复核入口与六工具。备份会随时间累积且默认不自动清理；确认无用后由运维在 `BACKUP_ROOT` 内手工删除，不要在站点根内清理。
+
+### 7.7 观察窗记录
+
+切流后按中止阈值观察，至少每 5 分钟记一次、持续 30 分钟：
+
+```bash
+for i in $(seq 1 6); do
+  printf '%s ' "$(date -Is)"
+  curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' http://10.144.144.254/
+  sleep 300
+done | tee -a /home/ubuntu/intranet-nav-observe.log
+```
+
+报告里没有这段序列时，写「观察窗：豁免」或「未抽样」，不写「已观察」。

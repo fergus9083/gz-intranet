@@ -2,7 +2,7 @@
 // 构建产物门禁：零内联、零外链。
 // 用法：node scripts/check-dist.mjs [目录，默认 dist]
 // 退出码：0 干净；1 有违规；2 目录不存在。
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, lstatSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
 
 const root = process.argv[2] ?? 'dist';
@@ -122,7 +122,7 @@ function htmlUrlViolations(text) {
 
 function cssUrlViolations(text) {
   const out = [];
-  const urlRe = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi;
+  const urlRe = /url\(\s*(?:"([^"]{0,4096})"|'([^']{0,4096})'|([^)]{0,4096}?))\s*\)/gi;
   let m;
   while ((m = urlRe.exec(text))) {
     const problem = externalUrl(m[1] ?? m[2] ?? m[3] ?? '');
@@ -140,7 +140,9 @@ function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) out.push(...walk(full));
+    const st = lstatSync(full);
+    if (st.isSymbolicLink()) continue; // 不跟随链接，避免检查越出 dist
+    if (st.isDirectory()) out.push(...walk(full));
     else out.push(full);
   }
   return out;

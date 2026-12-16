@@ -223,14 +223,27 @@ LOCK_DIR=
 LOCK_HELD=0
 
 acquire_lock() {
-  local lock_dir=$1 pid= waited=0
+  local lock_dir=$1 pid= waited=0 stale= got=
   mkdir -p "${lock_dir%/*}"
   while ! mkdir "$lock_dir" 2>/dev/null; do
     pid=$(cat "$lock_dir/pid" 2>/dev/null || true)
     if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-      log "清理失效锁：${lock_dir}（持有者 pid $pid 已不在）"
-      rm -rf "$lock_dir"
-      continue
+      # 失效锁：用 mv 原子抢占，只有抢到的人能清理；抢到后再核对 pid，
+      # 防止把「刚好在这期间新建的锁」当失效锁删掉。
+      stale="${lock_dir}.stale.$$"
+      if mv "$lock_dir" "$stale" 2>/dev/null; then
+        got=$(cat "$stale/pid" 2>/dev/null || true)
+        if [ "$got" = "$pid" ]; then
+          log "清理失效锁：${lock_dir}（持有者 pid $pid 已不在）"
+          rm -rf "$stale"
+          continue
+        fi
+        if [ ! -e "$lock_dir" ] && [ ! -L "$lock_dir" ]; then
+          mv "$stale" "$lock_dir" 2>/dev/null || log "警告：无法放回锁 ${stale}，请人工清理"
+        else
+          log "警告：失效锁抢占撞上新锁，保留 ${stale} 待人工清理"
+        fi
+      fi
     fi
     waited=$((waited + 1))
     if [ "$waited" -ge 300 ]; then

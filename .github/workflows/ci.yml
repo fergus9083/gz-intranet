@@ -33,6 +33,8 @@ jobs:
       - name: Check dist
         run: npm run check:dist
       - name: Shell syntax
-        run: bash -n deploy/scripts/*.sh
+        run: bash -n deploy/scripts/*.sh scripts/*.sh
+      - name: Secret scan
+        run: bash scripts/check-secrets.sh
       - name: Deploy sandbox suite
         run: bash deploy/scripts/sandbox-test.sh

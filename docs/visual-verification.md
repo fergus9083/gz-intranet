@@ -229,6 +229,8 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
 
 ## 10. 可复核命令清单
 
+截图可一键重跑：`bash scripts/screenshots.sh`（构建 + preview + Chrome 无头截图）。下列命令供逐条复核：
+
 ```
 npm ci && npm run build && npm run check:dist
 npm run preview -- --port 4321 --host 127.0.0.1

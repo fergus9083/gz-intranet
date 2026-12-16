@@ -2,14 +2,11 @@
 // 规则见 docs/standards/base/tool-metadata.md：id 为 kebab-case 且唯一，
 // title / desc 为中文，href 为同源绝对路径。
 
-export type ToolStatus = 'available' | 'pending';
-
 export interface Tool {
   id: string;
   title: string;
   desc: string;
   href: string;
-  status?: ToolStatus;
 }
 
 export const tools: Tool[] = [

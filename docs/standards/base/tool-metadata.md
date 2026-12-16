@@ -7,11 +7,10 @@
 ## 规则
 
 - 入口页展示的工具只有**一个数据源**：`src/data/tools.ts` 的 `Tool[]`；不得在页面里另写卡片数据。
-- 每条 `Tool` 必须含：`id`、`title`、`desc`、`href`；`status` 可选，默认 `available`。
+- 每条 `Tool` 必须含：`id`、`title`、`desc`、`href`。
   - `id`：kebab-case，与部署 URL 路径段一致，且在本数组内唯一。
   - `title` / `desc`：中文字符串。
   - `href`：**同源绝对路径**，以 `/` 开头，指向已部署工具（如 `/go-quota/`）；不得外链、不得 `javascript:`。
-  - `status`：`available` | `pending`。
 - 新增工具：只加一条 `Tool`（需要独立页面时才加 `src/pages/*.astro`）；共享组件与基座核心不改。
 
 ## 示例

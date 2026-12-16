@@ -325,6 +325,51 @@ variants=$(cat "$CC"/base/f*.txt | sort -u | tr -d '\n')
 check_eq "$idx" "$variants" "并发部署后新侧来自同一套产物（无混合）"
 check_absent "$CC/backup/.deploy.lock" "部署结束后释放锁"
 
+echo "== 11b. 两个等待者同时遇到失效锁 =="
+SC=$SANDBOX/stale-concurrent
+mkdir -p "$SC/base" "$SC/backup/.deploy.lock" "$SC/distA" "$SC/distB" "$SC/bin"
+printf '999999\n' >"$SC/backup/.deploy.lock/pid"
+if kill -0 999999 2>/dev/null; then
+  fail "测试前提不成立：pid 999999 仍存在"
+fi
+i=0
+while [ "$i" -lt 100 ]; do
+  i=$((i + 1))
+  printf 'A\n' >"$SC/distA/f$i.txt"
+  printf 'B\n' >"$SC/distB/f$i.txt"
+done
+printf 'A\n' >"$SC/distA/index.html"
+printf 'B\n' >"$SC/distB/index.html"
+cat >"$SC/bin/rsync" <<MOCK
+#!/usr/bin/env bash
+sleep 0.2
+exec "$REAL_RSYNC" "\$@"
+MOCK
+chmod +x "$SC/bin/rsync"
+(
+  env PATH="$SC/bin:$PATH" BASE_ROOT="$SC/base" BACKUP_ROOT="$SC/backup" LEGACY_ROOT="$OLD_ROOT" \
+    DIST_DIR="$SC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+) &
+scA=$!
+(
+  env PATH="$SC/bin:$PATH" BASE_ROOT="$SC/base" BACKUP_ROOT="$SC/backup" LEGACY_ROOT="$OLD_ROOT" \
+    DIST_DIR="$SC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+) &
+scB=$!
+sc_rcA=0
+sc_rcB=0
+wait "$scA" || sc_rcA=$?
+wait "$scB" || sc_rcB=$?
+check_eq "0 0" "$sc_rcA $sc_rcB" "两个等待者遇到失效锁后都成功"
+sc_idx=$(cat "$SC/base/index.html")
+sc_variants=$(cat "$SC"/base/f*.txt | sort -u | tr -d '\n')
+check_eq "$sc_idx" "$sc_variants" "失效锁并发后新侧来自同一套产物"
+check_absent "$SC/backup/.deploy.lock" "失效锁并发后锁已释放"
+if compgen -G "$SC/backup/.deploy.lock.stale.*" >/dev/null; then
+  fail "留下 stale 锁目录：$(ls -d "$SC"/backup/.deploy.lock.stale.* 2>/dev/null)"
+fi
+ok "无 stale 锁残留"
+
 echo "== 12. rollback 在 nginx 失败时恢复回滚前状态 =="
 RB=$SANDBOX/rbfail
 mkdir -p "$RB/base" "$RB/backup/20261216-000000" "$RB/legacy"
@@ -352,6 +397,10 @@ ok "deploy.sh 无 sudo DIST_DIR= 形式"
 
 echo "== 14. /bin/bash 3.2：失效锁（pid 已死）被清理并继续部署 =="
 BASH32=/bin/bash
+BASH32_VERSION=$("$BASH32" -c 'printf %s "$BASH_VERSION"' 2>/dev/null || true)
+if [ "${BASH32_VERSION%%.*}" != "3" ]; then
+  echo "SKIP 14/14b：$BASH32 是 bash ${BASH32_VERSION:-未知}，不是 3.x（CI 上属预期；多字节变量名问题只在 3.x 复现）"
+else
 SL=$SANDBOX/stalelock
 mkdir -p "$SL/base" "$SL/backup/.deploy.lock" "$SL/dist" "$SL/legacy"
 printf 'old\n' >"$SL/base/index.html"
@@ -387,6 +436,7 @@ case "$to_err" in
 *) fail "超时消息缺失或崩溃：$to_err" ;;
 esac
 check_file "$TO/backup/.deploy.lock/pid" "持有者存活时锁被保留"
+fi
 
 echo "== 15. 备份 rsync 失败：中止且不留下可被 rollback 选中的备份 =="
 if [ "$(id -u)" -eq 0 ]; then
@@ -542,6 +592,13 @@ expect_allowed /go-quota/data/ status.json history.json usage.json
 # ai-radar：接口 data.json；常见危险扩展/密钥文件必须 deny，data.json 不得被 deny。
 expect_denied /ai-radar/data/ config.json README.md app.conf collect.py run.sh cron.log key cache.pyc
 expect_allowed /ai-radar/data/ data.json
+
+echo "== 19. 静态：\$var 紧跟非 ASCII 字符（bash 3.2 变量名边界） =="
+if grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^ -~]' "$SCRIPT_DIR"/*.sh; then
+  fail "deploy 脚本里存在 \$var 紧跟非 ASCII 字符；bash 3.2 会把首字节并入变量名"
+else
+  ok "deploy 脚本无 \$var 紧跟非 ASCII 字符"
+fi
 
 echo
 echo "全部通过：$pass 项断言（沙箱：${SANDBOX}）"

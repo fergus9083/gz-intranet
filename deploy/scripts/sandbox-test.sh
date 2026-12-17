@@ -613,7 +613,7 @@ if ( cd "$REPO_ROOT" && git grep -h -o -E '([0-9]{1,3}\.){3}[0-9]{1,3}' -- ':!pa
 else
   ok "无私有网段 IP"
 fi
-if ( cd "$REPO_ROOT" && git grep -q -E '\.ts\.net|\.icu\b' -- ':!package-lock.json' ':!dist' ) 2>/dev/null; then
+if ( cd "$REPO_ROOT" && git grep -q -E '\.ts[.]net|[.]icu\b' -- ':!package-lock.json' ':!dist' ) 2>/dev/null; then
   fail "仓库含私有主机名/域名后缀"
 else
   ok "无私有主机名或域名后缀"

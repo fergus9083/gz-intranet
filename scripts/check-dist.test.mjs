@@ -135,3 +135,40 @@ test('未闭合的超长 url( 不拖垮解析', () => {
   const res = run({ '_astro/x.css': `body{background:url(${'a'.repeat(200000)}` });
   assert.equal(res.code, 0, res.stderr);
 });
+
+test('干净 JS 通过', () => {
+  const res = run({
+    'index.html': '<!doctype html><script src="/_astro/x.js"></script>',
+    '_astro/x.js': 'document.documentElement.dataset.pointer = "full";',
+  });
+  assert.equal(res.code, 0, res.stderr);
+});
+
+test('JS fetch( 失败', () => {
+  const res = run({ '_astro/x.js': 'const r = fetch("/api");' });
+  assert.equal(res.code, 1);
+  assert.match(res.stderr, /x\.js: fetch\(/);
+});
+
+test('JS XMLHttpRequest 失败', () => {
+  assert.equal(run({ '_astro/x.js': 'new XMLHttpRequest();' }).code, 1);
+});
+
+test('JS WebSocket 失败', () => {
+  assert.equal(run({ '_astro/x.js': 'new WebSocket("wss://example");' }).code, 1);
+});
+
+test('JS https:// 外链字面量失败', () => {
+  const res = run({ '_astro/x.js': 'const u = "https://cdn.example/x";' });
+  assert.equal(res.code, 1);
+  assert.match(res.stderr, /http\(s\):\/\/ 外链字面量/);
+});
+
+test('JS 中 prefetch 之类前缀不误报', () => {
+  const res = run({ '_astro/x.js': 'const prefetch = 1; const n = 2;' });
+  assert.equal(res.code, 0, res.stderr);
+});
+
+test('mjs 产物同样检查', () => {
+  assert.equal(run({ '_astro/x.mjs': 'export const load = () => fetch("/x");' }).code, 1);
+});

@@ -14,6 +14,16 @@ const HTML_CHECKS = [
   { re: /\sstyle\s*=/i, label: 'style= 属性' },
 ];
 
+// 产物 JS 的零网络检查：不得发起请求，也不得带外链字面量。
+const JS_CHECKS = [
+  { re: /\bfetch\s*\(/, label: 'fetch( 网络请求' },
+  { re: /\bXMLHttpRequest\b/, label: 'XMLHttpRequest 网络请求' },
+  { re: /\bWebSocket\b/, label: 'WebSocket 网络连接' },
+  { re: /\bhttps?:\/\//i, label: 'http(s):// 外链字面量' },
+];
+
+const JS_EXTS = new Set(['.js', '.mjs', '.cjs']);
+
 // 会携带 URL 的属性；srcset 单独拆成多个候选。
 const URL_ATTRS = new Set(['src', 'href', 'data', 'action', 'srcset', 'poster', 'formaction', 'xlink:href']);
 
@@ -152,7 +162,8 @@ function checkFile(file) {
   const ext = extname(file).toLowerCase();
   const isHtml = ext === '.html';
   const isCss = ext === '.css';
-  if (!isHtml && !isCss) return [];
+  const isJs = JS_EXTS.has(ext);
+  if (!isHtml && !isCss && !isJs) return [];
   const text = readFileSync(file, 'utf8');
   const labels = [];
   if (isHtml) {
@@ -160,8 +171,12 @@ function checkFile(file) {
       if (check.re.test(text)) labels.push(check.label);
     }
     labels.push(...htmlUrlViolations(text));
-  } else {
+  } else if (isCss) {
     labels.push(...cssUrlViolations(text));
+  } else {
+    for (const check of JS_CHECKS) {
+      if (check.re.test(text)) labels.push(check.label);
+    }
   }
   return labels.map((label) => ({ file: relative(root, file), label }));
 }
@@ -189,4 +204,5 @@ if (violations.length > 0) {
 
 const html = files.filter((f) => extname(f).toLowerCase() === '.html').length;
 const css = files.filter((f) => extname(f).toLowerCase() === '.css').length;
-console.log(`check-dist: 干净（${files.length} 个文件，其中 ${html} 个 HTML、${css} 个 CSS；无内联、无外链）`);
+const js = files.filter((f) => JS_EXTS.has(extname(f).toLowerCase())).length;
+console.log(`check-dist: 干净（${files.length} 个文件，其中 ${html} 个 HTML、${css} 个 CSS、${js} 个 JS；无内联、无外链、JS 无网络）`);

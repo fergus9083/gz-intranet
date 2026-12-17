@@ -19,7 +19,7 @@ labels: bug
 
 ## Environment / 环境
 
-- Where / 位置: `http://10.144.144.254/` / `https://10.144.144.254:8443/` / local dev
+- Where / 位置: deployed site / local dev (`npm run dev`)
 - Browser, Node or nginx version / 浏览器、Node 或 nginx 版本:
 
 ## Evidence / 证据

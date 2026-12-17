@@ -1,34 +1,31 @@
-# Intranet Nav
-# 内网导航基座
+# Intranet Nav（内网导航基座）
 
-A static, strict-CSP intranet portal for six self-hosted tools, built with Astro and served by nginx.
-用 Astro 构建、nginx 直出的六工具内网导航基座：严格 CSP、纯静态、零客户端运行时。
+One entry page for all your self-hosted tools: static Astro front end, shared layout and design tokens, nginx deploy and rollback scripts you can undo.
+给所有自托管工具一个入口页：Astro 静态前端、共享布局与设计令牌，以及可回滚的 nginx 部署脚本。
+
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node ≥ 22.23.4](https://img.shields.io/badge/node-%E2%89%A5%2022.23.4-green)
 
 ![Desktop entry page with six tool cards / 桌面宽度下的入口页，六张工具卡](docs/screenshots/entry-desktop.png)
 
----
-
-## What this is / 这是什么
-
-**English.** This repository is the shared front end of my personal intranet site: one entry page that links to six self-hosted tools, plus the layout, components, design tokens and deploy scripts those pages share. It exists because the old site was hand-written HTML with a single global stylesheet, and every new tool copied the same header and footer. The base now owns that shell, so adding a tool is one metadata entry.
-
-The six tools still live on the legacy side of the same nginx server (`/var/www/html`). This repository only owns the entry page (`/var/www/base`) and the shared layer, so a redesign here cannot touch a tool's business logic.
-
-**中文。** 本仓库是我个人内网站的共享前端：一个链接到六个自托管工具的入口页，加上这些页面共用的布局、组件、设计令牌与部署脚本。它存在的理由是旧站是手写 HTML + 一份全局样式表，每加一个工具就复制一遍页头页脚。现在基座负责这层外壳，接入一个工具只需一条元数据。
-
-六个工具仍在同一台 nginx 服务器的旧侧（`/var/www/html`）。本仓库只负责新侧入口页（`/var/www/base`）与共享层，所以这里改版不会碰到工具的业务逻辑。
+**Who it's for / 适合谁**：you run several internal tools behind nginx and want one home page, one shared shell, and deploys with a rollback button. 适合在 nginx 后面跑着多个内部工具、想要统一入口、共享外壳和可回滚部署的人。
 
 ---
 
-## Features / 特性
+## Why this exists / 为什么做它
 
-- **Static by design / 纯静态**：Astro 7.5.2 static MPA; production is nginx serving files, with no Node or SSR process. Node is only needed for development and build. Astro 7.5.2 静态多页；生产由 nginx 直出文件，无常驻 Node / SSR；Node 只用于开发与构建。
-- **Strict CSP / 严格 CSP**：the base paths send `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'`; only three documented legacy paths get `style-src 'unsafe-inline'`. 基座路径发送严格策略；只有三条有记录的旧路径放宽 `style-src`。
-- **Two-root deployment / 两侧部署**：new entry page in `/var/www/base`, legacy tools in `/var/www/html`, one nginx server. 新侧入口页在 `/var/www/base`，旧工具在 `/var/www/html`，同一个 nginx server。
-- **Safe deploys / 安全部署**：path guards, backups, `nginx -t` gate, automatic rollback, and a sandbox suite covering guards, rollback, locking and failure injection. 路径护栏、备份、`nginx -t` 门禁、失败自动回滚，沙箱测试覆盖护栏、回滚、锁与故障注入。
-- **Build gate / 构建门禁**：`npm run check:dist` rejects inline `<style>` / bare `<script>` / `on*=` / `style=` / `javascript:` and external URLs in the output. 检查产物中的内联与外链。
-- **Accessible and small / 可访问且轻量**：375 px layout without horizontal scroll, keyboard focus rings, Lighthouse accessibility 100; the entry page is about 2.3 KB gzipped. 375px 无横向滚动、键盘焦点环、Lighthouse 可访问性 100；入口页 gzip 约 2.3 KB。
-- **One data source / 单一数据源**：tool cards come only from `src/data/tools.ts`. 工具卡只来自 `src/data/tools.ts`。
+**English.** The old home page was one hand-written HTML file with a single global stylesheet; every new tool copied the same header and footer. This base owns that shell now: adding a tool is one metadata entry, and the entry page, shared components and deploy scripts live in one place. Each tool keeps its own code and is deployed separately, so a redesign here cannot touch a tool's business logic.
+
+**中文。** 以前的入口页是一个手写 HTML 加一份全局样式表，每加一个工具就复制一遍页头页脚。现在这层外壳由基座统一负责：新增工具只需一条元数据，入口页、共享组件与部署脚本都在一处。每个工具各自独立部署，这里改版不会碰到它们的业务逻辑。
+
+---
+
+## What you get / 能做什么
+
+- **A fast entry page / 一个快的入口页**：static HTML served by nginx, no Node process in production; the entry page is about 2.3 KB gzipped. 静态页面由 nginx 直出，生产无常驻 Node；入口页 gzip 约 2.3 KB。
+- **A strict security baseline / 严格的安全基线**：strict CSP on the base paths (`default-src 'self'`; no inline scripts or styles), and a build gate (`npm run check:dist`) that rejects inline `<style>`, bare `<script>`, `on*=`, `style=`, `javascript:` and external URLs in the output. 基座路径严格 CSP，构建门禁拒绝内联与外链。
+- **Deploys you can undo / 可回滚的部署**：path guards, backups, an `nginx -t` gate, automatic rollback on failure, and a sandbox suite that injects failures to prove each of them. 路径护栏、备份、`nginx -t` 门禁、失败自动回滚，沙箱套件用故障注入逐项验证。
+- **A layout you can extend / 可扩展的布局**：shared layout, components and design tokens; the tool grid reads a single data source (`src/data/tools.ts`). 共享布局、组件与设计令牌；工具卡只来自一个数据源。
+- **Phone and keyboard friendly / 手机与键盘友好**：375 px layout without horizontal scroll, visible focus rings, Lighthouse accessibility 100. 375px 无横向滚动、焦点环可见、Lighthouse 可访问性 100。
 
 ---
 
@@ -67,20 +64,6 @@ These commands were run on 2026-12-16 (macOS, Node 24.24.0); `npm test` is 22/22
 
 ---
 
-## Access addresses / 访问地址
-
-| Service | URL | Notes |
-| --- | --- | --- |
-| HTTP | `http://10.144.144.254/`（80） | Primary address. Port 80 serves the site directly and does **not** redirect to HTTPS. 主地址；80 直接提供站点，**不跳转** HTTPS。 |
-| HTTPS | `https://10.144.144.254:8443/` | Port 8443; there is **no listener on 443**. The certificate is issued for the host name only (no IP SAN), so a browser will warn about a name mismatch on the IP address; `curl -k` is used in the runbooks. 8443；**没有** 443。证书只签了域名（无 IP SAN），用 IP 打开浏览器会提示名称不匹配；手册里的 curl 用 `-k`。 |
-| HTTPS (host name) | `https://gz-server.tail91d850.ts.net:8443/` | Same certificate. Use only if the name resolves on your device; on 2026-12-16 it did not resolve from the dev machine. 同一证书；域名能解析时可用，2026-12-16 本机实测不能解析。 |
-
-> [!NOTE]
-> Neither address is reachable from the public internet; nginx only listens on intranet addresses. The intranet link is EasyTier (`gz` = `10.144.144.254`). Tailscale is no longer running on gz, so old `100.121.159.73` addresses in historical documents do not work.
-> 两个地址都不能从公网访问；nginx 只监听内网地址。内网通道是 EasyTier（`gz` = `10.144.144.254`）。gz 上 Tailscale 已不运行，历史文档里的 `100.121.159.73` 地址不可用。
-
----
-
 ## Configuration / 配置
 
 - **Tool cards / 工具卡**：edit `src/data/tools.ts` only. Rules: `docs/standards/base/tool-metadata.md`. 只改这个文件；规则见标准文档。
@@ -92,32 +75,34 @@ These commands were run on 2026-12-16 (macOS, Node 24.24.0); `npm test` is 22/22
 
 ## Deployment / 部署
 
-Topology / 拓扑：
+The shape of a deployment; replace `<...>` with your own values.
+
+部署形态如下；把 `<...>` 换成你自己的值。
 
 | Side | Root | Serves |
 | --- | --- | --- |
-| New / 新侧 | `/var/www/base` | entry-page build output; only `location = /` and `location ^~ /_astro/` |
-| Legacy / 旧侧 | `/var/www/html` | six tools, `assets/css/base.css`, `/birthday/` proxy, four data aliases; deploy and rollback never write here |
+| New / 新侧 | `<site-root>` | entry-page build output; only `location = /` and `location ^~ /_astro/` |
+| Legacy / 旧侧 | `<legacy-root>` | the tools you already run; deploy and rollback never write here |
 
-Prerequisites / 前置：SSH access to `gz`, sudo, the deploy scripts in `/home/ubuntu/intranet-nav-deploy-scripts/`, and a built `dist/`. Setup details are in `deploy/DEPLOY.md` §7. / 能 SSH 到 `gz`、有 sudo、gz 上有 `/home/ubuntu/intranet-nav-deploy-scripts/` 的部署脚本，以及已构建的 `dist/`；细节见 `deploy/DEPLOY.md` §7。
+Prerequisites / 前置：SSH access to `<host>`, sudo, the deploy scripts on the server, and a built `dist/`. Setup details are in `deploy/DEPLOY.md` §7. / 能 SSH 到 `<host>`、有 sudo、服务器上有部署脚本，以及已构建的 `dist/`；细节见 `deploy/DEPLOY.md` §7。
 
-Build on the dev machine, copy the output to a non-site directory on gz, then deploy:
+Build on the dev machine, copy the output to a non-site directory on the server, then deploy:
 
 ```bash
 npm ci && npm run build && npm run check:dist
-rsync -a --checksum dist/ gz:/home/ubuntu/intranet-nav-dist/
-ssh gz 'sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist /home/ubuntu/intranet-nav-deploy-scripts/deploy.sh'
+rsync -a --checksum dist/ <host>:<deploy-dir>/dist/
+ssh <host> 'sudo env DIST_DIR=<deploy-dir>/dist <deploy-dir>/deploy.sh'
 ```
 
 Roll back to the latest backup / 回滚到最近一次备份：
 
 ```bash
-ssh gz 'sudo /home/ubuntu/intranet-nav-deploy-scripts/rollback.sh'
+ssh <host> 'sudo <deploy-dir>/rollback.sh'
 ```
 
 > [!IMPORTANT]
-> Deploy the new side **before** installing or switching nginx configuration. The new `location = /` reads `/var/www/base/index.html`; the reverse order makes `/` return 404.
-> **先部署新侧，再切换 nginx 配置。** 新配置的 `location = /` 直接读 `/var/www/base/index.html`；反序会让 `/` 404。
+> Deploy the new side **before** installing or switching nginx configuration. The new `location = /` reads `<site-root>/index.html`; the reverse order makes `/` return 404.
+> **先部署新侧，再切换 nginx 配置。** 新配置的 `location = /` 直接读 `<site-root>/index.html`；反序会让 `/` 404。
 
 Full runbook (backups, nginx install, rollback, restore) / 完整手册（备份、nginx 安装、回滚、恢复）：`deploy/DEPLOY.md`。CSP rehearsal and config rollback / CSP 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
 
@@ -133,24 +118,20 @@ If the tool page already exists, add one `Tool` to `src/data/tools.ts`. If it do
 ## FAQ / 常见问题
 
 **Does HTTP redirect to HTTPS? / HTTP 会跳 HTTPS 吗？**
-No. Port 80 serves the site directly; HTTPS is on 8443, not 443. This is the current, documented state.
-不会。80 直接提供站点；HTTPS 在 8443 而不是 443。这是已记录的现状。
+No. Plain HTTP serves the site directly; HTTPS is on a separate port (8443 in the reference deployment). This is the current, documented state.
+不会。HTTP 直接提供站点；HTTPS 在另一个端口（参考部署里是 8443）。这是当前已记录的现状。
 
-**Why 8443? / 为什么是 8443？**
-That is the port nginx listens on for TLS in this deployment. Nothing listens on 443.
-这是本部署中 nginx 的 TLS 监听端口；443 没有监听。
+**Where is the entry page deployed? / 入口页部署在哪？**
+At `<site-root>`, served by `location = /` and `location ^~ /_astro/`.
+在 `<site-root>`，由这两个 location 提供。
 
-**Where is the entry page? / 入口页在哪？**
-`/var/www/base` on gz, served by `location = /` and `location ^~ /_astro/`.
-在 gz 的 `/var/www/base`，由这两个 location 提供。
-
-**Where are the six tools? / 六个工具在哪？**
-`/var/www/html` on gz (legacy side), unchanged by this repository's deploy.
-在 gz 的 `/var/www/html`（旧侧），本仓库的部署不改动它。
+**Where are the tools? / 工具在哪？**
+`<legacy-root>`, unchanged by this repository's deploy.
+在 `<legacy-root>`，本仓库的部署不改动它。
 
 **Where are backups? / 备份在哪？**
-`/var/backups/intranet-nav-base/` (new side) and `/etc/nginx/backups/` (nginx config).
-新侧在 `/var/backups/intranet-nav-base/`，nginx 配置在 `/etc/nginx/backups/`。
+Configured by `BACKUP_ROOT` (deploy overrides, `deploy/DEPLOY.md` §7.4).
+由 `BACKUP_ROOT` 决定（部署覆盖项，见 `deploy/DEPLOY.md` §7.4）。
 
 **`/` is 404 after a config switch. What now? / 切配置后 `/` 404 怎么办？**
 Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`deploy/nginx/csp-report-only.md` §4).

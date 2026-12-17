@@ -12,7 +12,7 @@
       },
       "notify": {
         "channel": "bark",
-        "script": "/home/ubuntu/bark-notify/notify.sh"
+        "script": "/home/<user>/bark-notify/notify.sh"
       },
       "status": "active"
     }

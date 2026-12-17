@@ -1,6 +1,6 @@
 # 交接文档：广州服务器内网化改造 · 子项目 1（密码生成器）
 
-> **历史文档（S8 注记，2026-12-16）**：这是本子项目开始前的手写交接，其中 Tailscale IP `100.121.159.73`、`443` 监听等内容已被现网取代。当前地址与部署方式以 `README.md`、`deploy/DEPLOY.md`、`deploy/nginx/csp-report-only.md` 为准：HTTP `http://10.144.144.254/`，HTTPS `https://10.144.144.254:8443/`（没有 443）。
+> **历史文档（S8 注记，2026-12-16）**：这是本子项目开始前的手写交接，其中 Tailscale IP `<old-server-ip>`、`443` 监听等内容已被现网取代。当前地址与部署方式以 `README.md`、`deploy/DEPLOY.md`、`deploy/nginx/csp-report-only.md` 为准：HTTP `http://<server-ip>/`，HTTPS `https://<server-ip>:8443/`（没有 443）。
 
 本文档可独立阅读，不依赖聊天记录。它记录已核实的事实、已确认的决策、开放项与责任人，以及实施与验收顺序。
 
@@ -23,15 +23,15 @@
 
 ### 2.2 本地环境
 
-- 工作目录：`/Users/fergus/Documents/opencode/广州服务器内网化改造`，开始时为空目录。
-- SSH alias `gz` → `100.121.159.73`，用户 `ubuntu`，密钥 `~/.ssh/id_ed25519`。
+- 工作目录：`/Users/<user>/Documents/opencode/广州服务器内网化改造`，开始时为空目录。
+- SSH alias `gz` → `<old-server-ip>`，用户 `ubuntu`，密钥 `~/.ssh/id_ed25519`。
 - git 已安装，credential helper 为 `osxkeychain`；`gh` 2.107.0 已由 AI 从 GitHub 官方 release 安装到 `~/.local/bin/gh`（该目录在 PATH 中）；`brew` 未安装；安装时钥匙串无 github.com 凭据，本机尚未登录 GitHub。
 
 ### 2.3 服务器现状（gz）
 
 - Ubuntu 26.10，hostname `VM-0-8-ubuntu`；nginx 已安装并 active；caddy 未启用。
-- Tailscale 节点：`gz-server 100.121.159.73`（Linux，本机）；`fergusmac-mini 100.109.134.25`（macOS，active，relay 经 gz）；`node 100.64.112.123`（iOS，tagged-devices）；`panstar-1 100.103.194.21`。本机 Tailscale DNSName：`gz-server.tail91d850.ts.net.`
-- nginx 配置 `/etc/nginx/sites-enabled/guiyang` → `/etc/nginx/sites-available/guiyang`：`server_name www.suishouyiji.icu suishouyiji.icu _; root /var/www/guiyang-v3;`；443 使用 Let's Encrypt 证书 `/etc/letsencrypt/live/www.suishouyiji.icu/fullchain.pem` 与 `privkey.pem`；80 端口做跳转/404。
+- Tailscale 节点：`gz-server <old-server-ip>`（Linux，本机）；`fergusmac-mini <device-ip>`（macOS，active，relay 经 gz）；`node <device-ip>`（iOS，tagged-devices）；`panstar-1 <device-ip>`。本机 Tailscale DNSName：`<server-hostname>.`
+- nginx 配置 `/etc/nginx/sites-enabled/guiyang` → `/etc/nginx/sites-available/guiyang`：`server_name <domain> <domain> _; root /var/www/guiyang-v3;`；443 使用 Let's Encrypt 证书 `/etc/letsencrypt/live/<domain>/fullchain.pem` 与 `privkey.pem`；80 端口做跳转/404。
 - nginx 监听 `0.0.0.0:80` 与 `0.0.0.0:443`。
 - `/var/www` 内容：`guiyang/`（root 拥有）与 `guiyang-v3/`（ubuntu 拥有）各含 `index.html / guide.html / tickets.html / assets/ / data/`；当前网站根是 `guiyang-v3/`，其 `index.html` 标题为「行程｜贵阳旅行行程」，三个页签「行程 / 票务预约 / 精编正文」，内容来自 B 站阿眯 sn 贵阳攻略整理，快照 2026-12-13。`html/`（root 拥有）只有 nginx 默认页 `index.nginx-debian.html`。这几个目录都不是 git 仓库。
 - UFW active：`22/tcp on tailscale0 ALLOW`、`80/tcp ALLOW Anywhere`、`443/tcp ALLOW Anywhere`、`8443/tcp ALLOW Anywhere`（自定义 DERP），以及对应 v6 规则。
@@ -55,9 +55,9 @@
 - **D13 README**：完整中文版，含项目定位与用途、旧版/新版对比表、功能清单、逐步使用说明、安全说明、从 GitHub 恢复的步骤、署名与许可证、免责声明。
 - **D14 删除**：服务器上 `/var/www/guiyang` 与 `/var/www/guiyang-v3` 全部删除，不留备份。
 - **D15 网站根**：删除后以 `/var/www/html` 作为 nginx root。
-- **D16 内网化**：nginx 改为只监听 Tailscale IP `100.121.159.73:443`；申请并使用 Tailscale HTTPS 证书 `gz-server.tail91d850.ts.net`；停用 80 端口和公网域名证书；UFW 删除 80/tcp 与 443/tcp 的 Anywhere 规则，保留 Tailscale 上的 SSH 与 8443 DERP 规则。
-- **D17 域名**：在域名商处删除 `suishouyiji.icu` 的 A/AAAA 记录。
-- **D18 访问地址**：`https://gz-server.tail91d850.ts.net/`，密码生成器在 `/password-generator/`。
+- **D16 内网化**：nginx 改为只监听 Tailscale IP `<old-server-ip>:443`；申请并使用 Tailscale HTTPS 证书 `<server-hostname>`；停用 80 端口和公网域名证书；UFW 删除 80/tcp 与 443/tcp 的 Anywhere 规则，保留 Tailscale 上的 SSH 与 8443 DERP 规则。
+- **D17 域名**：在域名商处删除 `<domain>` 的 A/AAAA 记录。
+- **D18 访问地址**：`https://<server-hostname>/`，密码生成器在 `/password-generator/`。
 - **D19 GitHub 仓库**：公开仓库名 `gz-intranet`；只放代码与框架骨架（导航页、密码生成器、`deploy/`），个人内容目录用 `.gitignore` 排除，绝不上传。
 - **D20 deploy 目录**：放 nginx 配置模板与部署/恢复说明，不含证书私钥与 token。
 - **D21 GitHub 授权**：`gh` 2.107.0 已由 AI 从 GitHub 官方 release 安装到 `~/.local/bin/gh`；用户在自己终端运行 `gh auth login --web` 完成浏览器授权；token 存 macOS 钥匙串，AI 不接触明文。
@@ -66,7 +66,7 @@
 ## 4. 开放项与责任人
 
 - **Owner 用户**：在本机终端运行 `gh auth login --web` 完成 GitHub 浏览器授权；不把 token 贴进对话。
-- **Owner 用户**：在域名商处删除 `suishouyiji.icu` 的 A/AAAA 记录。
+- **Owner 用户**：在域名商处删除 `<domain>` 的 A/AAAA 记录。
 - **Owner AI**：安装 `gh`；创建 `gz-intranet` 公开仓库；推送代码；处理该账号全部 issue/PR 与仓库维护。
 - **Owner AI**：实现细节（空输入提示、遮挡切换后刷新、Base64 长度边界、与参考站输出对齐的测试向量）由 AI 在实现时确定，并写入代码注释与 README。
 
@@ -75,14 +75,14 @@
 1. 在本地工作区根创建 `index.html`（导航页）、`password-generator/`（密码生成器全部文件）、`deploy/`（nginx 模板与部署说明）、`.gitignore`、完整中文 `README.md`。
 2. 实现两种算法与全部交互（档位、数字框、默认 16 位、默认新版、实时生成、遮挡、复制反馈、不持久化），用参考站输出做测试向量核对。
 3. 在 gz 上删除 `/var/www/guiyang` 与 `/var/www/guiyang-v3`，清空 `/var/www/html`。
-4. 改 nginx：只监听 `100.121.159.73:443`，签发并配置 Tailscale 证书，停用 80 与公网证书，conf 放入 `deploy/`。
+4. 改 nginx：只监听 `<old-server-ip>:443`，签发并配置 Tailscale 证书，停用 80 与公网证书，conf 放入 `deploy/`。
 5. 改 UFW：删除 80/tcp 与 443/tcp 的 Anywhere 规则，保留 Tailscale SSH 与 8443 DERP。
 6. 用户完成 `gh auth login --web` 后，创建 `gz-intranet` 公开仓库并推送。
 7. 在服务器上 `git clone` 仓库到 `/var/www/html`，验证内网访问。
 
 ## 6. 验收标准（Owner AI）
 
-- iPhone 通过 Tailscale 访问 `https://gz-server.tail91d850.ts.net/` 能看到只有一个卡片的导航页，点击进入密码生成器。
+- iPhone 通过 Tailscale 访问 `https://<server-hostname>/` 能看到只有一个卡片的导航页，点击进入密码生成器。
 - 公网 IP 的 80/443 端口不再可达；nginx 只在 Tailscale IP 的 443 上监听；UFW 无 80/443 的 Anywhere 规则且 8443 DERP 仍在。
 - 密码生成器：默认新版、默认 16 位；12/16/20/24/32 档位与 4–32 数字框可用；输入变化实时生成；遮挡默认开且可关闭；复制按钮总是复制完整密码并显示「已复制」；刷新后输入清空；页面无外部 CDN/统计请求。
 - 服务器上 `/var/www` 下不再有 `guiyang` 与 `guiyang-v3`；网站根为 `/var/www/html`。

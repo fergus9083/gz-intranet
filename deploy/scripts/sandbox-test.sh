@@ -182,9 +182,9 @@ ok "无备份时 rollback.sh 返回非 0"
 
 echo "== 7. 文档命令形态 =="
 DEPLOY_MD="$SCRIPT_DIR/../DEPLOY.md"
-grep -q "ssh gz 'sudo env DIST_DIR=" "$DEPLOY_MD" || fail "DEPLOY.md 缺少 ssh gz 'sudo env DIST_DIR= 形式"
+grep -q "ssh <host> 'sudo env DIST_DIR=" "$DEPLOY_MD" || fail "DEPLOY.md 缺少 ssh <host> 'sudo env DIST_DIR= 形式"
 ok "DEPLOY.md 使用 sudo env DIST_DIR= 形式"
-if grep -q "ssh gz 'sudo DIST_DIR=" "$DEPLOY_MD"; then
+if grep -q "ssh <host> 'sudo DIST_DIR=" "$DEPLOY_MD"; then
   fail "DEPLOY.md 仍有 sudo DIST_DIR= 形式（默认 sudoers env_reset 会丢变量）"
 fi
 ok "DEPLOY.md 无 sudo DIST_DIR= 形式"
@@ -210,14 +210,17 @@ printf '%s\n' "$DEPLOY_SEC7" | grep -q "deploy.sh" ||
 printf '%s\n' "$DEPLOY_SEC7" | grep -q "nginx" ||
   fail "DEPLOY.md 第 7 节缺少 nginx"
 ok "DEPLOY.md 第 7 节写明部署顺序（先部署新侧，再切 nginx）"
-if grep -q "100.121.159.73:443" "$DEPLOY_MD"; then
-  fail "DEPLOY.md 仍有无标注的 100.121.159.73:443（实际监听 80/8443）"
+if grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$DEPLOY_MD" | grep -vE '^(127\.0\.0\.1|0\.0\.0\.0)$' | grep -q .; then
+  fail "DEPLOY.md 含具体 IP 地址（公开仓库应使用占位符）"
 fi
-ok "DEPLOY.md 无过时的 :443 地址"
+ok "DEPLOY.md 无具体 IP 地址"
 README_MD="$SCRIPT_DIR/../../README.md"
-grep -q "8443" "$README_MD" || fail "README.md 未写明 8443 访问地址"
-grep -q "（80）" "$README_MD" || fail "README.md 未写明 80 访问地址"
-ok "README.md 写明 80/8443 访问地址"
+grep -q "<site-root>" "$README_MD" || fail "README.md 未使用 <site-root> 占位符"
+grep -q "8443" "$README_MD" || fail "README.md 未写明 8443 端口说明"
+if grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$README_MD" | grep -vE '^(127\.0\.0\.1)$' | grep -q .; then
+  fail "README.md 含具体 IP 地址（公开仓库应使用占位符）"
+fi
+ok "README.md 使用占位符且无具体 IP"
 
 echo "== 7b. 文档 lint：旧 443 模板不得再作为安装源 =="
 if grep -q "nginx\.conf\.template" "$DEPLOY_MD"; then
@@ -572,10 +575,10 @@ expect_allowed() { # location 文件名...
 }
 
 # 四条 alias 行与 HEAD 逐字一致（目录本身是旧侧既有路径，不得改动）。
-check_eq "        alias /home/ubuntu/software-tracker/;" "$(extract_alias_line /software-tracker/data/)" "software-tracker data alias 行逐字一致"
-check_eq "        alias /home/ubuntu/concert-tracker/;" "$(extract_alias_line /concert-tracker/data/)" "concert-tracker data alias 行逐字一致"
-check_eq "        alias /home/ubuntu/go-quota/;" "$(extract_alias_line /go-quota/data/)" "go-quota data alias 行逐字一致"
-check_eq "        alias /home/ubuntu/ai-radar/export/;" "$(extract_alias_line /ai-radar/data/)" "ai-radar data alias 行逐字一致"
+check_eq "        alias /home/<user>/software-tracker/;" "$(extract_alias_line /software-tracker/data/)" "software-tracker data alias 行逐字一致"
+check_eq "        alias /home/<user>/concert-tracker/;" "$(extract_alias_line /concert-tracker/data/)" "concert-tracker data alias 行逐字一致"
+check_eq "        alias /home/<user>/go-quota/;" "$(extract_alias_line /go-quota/data/)" "go-quota data alias 行逐字一致"
+check_eq "        alias /home/<user>/ai-radar/export/;" "$(extract_alias_line /ai-radar/data/)" "ai-radar data alias 行逐字一致"
 
 # software-tracker：接口 status.json/history.json；源码/脚本/日志/配置必须 deny。
 expect_denied /software-tracker/data/ judge.py check.sh cron.log config.json notes.md site.conf
@@ -598,6 +601,22 @@ if grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^ -~]' "$SCRIPT_DIR"/*.sh; then
   fail "deploy 脚本里存在 \$var 紧跟非 ASCII 字符；bash 3.2 会把首字节并入变量名"
 else
   ok "deploy 脚本无 \$var 紧跟非 ASCII 字符"
+fi
+
+echo "== 20. 公开卫生：仓库内无私有地址 =="
+REPO_ROOT="$SCRIPT_DIR/../.."
+PRIVATE_IP_RE='^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.)'
+if ( cd "$REPO_ROOT" && git grep -h -o -E '([0-9]{1,3}\.){3}[0-9]{1,3}' -- ':!package-lock.json' ':!dist' ) 2>/dev/null \
+  | grep -vE '^(127\.0\.0\.1|0\.0\.0\.0|8\.8\.8\.8|1\.1\.1\.1|100\.64\.0\.0)$' \
+  | grep -qE "$PRIVATE_IP_RE"; then
+  fail "仓库含私有网段 IP（公开仓库只允许占位符）"
+else
+  ok "无私有网段 IP"
+fi
+if ( cd "$REPO_ROOT" && git grep -q -E '\.ts\.net|\.icu\b' -- ':!package-lock.json' ':!dist' ) 2>/dev/null; then
+  fail "仓库含私有主机名/域名后缀"
+else
+  ok "无私有主机名或域名后缀"
 fi
 
 echo

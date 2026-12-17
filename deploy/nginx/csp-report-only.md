@@ -22,7 +22,7 @@
 | HTTP:80 | 保持现状，**不新增盲跳 HTTPS**（HTTPS 在 8443 非 443）。S7 实测：80 直接 200 提供站点，不重定向；现状保留 |
 | HSTS | **S10 起不发送**：当前没有 443 监听，HSTS 只会把 `http://host:80` 升级到打不开的 443。将来加 443 server 块时再在该块单独发送（S7 曾按现状保留，已由 S10 决策取代） |
 
-> 访问地址以实际 `listen` 为准（`deploy/nginx/intranet-nav.conf`）：明文 HTTP 用 `http://10.144.144.254`（80），HTTPS 用 `https://10.144.144.254:8443` 或 `https://gz-server.tail91d850.ts.net:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
+> 访问地址以实际 `listen` 为准（`deploy/nginx/intranet-nav.conf`）：明文 HTTP 用 `http://<server-ip>`（80），HTTPS 用 `https://<server-ip>:8443` 或 `https://<server-hostname>:8443`（8443，**不是** 443）。下文所有 curl / 浏览器地址都按此端口书写。
 
 > `location = /` 用 `try_files /index.html =404` 而不是 `index`：`index` 会内部跳转到 `/index.html`，重新匹配 `location /` 而落回旧侧 root。
 
@@ -65,9 +65,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 在 tailnet 内的浏览器打开并操作：
 
-- `https://gz-server.tail91d850.ts.net:8443/ai-radar/`：列表、筛选、图表等主要交互；
-- `https://gz-server.tail91d850.ts.net:8443/software-tracker/`：列表、详情；
-- `https://gz-server.tail91d850.ts.net:8443/birthday/`：只观察、记录。
+- `https://<server-hostname>:8443/ai-radar/`：列表、筛选、图表等主要交互；
+- `https://<server-hostname>:8443/software-tracker/`：列表、详情；
+- `https://<server-hostname>:8443/birthday/`：只观察、记录。
 
 打开 DevTools Console，筛选 `Content Security Policy` / `Refused to`，记录 `blockedURI`、`violatedDirective`、来源页面。没有 report endpoint，报告只存在于浏览器控制台；如需留档，把控制台文本贴进 S7 验收记录（不要建日志文件进仓库）。
 
@@ -119,17 +119,17 @@ S7 实际留档：切换前配置 `gz-intranet.pre-s7.20261216-212308`、report-
 配置源是仓库里的 `deploy/nginx/intranet-nav.conf`。**不要**在 gz 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
 
 ```bash
-scp deploy/nginx/intranet-nav.conf gz:/tmp/intranet-nav.conf
+scp deploy/nginx/intranet-nav.conf <host>:/tmp/intranet-nav.conf
 ```
 
 安装并校验（安装后核对两侧 sha256 一致）：
 
 ```bash
 # 开发机
-scp deploy/nginx/intranet-nav.conf gz:/tmp/intranet-nav.conf
+scp deploy/nginx/intranet-nav.conf <host>:/tmp/intranet-nav.conf
 shasum -a 256 deploy/nginx/intranet-nav.conf
 
-# gz（ssh gz 后执行）
+# gz（ssh <host> 后执行）
 sudo install -m 0644 /tmp/intranet-nav.conf /etc/nginx/sites-available/intranet-nav
 sudo ln -sf /etc/nginx/sites-available/intranet-nav /etc/nginx/sites-enabled/intranet-nav
 ls -l /etc/nginx/sites-enabled/          # 只应有 intranet-nav，无 .bak
@@ -145,26 +145,26 @@ sudo systemctl reload nginx
 sudo systemctl is-active nginx
 ```
 
-内网内复核（在任一内网设备执行；若域名不可解析，把 `gz-server.tail91d850.ts.net` 换成 `10.144.144.254`。证书只签了域名、无 IP SAN，用 IP 时 `curl -k` 可用，浏览器会提示名称不匹配）：
+内网内复核（在任一内网设备执行；若域名不可解析，把 `<server-hostname>` 换成 `<server-ip>`。证书只签了域名、无 IP SAN，用 IP 时 `curl -k` 可用，浏览器会提示名称不匹配）：
 
 ```bash
 # 入口页与哈希资源走新侧
-curl -skI https://gz-server.tail91d850.ts.net:8443/ | grep -iE 'content-security-policy|cache-control|x-frame|x-content|referrer|strict-transport'
-curl -skI https://gz-server.tail91d850.ts.net:8443/_astro/<实际文件名>.css | grep -i cache-control   # 期望 immutable
+curl -skI https://<server-hostname>:8443/ | grep -iE 'content-security-policy|cache-control|x-frame|x-content|referrer|strict-transport'
+curl -skI https://<server-hostname>:8443/_astro/<实际文件名>.css | grep -i cache-control   # 期望 immutable
 
 # 旧侧行为不变
-curl -skI https://gz-server.tail91d850.ts.net:8443/assets/css/base.css | head -1    # 200
-curl -skI https://gz-server.tail91d850.ts.net:8443/password-generator/ | grep -i content-security-policy   # 含 style-src 'self' 'unsafe-inline'
-curl -skI https://gz-server.tail91d850.ts.net:8443/ai-radar/ | grep -i content-security-policy             # 严格，无 unsafe-inline
-curl -skI https://gz-server.tail91d850.ts.net:8443/software-tracker/ | grep -i content-security-policy    # 严格，无 unsafe-inline
-curl -skI https://gz-server.tail91d850.ts.net:8443/go-quota/ | grep -i content-security-policy             # 含 style-src 'unsafe-inline'
+curl -skI https://<server-hostname>:8443/assets/css/base.css | head -1    # 200
+curl -skI https://<server-hostname>:8443/password-generator/ | grep -i content-security-policy   # 含 style-src 'self' 'unsafe-inline'
+curl -skI https://<server-hostname>:8443/ai-radar/ | grep -i content-security-policy             # 严格，无 unsafe-inline
+curl -skI https://<server-hostname>:8443/software-tracker/ | grep -i content-security-policy    # 严格，无 unsafe-inline
+curl -skI https://<server-hostname>:8443/go-quota/ | grep -i content-security-policy             # 含 style-src 'unsafe-inline'
 
 # data alias 白名单/黑名单仍生效
-curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'  # 200
-curl -sk https://gz-server.tail91d850.ts.net:8443/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'  # 403
+curl -sk https://<server-hostname>:8443/software-tracker/data/status.json -o /dev/null -w '%{http_code}\n'  # 200
+curl -sk https://<server-hostname>:8443/software-tracker/data/config.json -o /dev/null -w '%{http_code}\n'  # 403
 
 # HTTP:80 只记录现状，不作为本次变更项
-curl -sI http://10.144.144.254/ | head -5
+curl -sI http://<server-ip>/ | head -5
 ```
 
 S7 实测（2026-12-16，gz，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与三条 `style-src` 豁免逐条符合；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。

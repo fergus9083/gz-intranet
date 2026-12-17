@@ -46,12 +46,12 @@
 
 **现象**
 
-HTTPS 8443 证书 CN=`gz-server.tail91d850.ts.net`（Let's Encrypt），到期 2027-03-13。原本靠 `tailscale cert` 续期，但 Tailscale 已在内网改造中停用（现走 EasyTier，`10.144.144.254`），且该域名当前不可解析。
+HTTPS 8443 证书 CN=`<server-hostname>`（Let's Encrypt），到期 2027-03-13。原本靠 `tailscale cert` 续期，但 Tailscale 已在内网改造中停用（现走 EasyTier，`<server-ip>`），且该域名当前不可解析。
 
 **证据 / 版本**
 
-- 证书：`/etc/ssl/gz-server.tail91d850.ts.net.{crt,key}`，到期 2027-03-13；nginx 在 8443 引用（`deploy/nginx/intranet-nav.conf`）。
-- gz 上 `tailscaled` 未运行；`gz-server.tail91d850.ts.net` 当前不可解析（见 `deploy/DEPLOY.md` 第 6 节）。
+- 证书：`/etc/ssl/<server-hostname>.{crt,key}`，到期 2027-03-13；nginx 在 8443 引用（`deploy/nginx/intranet-nav.conf`）。
+- gz 上 `tailscaled` 未运行；`<server-hostname>` 当前不可解析（见 `deploy/DEPLOY.md` 第 6 节）。
 - 详细流程与状态注记见 [`deploy/证书续期.md`](../deploy/证书续期.md)。
 
 **当前决定**

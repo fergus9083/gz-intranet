@@ -6,7 +6,7 @@
 #
 # 用法：
 #   sudo deploy/scripts/deploy.sh
-#   sudo env DIST_DIR=/home/ubuntu/intranet-nav-dist deploy/scripts/deploy.sh
+#   sudo env DIST_DIR=/home/<user>/intranet-nav-dist deploy/scripts/deploy.sh
 #   （必须用 sudo env：默认 sudoers 的 env_reset 会丢掉 sudo 后面的环境变量）
 #
 # 环境变量（默认值即 gz 生产目标）：

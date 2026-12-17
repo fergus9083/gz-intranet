@@ -7,18 +7,18 @@
 # 启用方式：sudo ln -sf /etc/nginx/sites-available/intranet-nav /etc/nginx/sites-enabled/intranet-nav
 # 旧站点配置 sites-enabled/guiyang 需移除；公网端口不再监听。
 # 本模板不含任何证书私钥或推送凭证；证书由 tailscale cert 签发到 /etc/ssl/。
-# 软件追踪数据留在 /home/ubuntu/software-tracker/，仅以只读 alias 暴露 status.json 与 history.json。
+# 软件追踪数据留在 /home/<user>/software-tracker/，仅以只读 alias 暴露 status.json 与 history.json。
 
 server {
-    listen 100.121.159.73:443 ssl;
-    server_name gz-server.tail91d850.ts.net;
+    listen <old-server-ip>:443 ssl;
+    server_name <server-hostname>;
 
     root /var/www/html;
     index index.html;
     charset utf-8;
 
-    ssl_certificate /etc/ssl/gz-server.tail91d850.ts.net.crt;
-    ssl_certificate_key /etc/ssl/gz-server.tail91d850.ts.net.key;
+    ssl_certificate /etc/ssl/<server-hostname>.crt;
+    ssl_certificate_key /etc/ssl/<server-hostname>.key;
     ssl_protocols TLSv1.2 TLSv1.3;
 
     add_header Cache-Control "no-cache";
@@ -29,7 +29,7 @@ server {
     # 软件追踪系统：gz 本地数据目录的只读映射（S5）
     # 仅 status.json 与 history.json 可读；config.json 与 .md/.conf 显式 deny 返回 403。
     location /software-tracker/data/ {
-        alias /home/ubuntu/software-tracker/;
+        alias /home/<user>/software-tracker/;
         allow all;
         location ~ (config\.json|\.md|\.conf)$ { deny all; }
         try_files $uri =404;
@@ -38,7 +38,7 @@ server {
     # ------------------------------------------------------------------
     # 演唱会行程跟踪：gz 本地数据只读映射（Tailnet 用户可读）
     location /concert-tracker/data/ {
-        alias /home/ubuntu/concert-tracker/;
+        alias /home/<user>/concert-tracker/;
         allow all;
         location ~ (\.py|\.md|\.conf|监控执行日志)$ { deny all; }
         try_files $uri =404;

@@ -30,7 +30,7 @@
 
 | 项 | 值 |
 |---|---|
-| 平台 | macOS（darwin），工作区 `/Users/fergus/Documents/opencode/wt-gz-T6` |
+| 平台 | macOS（darwin），工作区 `/Users/<user>/Documents/opencode/wt-gz-T6` |
 | Node / npm | v24.24.0 / 11.21.3（满足 `>=22.23.4`） |
 | 浏览器 | Google Chrome 159.0.8154.108（`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`） |
 | Playwright CLI | 1.66.0（`npx playwright --version`；无已安装浏览器内核，未使用） |
@@ -202,7 +202,7 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
   | 六个工具路径 | 均 404 |
 
   这是**预期**结果：本仓库只构建入口页，六个工具属于旧侧 `/var/www/html`，生产由 `deploy/nginx/intranet-nav.conf` 的 `location / { try_files $uri $uri/ =404; }`（默认 root 旧侧）承接；`/birthday/` 另有 include，`/software-tracker/` 等有 data alias。
-- 现网核对（本 ticket）：`curl https://gz-server.tail91d850.ts.net/...` 在本机返回 curl exit 6（无法解析主机名），即本机当前未连接 Tailscale 内网，无法独立复测。
+- 现网核对（本 ticket）：`curl https://<server-hostname>/...` 在本机返回 curl exit 6（无法解析主机名），即本机当前未连接 Tailscale 内网，无法独立复测。
 - 现网核对（**主窗口实测，本 ticket 未独立复测**）：合并前主窗口对六链接执行 curl：`/password-generator/`、`/software-tracker/`、`/concert-tracker/`、`/go-quota/`、`/ai-radar/` 均 **200**，`/birthday/` **302**（重定向，非 404）。因此现网六链接无 404。
 - 结论：现网无 404（依据主窗口实测）；本 ticket 自身的复测仍 **blocked:需 Tailscale 内网连通**。本地静态证据（`src/data/tools.ts` + `deploy/nginx/intranet-nav.conf`）显示六路径均由旧侧提供，非基座产物缺失。
 
@@ -223,7 +223,7 @@ for (const [a,b] of [["#e8edf7","#0b0e14"],["#9fb0c9","#0b0e14"],["#5bd6ff","#0b
 
 ## 9. 未完成 / 阻塞项
 
-1. **六 href 现网 404 核对**：现网结果由主窗口实测（5×200 + `/birthday/` 302，无 404）；本 ticket 因本机 DNS 无法解析 `gz-server.tail91d850.ts.net`，独立复测 `blocked:需 Tailscale 内网连通`。其余项均已完成。
+1. **六 href 现网 404 核对**：现网结果由主窗口实测（5×200 + `/birthday/` 302，无 404）；本 ticket 因本机 DNS 无法解析 `<server-hostname>`，独立复测 `blocked:需 Tailscale 内网连通`。其余项均已完成。
 2. 未使用 Playwright 截图（本机无 Playwright 浏览器内核）；改用已安装的 Chrome 无头模式，截图为真实渲染，不是伪造或手绘。
 3. Lighthouse 为本地预览环境的移动端结果；生产 nginx 的头与缓存策略由 T3/S7 负责，不在本报告范围。
 

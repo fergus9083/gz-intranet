@@ -8,19 +8,19 @@
 #
 # cron 示例（见 deploy/DEPLOY.md / ai_fallback.md）：
 #   CRON_TZ=Asia/Shanghai
-#   0 9 */3 * * /bin/bash /home/ubuntu/software-tracker/check.sh >> /home/ubuntu/software-tracker/cron.log 2>&1
+#   0 9 */3 * * /bin/bash /home/<user>/software-tracker/check.sh >> /home/<user>/software-tracker/cron.log 2>&1
 # （check.sh 与 judge.py 需同目录部署；本脚本不读取、不回显任何 token。）
 #
 # 演练（不污染真实数据）：
 #   ST_TRACKER_DATA_DIR=/tmp/st-drill ST_TRACKER_SOURCES=/tmp/st-fixture.json \
-#     /bin/bash /home/ubuntu/software-tracker/check.sh
+#     /bin/bash /home/<user>/software-tracker/check.sh
 
 set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DATA_DIR="${ST_TRACKER_DATA_DIR:-/home/ubuntu/software-tracker}"
+DATA_DIR="${ST_TRACKER_DATA_DIR:-$HOME/software-tracker}"
 PY="${ST_TRACKER_PYTHON:-python3}"
-NOTIFY="${ST_TRACKER_NOTIFY:-/home/ubuntu/bark-notify/notify.sh}"
+NOTIFY="${ST_TRACKER_NOTIFY:-$HOME/bark-notify/notify.sh}"
 
 CONFIG="$DATA_DIR/config.json"
 JUDGE="$HERE/judge.py"

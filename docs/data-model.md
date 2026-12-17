@@ -25,10 +25,10 @@
 
 | URL 前缀 | 服务器目录 | deny 正则（摘要） |
 | --- | --- | --- |
-| `/software-tracker/data/` | `/home/ubuntu/software-tracker/` | `config.json`、`.md`、`.conf`、`.py`、`.sh`、`.log` |
-| `/concert-tracker/data/` | `/home/ubuntu/concert-tracker/` | `.py`、`.md`、`.conf`、`监控执行日志`、`.sh`、`.log` |
-| `/go-quota/data/` | `/home/ubuntu/go-quota/` | `.py`、`.sh`、`.md`、`.conf`、`cron.log`、`key`、`config.json`、`.pyc`、`__pycache__` |
-| `/ai-radar/data/` | `/home/ubuntu/ai-radar/export/` | `config.json`、`.md`、`.conf`、`.py`、`.sh`、`.log`、`key`、`.pyc` |
+| `/software-tracker/data/` | `/home/<user>/software-tracker/` | `config.json`、`.md`、`.conf`、`.py`、`.sh`、`.log` |
+| `/concert-tracker/data/` | `/home/<user>/concert-tracker/` | `.py`、`.md`、`.conf`、`监控执行日志`、`.sh`、`.log` |
+| `/go-quota/data/` | `/home/<user>/go-quota/` | `.py`、`.sh`、`.md`、`.conf`、`cron.log`、`key`、`config.json`、`.pyc`、`__pycache__` |
+| `/ai-radar/data/` | `/home/<user>/ai-radar/export/` | `config.json`、`.md`、`.conf`、`.py`、`.sh`、`.log`、`key`、`.pyc` |
 
 - 已知可读示例：`software-tracker/data/status.json`、`history.json`；`concert-tracker/data/status.json`、`history.json`、`artists.json`；`go-quota/data/status.json`、`history.json`、`usage.json`；`ai-radar/data/data.json`。
 - 已知被拒示例：`software-tracker/data/config.json`、`judge.py`；`go-quota/data/key`。

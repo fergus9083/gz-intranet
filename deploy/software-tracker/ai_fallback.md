@@ -56,8 +56,8 @@ JSON
 
 ```bash
 # 把结论 JSON 经 stdin 送入 gz 上的 judge.py；不会把凭证写入文件、仓库或对话
-cat /tmp/ai_result.json | ssh gz \
-  'python3 /var/www/html/deploy/software-tracker/judge.py writeback --data-dir /home/ubuntu/software-tracker'
+cat /tmp/ai_result.json | ssh <host> \
+  'python3 /var/www/html/deploy/software-tracker/judge.py writeback --data-dir /home/<user>/software-tracker'
 ```
 
 `writeback` 会：
@@ -73,15 +73,15 @@ cat /tmp/ai_result.json | ssh gz \
 回写后复核：
 
 ```bash
-ssh gz 'python3 -c "import json;print(json.load(open(\"/home/ubuntu/software-tracker/history.json\"))[0])"'
-ssh gz 'ls -l /home/ubuntu/software-tracker/'
+ssh <host> 'python3 -c "import json;print(json.load(open(\"/home/<user>/software-tracker/history.json\"))[0])"'
+ssh <host> 'ls -l /home/<user>/software-tracker/'
 # config.json、监控执行日志.md 应为 600；status.json、history.json 应为 644
 ```
 
 ## 4. 边界与安全
 
 - `config.json` / `监控执行日志.md` 权限 600，且 nginx 显式 deny（返回 403）；只有 `status.json` / `history.json` 可被前端只读访问。
-- 回写结论经 `ssh` 送达，但**不把 token 写进 JSON、日志、网页、仓库**；Bark 凭证只由 `/home/ubuntu/bark-notify/notify.sh` 从 gz 600 文件读取。
+- 回写结论经 `ssh` 送达，但**不把 token 写进 JSON、日志、网页、仓库**；Bark 凭证只由 `/home/<user>/bark-notify/notify.sh` 从 gz 600 文件读取。
 - `writeback` 不会替你推送；若回写前那轮已推送「判定存疑」告警，则不重复推送。需要补推时仍由 `notify.sh` 完成。
 - `gz` 自带 `python3`（Ubuntu 26.10）；若某台机器 `python3` 不可用，可把 `check.sh` 的 `ST_TRACKER_PYTHON` 指向现成的 Python 3 运行时（本引擎只用标准库）。
 

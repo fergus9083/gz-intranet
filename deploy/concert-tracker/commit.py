@@ -4,7 +4,7 @@
 用途：把一次采集结果原子写回演唱会行程数据目录中的 JSON 文件，写入前对历史记录做 180 天裁剪。
 输入：stdin 上的一个 UTF-8 JSON 对象，键只允许 artists / status / history，至少包含一个。
 输出：脚本同目录下的 artists.json / status.json / history.json（按需原子替换，权限 0644）。
-调用方式：ssh gz 'python3 /home/ubuntu/concert-tracker/commit.py' < result.json
+调用方式：ssh <host> 'python3 /home/<user>/concert-tracker/commit.py' < result.json
 """
 
 import json

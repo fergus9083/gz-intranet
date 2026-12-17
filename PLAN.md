@@ -1,9 +1,9 @@
 # PLAN｜gz-intranet-frontend
 
-- 项目根：`/Users/fergus/Documents/opencode/广州服务器内网化改造`
+- 项目根：`/Users/<user>/Documents/opencode/广州服务器内网化改造`
 - 档位：完整（Web）
 - 接入点：现有项目新功能（基座 + 入口页；六工具不改）
-- 台账位置：`/Users/fergus/Documents/opencode/广州服务器内网化改造/PLAN.md`
+- 台账位置：`/Users/<user>/Documents/opencode/广州服务器内网化改造/PLAN.md`
 - 并行预算：`MAX_PARALLEL=4`
 
 > 每个 ticket 是 **tracer bullet（垂直切片）**：窄而完整地穿过所需各层，做完可演示或可验证；不是某一层的横切。一个 ticket 应能在**一个全新上下文窗口**内完成。`阻塞于` 只写真正卡住它的 ticket；**frontier**＝阻塞项全部 `done` 的 ticket。同批文件互斥（按目录边界判断，含目录与目录内文件视为重叠）。共享文件由主窗口串行改。
@@ -254,11 +254,11 @@ grep -n "sudo DIST_DIR" deploy/scripts/deploy.sh   # F-01：注释与 DEPLOY.md 
 **最小复现**：
 
 ```bash
-ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz checkout=5ca76d4）
-# 文档第 3.3 节用 https://gz-server.tail91d850.ts.net/...（隐式 443），而 gz 只监听 80/8443
+ssh <host> 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz checkout=5ca76d4）
+# 文档第 3.3 节用 https://<server-hostname>/...（隐式 443），而 gz 只监听 80/8443
 ```
 
-**期望/实际**：期望验证 URL 用 `https://10.144.144.254:8443`（或 `http://10.144.144.254`）；安装源有前置步骤（更新 gz checkout）或改为从开发机传配置；写明先部署新侧再切配置。实际三者都缺。
+**期望/实际**：期望验证 URL 用 `https://<server-ip>:8443`（或 `http://<server-ip>`）；安装源有前置步骤（更新 gz checkout）或改为从开发机传配置；写明先部署新侧再切配置。实际三者都缺。
 
 **证据**：`$RUNS/gz-intranet-frontend/S5-evidence/集成/live-repo-head.txt`、`live-checkout-search.txt`；静态面 F1 引文。
 
@@ -272,7 +272,7 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 
 **来源面**：集成（F-04）、静态（F5 的端口部分）。
 
-**最小复现**：读 `deploy/DEPLOY.md` §7 与 `README.md`，找不到「先 deploy.sh 再装 nginx 配置」的顺序；`DEPLOY.md:87,112` 仍写 `100.121.159.73:443`。
+**最小复现**：读 `deploy/DEPLOY.md` §7 与 `README.md`，找不到「先 deploy.sh 再装 nginx 配置」的顺序；`DEPLOY.md:87,112` 仍写 `<old-server-ip>:443`。
 
 **期望/实际**：期望明确顺序并标注反向顺序的后果；端口写 80/8443。实际缺。
 
@@ -280,7 +280,7 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 
 **根因假设（排序）**：① 部署与配置安装分属两个 ticket（T3/T4），文档各写各的；② 历史文档沿用旧 443 拓扑。
 
-**回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md §7 含部署顺序关键词（如「先」+`deploy.sh`+`nginx`），且不含无标注的 `100.121.159.73:443`。先红后绿。
+**回归测试（先红后绿）**：文档 lint 断言 DEPLOY.md §7 含部署顺序关键词（如「先」+`deploy.sh`+`nginx`），且不含无标注的 `<old-server-ip>:443`。先红后绿。
 
 ## S5 回灌批次 S5-loop-2（第 2 轮复核发现）
 
@@ -318,7 +318,7 @@ ssh gz 'ls /var/www/html/deploy/nginx/'        # No such file or directory（gz 
 
 **来源面**：静态（第 2 轮 P2，第 1 轮 S-F5 未修部分）。
 
-**最小复现**：读 `deploy/DEPLOY.md` §3（`:98` 写「只监听 Tailscale IP 的 443」，`:101` 安装 `deploy/nginx.conf.template`）与 `deploy/nginx.conf.template:9`（`listen 100.121.159.73:443 ssl;`）。
+**最小复现**：读 `deploy/DEPLOY.md` §3（`:98` 写「只监听 Tailscale IP 的 443」，`:101` 安装 `deploy/nginx.conf.template`）与 `deploy/nginx.conf.template:9`（`listen <old-server-ip>:443 ssl;`）。
 
 **期望/实际**：期望安装/恢复步骤指向 `deploy/nginx/gz-intranet.conf`，或明示旧模板历史禁用；实际照做会用旧 443 配置覆盖现网 80/8443 配置。
 

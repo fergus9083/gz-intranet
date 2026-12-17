@@ -5,15 +5,15 @@
 # 输入：$BASE 目录下的 artists.json、status.json、history.json。
 # 输出：$DEST/concert-tracker-<时间戳>.tar.gz 及同名 .sha256 校验文件；只保留最近 $KEEP 份 tar 包及对应 .sha256。
 # 调用方式：bash backup.sh
-#   路径可用环境变量覆盖，例如：BASE=/home/ubuntu/concert-tracker DEST=/home/ubuntu/upgrade-backup KEEP=7 bash backup.sh
-#   cron 示例：15 3 * * * /bin/bash /home/ubuntu/concert-tracker/backup.sh >> /home/ubuntu/concert-tracker/backup.log 2>&1
+#   路径可用环境变量覆盖，例如：BASE=/home/<user>/concert-tracker DEST=/home/<user>/upgrade-backup KEEP=7 bash backup.sh
+#   cron 示例：15 3 * * * /bin/bash /home/<user>/concert-tracker/backup.sh >> /home/<user>/concert-tracker/backup.log 2>&1
 #
 # 本脚本只读写本地磁盘，不做任何网络传输。
 
 set -euo pipefail
 
-BASE="${BASE:-/home/ubuntu/concert-tracker}"
-DEST="${DEST:-/home/ubuntu/upgrade-backup}"
+BASE="${BASE:-$HOME/concert-tracker}"
+DEST="${DEST:-$HOME/upgrade-backup}"
 KEEP="${KEEP:-7}"
 
 mkdir -p "$DEST"

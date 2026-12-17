@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# 重新生成入口页视觉验收截图（B 精密光栅）。
+# 重新生成入口页与密码生成器子页的视觉验收截图（B 精密光栅 + 子页 A 青柠微差）。
 # 依赖：已 npm ci；本机有 Chrome（macOS 默认路径，其他平台用 CHROME=... 覆盖）。
 # 指针特效 / reduced-motion / 触屏证据由 scripts/cdp-shot.mjs 的 CDP 模拟生成。
+# 页面使用脱敏演示数据（例如 example.site / 常用账号）；截图不含真实账号、路径或调试信息。
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -9,6 +10,7 @@ PORT=${PORT:-4321}
 CHROME=${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}
 export CHROME
 URL="http://127.0.0.1:$PORT/"
+PGURL="${URL}password-generator/"
 
 if [ ! -x "$CHROME" ] && ! command -v google-chrome >/dev/null 2>&1; then
   echo "找不到 Chrome：$CHROME（用 CHROME=/path/to/chrome 指定）" >&2
@@ -43,17 +45,24 @@ else
 fi
 
 mkdir -p docs/screenshots
-shot() { node "$ROOT/scripts/cdp-shot.mjs" --url "$URL" "$@"; }
+# 公开仓库用图：采集时替换页面上的内网专属文案（脱敏演示数据），不改产品源码。
+shot() { node "$ROOT/scripts/cdp-shot.mjs" --public-demo "$@"; }
 
-# 静态：375 视口 + 全页、1440 视口
-shot --width 375  --height 812 --out docs/screenshots/entry-375.png
-shot --width 375  --height 812 --full-page --out docs/screenshots/entry-375-full.png
-shot --width 1440 --height 900 --out docs/screenshots/entry-1440.png
+# 入口页：静态 375 视口 + 全页、1440 视口
+shot --url "$URL"  --width 375  --height 812 --out docs/screenshots/entry-375.png
+shot --url "$URL"  --width 375  --height 812 --full-page --out docs/screenshots/entry-375-full.png
+shot --url "$URL"  --width 1440 --height 900 --out docs/screenshots/entry-1440.png
 # 桌面指针特效（CDP 注入指针坐标）
-shot --width 1440 --height 900 --pointer 900,380 --out docs/screenshots/entry-1440-pointer.png
+shot --url "$URL"  --width 1440 --height 900 --pointer 900,380 --out docs/screenshots/entry-1440-pointer.png
 # prefers-reduced-motion: reduce
-shot --width 1440 --height 900 --reduced-motion --out docs/screenshots/entry-1440-reduced.png
+shot --url "$URL"  --width 1440 --height 900 --reduced-motion --out docs/screenshots/entry-1440-reduced.png
 # 触屏模拟（粗指针 / 无 hover）；真机 iPhone 仍由 S5 用户确认
-shot --width 375  --height 812 --touch --out docs/screenshots/entry-375-touch.png
+shot --url "$URL"  --width 375  --height 812 --touch --out docs/screenshots/entry-375-touch.png
 
-echo "已更新 docs/screenshots/entry-*.png"
+# 密码生成器子页：与入口页同骨架，强调色为 A 青柠微差（--accent #c2ff6b）
+shot --url "$PGURL" --width 375  --height 812 --out docs/screenshots/pg-375.png
+shot --url "$PGURL" --width 1440 --height 900 --out docs/screenshots/pg-1440.png
+shot --url "$PGURL" --width 1440 --height 900 --reduced-motion --out docs/screenshots/pg-1440-reduced.png
+shot --url "$PGURL" --width 375  --height 812 --touch --out docs/screenshots/pg-375-touch.png
+
+echo "已更新 docs/screenshots/entry-*.png 与 docs/screenshots/pg-*.png"

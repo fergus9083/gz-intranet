@@ -2,7 +2,7 @@
 
 配套配置源：`deploy/nginx/intranet-nav.conf`。本文只给可照做的步骤，**不在本地执行**：本机没有 nginx、没有 sudo、也没有服务器访问权，全部服务器操作留到 S7 由发起人在场执行。
 
-> **状态（S8，2026-12-16）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。本文保留为下次变更的可执行流程。
+> **状态（S8 同步，2026-12-18）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。S8 按权威计划 `S4-evidence/csp-acceptance-plan.md` 纠正 S5-F01：`/password-generator/` 的 `unsafe-inline` 例外已移除，该路径走严格 CSP（ADR 0005）。本文保留为下次变更的可执行流程。
 
 范围：同一 nginx server 内新旧两侧拓扑 + `map $uri $csp` 分级 CSP + 安全头 + `/_astro/` 长缓存。配置只引用证书路径，不含证书内容或私钥。
 
@@ -13,9 +13,9 @@
 | 项目 | 值 |
 | --- | --- |
 | 默认 root | `/var/www/html`（旧侧，六个工具、`assets/css/base.css`、birthday include、四个 data alias 不动） |
-| 新侧 root | `/var/www/base`，仅 `location = /` 与 `location ^~ /_astro/` |
+| 新侧 root | `/var/www/base`，由 `location = /`、`location ^~ /_astro/` 与 `location ^~ /password-generator/` 提供 |
 | 基座 CSP | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` |
-| 旧路径豁免 | 仅 `/password-generator/`、`/concert-tracker/`、`/go-quota/` 的 `style-src 'unsafe-inline'`；`script-src` 一律不放宽 |
+| 旧路径豁免 | 仅 `/concert-tracker/`、`/go-quota/` 的 `style-src 'unsafe-inline'`；`script-src` 一律不放宽。`/password-generator/` 的例外已按 ADR 0005 / S7 移除，走 default 严格策略（S8 纠正 F01） |
 | `/ai-radar/`、`/software-tracker/` | 不设例外，强制严格策略；上线前按第 2 节预演 |
 | `/birthday/` | 不新增豁免；`onsubmit` 是既有缺陷，只在 report-only 中记录 |
 | `/_astro/` | `Cache-Control: public, max-age=31536000, immutable`（该 location 内重复了全套安全头，避免 `add_header` 继承丢失） |
@@ -34,7 +34,7 @@
 
 ### 2.1 临时补丁
 
-在 gz 上编辑 `/etc/nginx/sites-available/intranet-nav`（现网文件），在 http 上下文（文件顶部、任何 `server` 块之外）加入：
+在 `<host>` 上编辑 `/etc/nginx/sites-available/intranet-nav`（现网文件），在 http 上下文（文件顶部、任何 `server` 块之外）加入：
 
 ```nginx
 # 临时：CSP report-only 预演，预演结束后删除
@@ -84,7 +84,7 @@ S7 实测（2026-12-16）：`/ai-radar/`（7 个视图切换 + 刷新）与 `/so
 ## 3. 上线（切换为强制策略）
 
 > **部署顺序：先部署 /var/www/base，再切换 nginx 配置。**
-> 新配置的 `location = /` 用 `try_files /index.html =404` 直接读 `/var/www/base/index.html`；首次上线时该目录还不存在（当前 gz 上就没有）。若先切配置，`/` 会从现在的 200 立刻变成 404，直到新侧部署完成。
+> 新配置的 `location = /` 用 `try_files /index.html =404` 直接读 `/var/www/base/index.html`；首次上线时该目录还不存在（当前 `<host>` 上就没有）。若先切配置，`/` 会从现在的 200 立刻变成 404，直到新侧部署完成。
 > 正确顺序：
 >
 > 1. 先按 `deploy/DEPLOY.md` 第 7 节部署新侧产物：`sudo env DIST_DIR=... deploy/scripts/deploy.sh`；
@@ -116,7 +116,7 @@ S7 实际留档：切换前配置 `gz-intranet.pre-s7.20261216-212308`、report-
 
 ### 3.2 安装与校验
 
-配置源是仓库里的 `deploy/nginx/intranet-nav.conf`。**不要**在 gz 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
+配置源是仓库里的 `deploy/nginx/intranet-nav.conf`。**不要**在 `<host>` 的旧侧 checkout（`/var/www/html`）里 `git pull` 来取这份配置：旧侧是站点根，部署流程不应写入旧侧（ADR 0003），而且该 checkout 可能落后于复核版本。直接从开发机把钉死版本的配置传上去：
 
 ```bash
 scp deploy/nginx/intranet-nav.conf <host>:/tmp/intranet-nav.conf
@@ -129,7 +129,7 @@ scp deploy/nginx/intranet-nav.conf <host>:/tmp/intranet-nav.conf
 scp deploy/nginx/intranet-nav.conf <host>:/tmp/intranet-nav.conf
 shasum -a 256 deploy/nginx/intranet-nav.conf
 
-# gz（ssh <host> 后执行）
+# `<host>`（ssh <host> 后执行）
 sudo install -m 0644 /tmp/intranet-nav.conf /etc/nginx/sites-available/intranet-nav
 sudo ln -sf /etc/nginx/sites-available/intranet-nav /etc/nginx/sites-enabled/intranet-nav
 ls -l /etc/nginx/sites-enabled/          # 只应有 intranet-nav，无 .bak
@@ -154,7 +154,7 @@ curl -skI https://<server-hostname>:8443/_astro/<实际文件名>.css | grep -i 
 
 # 旧侧行为不变
 curl -skI https://<server-hostname>:8443/assets/css/base.css | head -1    # 200
-curl -skI https://<server-hostname>:8443/password-generator/ | grep -i content-security-policy   # 含 style-src 'self' 'unsafe-inline'
+curl -skI https://<server-hostname>:8443/password-generator/ | grep -i content-security-policy   # 严格策略：无 unsafe-inline；同源脚本 200（ADR 0005 / S7）
 curl -skI https://<server-hostname>:8443/ai-radar/ | grep -i content-security-policy             # 严格，无 unsafe-inline
 curl -skI https://<server-hostname>:8443/software-tracker/ | grep -i content-security-policy    # 严格，无 unsafe-inline
 curl -skI https://<server-hostname>:8443/go-quota/ | grep -i content-security-policy             # 含 style-src 'unsafe-inline'
@@ -167,7 +167,7 @@ curl -sk https://<server-hostname>:8443/software-tracker/data/config.json -o /de
 curl -sI http://<server-ip>/ | head -5
 ```
 
-S7 实测（2026-12-16，gz，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与三条 `style-src` 豁免逐条符合；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。
+S7 实测（2026-12-16，`<host>`，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与两条 `style-src` 豁免（`/concert-tracker/`、`/go-quota/`）逐条符合；`/password-generator/` 为严格 CSP、无 `unsafe-inline`；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。
 
 ---
 
@@ -203,7 +203,7 @@ ls -l /etc/nginx/sites-enabled/   # 不应有 .bak
 
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
-| `sudo nginx -t` | **已验证（S7）** | gz nginx 1.30.4：安装后 syntax ok / test successful，无冲突警告（`S7-deploy.md` V18） |
+| `sudo nginx -t` | **已验证（S7）** | `nginx` 1.30.4 于 `<host>`：安装后 syntax ok / test successful，无冲突警告（`S7-deploy.md` V18） |
 | reload 后响应头 | **已验证（S7）** | CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、HSTS 均在；`/_astro/` 为 immutable（V9–V12） |
 | report-only 预演结果 | **已验证（S7）** | `/ai-radar/`（7 视图 + 刷新）、`/software-tracker/` 零违规；`/birthday/` 未提交表单且有 snippet CSP 盲区，不作为证据（§2） |
 | HTTP:80 实际行为 | **已验证（S7）** | 直接 200 提供站点，**不跳转 HTTPS**；现状保留（V14） |
@@ -224,9 +224,9 @@ ls -l /etc/nginx/sites-enabled/   # 不应有 .bak
 - 恰好一个 `server` 块、一个 `map $uri $csp`；块栈无未闭合 / 多余 `}`；
 - 指令均在已知 nginx 指令白名单内（`map`/`server`/`listen`/`root`/`location`/`add_header`/`alias`/`try_files`/`deny`/`allow`/`include`/`return`/`ssl_*`/`charset`/`index`/`server_tokens`）；
 - 现网基线逐字保留：三条 `listen`、`root /var/www/html`、birthday 的 301 与 `include`、`location /`、隐藏文件 deny、四个 data alias（含各自 deny 规则）；
-- CSP 审计：无 `unsafe-eval`、无外部主机；`unsafe-inline` 只出现在三条豁免路径；`/ai-radar/`、`/software-tracker/`、`/birthday/`、`/`、`/_astro/` 均映射到严格策略；
+- CSP 审计：无 `unsafe-eval`、无外部主机；`unsafe-inline` 只出现在两条豁免路径（`/concert-tracker/`、`/go-quota/`）；`/ai-radar/`、`/software-tracker/`、`/birthday/`、`/`、`/_astro/` 均映射到严格策略；
 - `server` 级与 `/_astro/` 内各自具备全套安全头，同一块内无重复 `add_header`；
 - 只有一条 `listen ...:80`，无 `return 30x https://` / HTTPS `rewrite`（不新增盲跳）；
-- `root /var/www/base;` 恰好出现两次（`location = /`、`location ^~ /_astro/`）。
+- `root /var/www/base;` 恰好出现三次（`location = /`、`location ^~ /_astro/`、新增 `location ^~ /password-generator/`）。
 
 证据缺口：以上不是 nginx 解析器；真正的语法与运行行为以 S7 的 `sudo nginx -t`、reload 和 curl 复核为准。

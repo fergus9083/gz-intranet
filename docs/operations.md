@@ -1,13 +1,13 @@
-# Operations runbook: entry page / 运维手册：入口页
+# Operations runbook: entry page and password generator / 运维手册：入口页与密码生成器
 
-> Type / 类型: how-to. Readers / 读者: operators deploying, observing or rolling back the entry page.
+> Type / 类型: how-to. Readers / 读者: operators deploying, observing or rolling back the entry page and the password generator.
 > Script-level runbook / 脚本级手册: `deploy/DEPLOY.md`. Topology / 拓扑: `docs/adr/0003-two-root-deployment-topology.md`.
 
 ## 0. When to use this / 何时用
 
-**English.** Use this when you ship a new build of the entry page, watch it after a switch, or need to put the previous version back. It covers the new side only; the legacy side that serves the tools is never written by deploy or rollback.
+**English.** Use this when you ship a new build of the entry page or the password generator, watch it after a switch, or need to put the previous version back. It covers the new side only; the legacy side that serves the other tools is never written by deploy or rollback.
 
-**中文。** 部署新入口页产物、切换后观察、或需要恢复上一版时用本文。本文只涉及新侧；提供工具的旧侧永远不被部署或回滚写入。
+**中文。** 部署入口页或密码生成器产物、切换后观察、或需要恢复上一版时用本文。本文只涉及新侧；提供其余工具的旧侧永远不被部署或回滚写入。
 
 ## 1. Prerequisites / 前置条件
 
@@ -73,29 +73,40 @@ Replace the placeholders with your own values. Real deployment values are delibe
 
    Expect status 200, the pinned CSP header, and `/_astro/` assets returning 200 with a long cache header. Check the tool entries and data whitelist you rely on.
 
+### Password generator path / 密码生成器路径
+
+The generator is served by `location ^~ /password-generator/` on the new side. That location writes no `add_header`, so it inherits every server-level security header and has **no** `unsafe-inline` exception. Deploy the new-side build **before** installing this location, and remove any legacy `map` exception for the path only after curl confirms strict CSP. `crypto.js` and `app.js` must both return 200 with a JS content type; a 403 means the `^~` prefix is losing to the dot-file deny rule.
+密码生成器由新侧 `location ^~ /password-generator/` 提供；该 location 不写 `add_header`，因此继承 server 级全部安全头，**没有** `unsafe-inline` 豁免。先部署新侧产物，再装该 location；curl 确认严格 CSP 后才删该路径的历史 `map` 例外。`crypto.js` 与 `app.js` 必须都返回 200 且 Content-Type 为 JS；403 说明 `^~` 没压过点文件 deny 规则。
+
 ## 3. Observation window / 观察窗
 
-Watch for 30 minutes and sample every 5 minutes (6 samples). Record the output.
+Watch for 30 minutes and sample every 5 minutes: **7 samples** (first sample + 6 intervals). Record the output. The delivered deployment ran 7 samples over 30m10s with no threshold hit.
+持续观察 30 分钟，每 5 分钟抽样一次，共 **7 次**（首样 + 6 个间隔），记录输出。已交付的部署实测 7 次、跨度 30m10s，未命中任何阈值。
 
-| Check | Roll back if |
+| Check / 检查项 | Roll back if / 命中即回滚 |
 | --- | --- |
 | `/` over HTTP and HTTPS | status ≠ 200 |
 | CSP header | missing or different from the pinned value |
 | `time_total` | > 1.0 s (an intranet baseline is milliseconds) |
+| `/password-generator/` and its two scripts | any status ≠ 200, or CSP contains `unsafe-inline` / `unsafe-eval` / an external host |
 | Tool entries / data whitelist | a status changes from its baseline (for example 200 → 404, or an allowed JSON becomes 403) |
 | nginx | `nginx -t` fails, nginx is not active, or the error log gains a real `[error]` |
 
 Expected log noise: requests for denied data files such as `config.json` produce `[error] access forbidden by rule` while returning 403. That is the whitelist working, not a regression; do not roll back for those lines alone.
 
 ```bash
-for i in $(seq 1 6); do
+for i in $(seq 0 6); do
   printf '%s ' "$(date -Is)"
-  curl -sk -o /dev/null -w '%{http_code} %{time_total}s\n' https://<host>:<https-port>/
-  sleep 300
+  curl -sk -o /dev/null -w 'entry %{http_code} %{time_total}s\n' https://<host>:<https-port>/
+  curl -sk -o /dev/null -w 'pg %{http_code} %{time_total}s\n' https://<host>:<https-port>/password-generator/
+  [ "$i" -lt 6 ] && sleep 300
 done | tee -a <observe-log>
 ```
 
 ## 4. Rollback / 回滚
+
+If the failure is the password-generator route or its CSP, first revert the nginx change (restore the legacy `map` exception and remove the `^~ /password-generator/` location), run `nginx -t`, reload, then roll back the new-side files. Keep the same order in reverse as deploy: config back first, files second.
+若问题出在密码生成器路由或其 CSP，先回滚 nginx 改动（恢复历史 `map` 例外、删除 `^~ /password-generator/` location），`nginx -t` 后 reload，再回滚新侧文件；顺序与部署相反：先退配置，再退文件。
 
 ```bash
 # latest backup / 最近一次备份
@@ -106,7 +117,7 @@ ssh <host> 'sudo <deploy-dir>/rollback.sh <backup-name>'
 ```
 
 - **Mechanism / 机制**：rsync from `<backup-root>/latest` (or the named backup) back to `<site-root>`, then `nginx -t` + reload; if that fails, it restores the pre-rollback state. 从备份切回新侧，再做 nginx 校验与 reload；失败时恢复回滚前状态。
-- **Time / 耗时**：static files only; the drill and the rollback both took seconds, well under the 5-minute limit. The script warns above 300 s. 只有静态文件，演练与回滚都是秒级，远低于 5 分钟上限；超过 300 秒会告警。
+- **Time / 耗时**：static files only; the drill and the rollback both took seconds, well under the 5-minute limit. The delivered deployment measured **0 s** for the drill (limit 300 s). The script warns above 300 s. 只有静态文件，演练与回滚都是秒级；已交付部署的回滚演练实测 **0s**（上限 300 秒），超过 300 秒会告警。
 - **Point of no return / 不可逆点**：none while the backup exists. Backups are not pruned automatically. 只要备份还在就没有不可逆点；备份不会自动清理。
 - **Legacy side / 旧侧**：never touched. 全程不参与。
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t">
+  <title id="t">Intranet Nav logo — lime dot on a near-black dot grid</title>
+  <rect width="96" height="96" rx="14" fill="#050506"/>
+  <g fill="#ffffff" fill-opacity="0.10">
+    <circle cx="24" cy="24" r="2"/><circle cx="48" cy="24" r="2"/><circle cx="72" cy="24" r="2"/>
+    <circle cx="24" cy="48" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="72" cy="48" r="2"/>
+    <circle cx="24" cy="72" r="2"/><circle cx="48" cy="72" r="2"/><circle cx="72" cy="72" r="2"/>
+  </g>
+  <rect x="18" y="38" width="52" height="20" rx="4" fill="none" stroke="#1c1c1e" stroke-width="2"/>
+  <path d="M30 53V43h6v10M42 43v10h6" fill="none" stroke="#f4f4f2" stroke-width="3" stroke-linecap="square"/>
+  <circle cx="70" cy="52" r="5" fill="#c2ff6b"/>
+</svg>

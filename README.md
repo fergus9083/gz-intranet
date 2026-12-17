@@ -1,35 +1,57 @@
+![Intranet Nav logo: lime dot on a near-black dot grid / 内网导航标识：近黑点阵网格上的柠檬绿点](docs/logo.svg)
+
 # Intranet Nav / 内网导航
 
-One home page for all your self-hosted tools, with a shell you can extend and deploys you can undo.
-给所有自托管工具一个入口页：外壳可扩展，部署可回滚。
+One home page for your self-hosted tools, plus a password generator that keeps every keystroke local. Deploys you can undo.
+给自托管工具一个统一入口页，再附一个输入不离本的密码生成器，部署还能回滚。
 
-Static Astro front end, shared layout and design tokens, nginx deploy/rollback scripts.
-底层是 Astro 静态前端、共享布局与设计令牌，以及 nginx 部署/回滚脚本。
+Everything is prebuilt HTML served directly by nginx. There is no Node process, database or external service in production.
+所有页面都是预构建 HTML，由 nginx 直出。生产环境没有 Node 进程、数据库或外部服务。
+
+The entry page is **1,231 B gzipped**, ships behind a strict-CSP build gate, and rolls back with one command.
+入口页 gzip **1,231 B**，发布前有严格 CSP 构建门禁，一条命令即可回滚。
+
+Screenshots show an example deployment under a neutral demo brand (`Homebase`). This is a starter template: the six tool cards are sample entries; use your own brand and tool data.
+截图展示的是采用中性演示品牌（`Homebase`）的示例部署。这是起始模板，六张工具卡是示例条目；换成你自己的品牌与工具数据即可。
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node ≥ 22.23.4](https://img.shields.io/badge/node-%E2%89%A5%2022.23.4-green)
 
 ![Desktop entry page: six instrument-panel tool cards on a near-black dot grid / 桌面入口页：近黑点阵网格上的六张仪器面板工具卡](docs/screenshots/entry-1440.png)
 
-**Who it's for / 适合谁**：you run several internal tools behind nginx and want one home page, one shared shell, and deploys with a rollback button. 适合在 nginx 后面跑着多个内部工具、想要统一入口、共享外壳和可回滚部署的人。
+![Password generator page: algorithm choice, master input and local generation / 密码生成器子页：算法选择、主记忆串输入与本地生成](docs/screenshots/pg-1440.png)
+
+**Who it's for / 适合谁**：you run several internal tools behind nginx and want one home page, one shared shell, deploys with a rollback button, and a password generator that never sends your input anywhere. 适合在 nginx 后面跑着多个内部工具、想要统一入口、共享外壳、可回滚部署，并希望密码生成全程不离本的人。
 
 ---
 
 ## Why this exists / 为什么做它
 
-**English.** The old home page was one hand-written HTML file with a single global stylesheet; every new tool copied the same header and footer. This base owns that shell now: adding a tool is one metadata entry, and the entry page, shared components and deploy scripts live in one place. Each tool keeps its own code and is deployed separately, so a redesign here cannot touch a tool's business logic.
+**English.** Maintaining a hand-written HTML home page means copying the same header and footer for every new tool, with no undo button after a bad publish. Here the shell is one build: add a tool with one metadata entry, ship behind a strict-CSP gate, and roll back a bad deploy with one command. The entry page is **1,231 B gzipped**, both pages are static, and there is no Node process in production. The table below shows the difference from a hand-written page.
 
-**中文。** 以前的入口页是一个手写 HTML 加一份全局样式表，每加一个工具就复制一遍页头页脚。现在这层外壳由基座统一负责：新增工具只需一条元数据，入口页、共享组件与部署脚本都在一处。每个工具各自独立部署，这里改版不会碰到它们的业务逻辑。
+**中文.** 维护手写 HTML 首页时，每加一个工具都要复制页头页脚，发错了也没有撤销按钮。这里把外壳收敛成一次构建：加工具只改一条元数据，发布前有严格 CSP 门禁，部署出错一条命令即可回滚。入口页 gzip **1,231 B**，两个页面都是静态的，生产环境没有 Node 进程。下表是与手写页面的对比。
+
+| Task / 事项 | Hand-written HTML / 手写 HTML | This project / 本项目 |
+| --- | --- | --- |
+| Add a tool / 加工具 | Copy header and footer / 复制页头页脚 | One metadata entry / 一条元数据 |
+| Content security / 内容安全 | Manual per-page edits / 逐页手工改 | Strict CSP by default + build gate / 默认严格 CSP + 构建门禁 |
+| Undo a bad publish / 发错回滚 | Restore files by hand / 手工恢复文件 | Backup + one rollback command, no manual file restore / 备份 + 一条回滚命令，无需手工恢复文件 |
+| Entry-page payload / 入口页体积 | Depends on hand-written markup / 取决于手写质量 | 1,231 B gzipped / gzip 1,231 B |
 
 ---
 
 ## What you get / 能做什么
 
-- **One home page that stays fast / 一个快的入口页**：static HTML from nginx, no Node process in production. The entry HTML is **1.2 KB gzipped**; HTML + CSS + JS together are **4.0 KB gzipped**. nginx 直出静态 HTML，生产无常驻 Node；入口 HTML gzip 1.2 KB，核心资源合计 4.0 KB。
+- **One home page that stays fast / 一个快的入口页**：static HTML from nginx, no Node process in production. The entry HTML is **1,231 B gzipped**; its HTML + CSS + JS together are **4,752 B gzipped**. nginx 直出静态 HTML，生产无常驻 Node；入口 HTML gzip 1,231 B，核心资源合计 4,752 B。
+- **A password generator that keeps input local / 输入不离本的密码生成器**：two verified algorithms (legacy and v2), 4–32 characters, no network request, no storage, no cookie. The page and both scripts are served from the same origin under strict CSP. 两种已逐例校验的算法（旧版与花密 v2），4–32 位，不联网、不写存储、不读 cookie；页面与两个脚本同源提供，走严格 CSP。
 - **One shell for every tool / 一套外壳**：adding a tool is one entry in `src/data/tools.ts`; the entry page, shared components and deploy scripts live in one place. 新增工具只加一条元数据，入口页、共享组件与部署脚本都在一处。
 - **Strict by default / 默认严格**：strict CSP on the base paths, and a build gate (`npm run check:dist`) that rejects inline styles or scripts, `on*=`, `style=`, `javascript:` and external URLs before they ship. 基座路径严格 CSP，构建门禁在发布前拒绝内联、事件属性与外链。
-- **Pointer effects that know when to stop / 会停的指针特效**：four decorative layers on a desktop fine pointer (grid reveal, spotlight, crosshair, X/Y readout); touch and reduced-motion get the static grid. The script is **854 B gzipped** and makes no network request, writes no storage and reads no cookie. 桌面精细指针下四层装饰；触屏与减少动效只留静态网格。脚本 gzip 854 B，不联网、不写存储、不读 cookie。
+- **Pointer effects that know when to stop / 会停的指针特效**：four decorative layers on a desktop fine pointer (grid reveal, spotlight, crosshair, X/Y readout); touch and reduced-motion get the static grid. The script is **930 B gzipped** and makes no network request, writes no storage and reads no cookie. 桌面精细指针下四层装饰；触屏与减少动效只留静态网格。脚本 gzip 930 B，不联网、不写存储、不读 cookie。
 - **Deploys with an undo button / 可回滚部署**：path guards, backups, an `nginx -t` gate, automatic rollback on failure, and a sandbox suite that injects failures to prove each guard. 路径护栏、备份、nginx 门禁、失败自动回滚，沙箱用故障注入逐项验证。
-- **Works on a phone and a keyboard / 手机与键盘可用**：375 px single column, no horizontal scroll, ≥ 44 px card targets, visible focus rings, Lighthouse mobile **100 performance / 100 accessibility**. 375px 单列、无横向滚动、触控目标 ≥44px、焦点环可见，Lighthouse 移动端 100/100。
+- **Works on a phone and a keyboard / 手机与键盘可用**：375 px single column, no horizontal scroll, ≥ 44 px card targets, visible focus rings, Lighthouse mobile **100 performance / 100 accessibility**. 375px 单列、无横向滚动、触控目标 ≥44px、焦点环可见，Lighthouse 移动端 performance 100 / accessibility 100。
+
+> [!NOTE]
+> The six cards in `src/data/tools.ts` are starter entries — replace them with the tools you run. Screenshots show an example deployment with a neutral demo brand (`Homebase`) and demo data (`example.site`); no real accounts or internal-only wording appear.
+> `src/data/tools.ts` 里的六张卡是示例条目，替换成你自己的工具即可；截图为示例部署，采用中性演示品牌（`Homebase`）与演示数据（`example.site`），不含真实账号或内网专属字样。
 
 ---
 
@@ -57,13 +79,16 @@ Screenshots are real renders of the built page from the local preview (no real t
 | [`entry-375-full.png`](docs/screenshots/entry-375-full.png) | 375 px **full-page capture** (not the `full` pointer tier; at 375 px the tier is `touch`) / 375px 全页截图（不是 `full` 档；375px 下是 `touch` 档） |
 | [`entry-1440-reduced.png`](docs/screenshots/entry-1440-reduced.png) | Reduced motion: same pixels as static / 减少动效：与静态图逐像素相同 |
 | [`entry-375-touch.png`](docs/screenshots/entry-375-touch.png) | Touch emulation: same pixels as static / 触屏模拟：与静态图逐像素相同 |
+| [`pg-1440.png`](docs/screenshots/pg-1440.png) | Password generator, desktop; lime accent shifted to `#c2ff6b` / 密码生成器桌面；强调色微移至 `#c2ff6b` |
+| [`pg-375.png`](docs/screenshots/pg-375.png) | Password generator, 375 px single column / 密码生成器 375px 单列 |
+| [`pg-1440-reduced.png`](docs/screenshots/pg-1440-reduced.png) / [`pg-375-touch.png`](docs/screenshots/pg-375-touch.png) | Same tiers as the entry page: static grid on reduced motion and touch / 与入口页相同档位：减少动效与触屏只留静态网格 |
 
 ---
 
 ## Accessibility / 可访问性
 
 - **Keyboard / 键盘**：Tab reaches the six cards in data order; `:focus-visible` draws a 2 px lime ring with 3 px offset; there is no `outline: none` anywhere. Tab 依次到达六张卡，焦点环 2px 柠檬绿、偏移 3px，全局没有 `outline: none`。
-- **Contrast / 对比度**：body text **18.50:1**, muted text **5.96:1** on the background and **5.79:1** on panels (WCAG AA; the 7:1 target is not met), accent **17.72:1**. The focus ring is non-text, 17.72:1 (needs ≥ 3:1). 正文 18.50:1，muted 5.96 / 5.79:1（过 AA，未达 7:1 目标），强调色 17.72:1。
+- **Contrast / 对比度**：body text **18.50:1**, muted text **5.96:1** on the background and **5.79:1** on panels (meets WCAG AA; 7:1 is an internal goal, not an AA requirement), accent **17.72:1**. The focus ring is non-text, 17.72:1 (needs ≥ 3:1). 焦点环为非文本，17.72:1（需 ≥3:1）。正文 18.50:1，muted 5.96 / 5.79:1（过 AA；7:1 是内部目标，非 AA 要求），强调色 17.72:1。
 - **Motion / 动效**：`prefers-reduced-motion: reduce` removes every pointer layer and card transition. 减少动效时关闭全部指针特效层与卡片过渡。
 - **Touch / 触屏**：375 px single column, no horizontal scroll, ≥ 44 px card targets, no sticky hover. 375px 单列、无横向滚动、触控目标 ≥44px、无粘滞 hover。
 - **Audit / 审计**：Lighthouse 13.8.0 mobile: Performance **100**, Accessibility **100**; raw JSON in [`docs/screenshots/entry-lighthouse-mobile.json`](docs/screenshots/entry-lighthouse-mobile.json). Manual evidence and numbers: [`docs/visual-verification.md`](docs/visual-verification.md).
@@ -74,7 +99,7 @@ Screenshots are real renders of the built page from the local preview (no real t
 
 **Requirements / 环境要求**
 
-- Node **≥ 22.23.4** (`package.json` `engines`; tested with 24.24.0, use a current LTS) / Node **≥ 22.23.4**（`package.json` 的 `engines`；以 24.24.0 验证，建议用当前 LTS）
+- Node **≥ 22.23.4** (the minimum declared in `package.json`; tested with 24.24.0, use a current LTS — earlier 22.x patches are untested) / Node **≥ 22.23.4**（`package.json` 的 `engines`；以 24.24.0 验证，建议用当前 LTS）
 - npm is the canonical package manager (the repo commits `package-lock.json`; pnpm/yarn are not supported) / npm 是唯一支持的包管理器（仓库提交 `package-lock.json`；不支持 pnpm/yarn）
 
 **Install and run / 安装与运行**
@@ -100,18 +125,19 @@ npm run preview -- --port 4322 --host 127.0.0.1
 # open http://127.0.0.1:4322/
 ```
 
-These commands were last verified on **2026-12-17** (macOS, Node 24.24.0): `npm test` is **42/42** and `check:dist` reports **3 files (1 HTML, 1 CSS, 1 JS)**.
-以上命令最近于 **2026-12-17** 在本机实际运行（macOS，Node 24.24.0）：`npm test` **42/42**，`check:dist` 报告 **3 个文件（1 HTML、1 CSS、1 JS）**。
+These commands were last verified on **2026-12-18** (macOS, Node 24.24.0): `npm test` is **42/42**, `npm run build` builds **2 pages**, and `check:dist` reports **6 files (2 HTML, 1 CSS, 3 JS)**.
+以上命令最近于 **2026-12-18** 在本机实际运行（macOS，Node 24.24.0）：`npm test` **42/42**，`npm run build` 构建 **2 个页面**，`check:dist` 报告 **6 个文件（2 HTML、1 CSS、3 JS）**。
 
 ---
 
 ## Configuration / 配置
 
-- **Tool cards / 工具卡**：edit `src/data/tools.ts` only. Rules: `docs/standards/base/tool-metadata.md`. 只改这个文件；规则见标准文档。
+- **Tool cards / 工具卡**：when the tool page already exists, edit `src/data/tools.ts` only; if it does not, add a page and an nginx route too. Rules: `docs/standards/base/tool-metadata.md`. 工具页已存在时只改 `src/data/tools.ts`；不存在时还要新增页面并配 nginx 路由。规则见标准文档。
+- **Password generator / 密码生成器**：the page is `src/pages/password-generator.astro`; `public/password-generator/crypto.js` and `app.js` are copied verbatim into `dist/` (do not reformat or bundle them — vector compatibility depends on byte-for-byte reuse). Its lime accent lives in a scoped `:root` override in `src/styles/base-v2.css`. 页面在 `src/pages/password-generator.astro`；`public/password-generator/crypto.js` 与 `app.js` 原样复制到 `dist/`（不要重排或打包，向量兼容依赖字节级复用）；青柠强调色在 `src/styles/base-v2.css` 的作用域 `:root` 覆盖里。
 - **Pointer effects / 指针特效**：tier rules and the per-tier feature table live in `src/scripts/pointer-mode.js` (`PROFILE_FEATURES`); the contract is `docs/standards/base/pointer-effects.md`. 档位判定与各档特性表在 `src/scripts/pointer-mode.js`，约定见标准文档。
-- **Astro build / 构建**：`astro.config.mjs` sets `output: 'static'`, `inlineStylesheets: 'never'`, `assetsInlineLimit: 0`, `assetsDir: '_astro'`.
+- **Astro build / 构建**：`astro.config.mjs` sets `output: 'static'`, `inlineStylesheets: 'never'`, `assetsInlineLimit: 0`, `assetsDir: '_astro'`. 这些选项让产物保持外链 CSS、零内联、哈希资源独立目录；细节见 `docs/architecture.md`。
 - **Secrets / 密钥**：none for this base. `.env.example` documents that there are no environment-variable secrets; nginx only references certificate paths. 基座没有密钥；`.env.example` 说明无环境变量密钥，nginx 只引用证书路径。
-- **nginx**：`deploy/nginx/intranet-nav.conf` is the site config source. Deploy overrides (`DIST_DIR`, `BASE_ROOT`, `BACKUP_ROOT`, `LEGACY_ROOT`, `NGINX_BIN`) are listed in `deploy/DEPLOY.md` §7.4.
+- **nginx**：`deploy/nginx/intranet-nav.conf` is the site config source. Deploy overrides (`DIST_DIR`, `BASE_ROOT`, `BACKUP_ROOT`, `LEGACY_ROOT`, `NGINX_BIN`) are passed as environment variables to `deploy.sh` / `rollback.sh`; defaults are in `deploy/DEPLOY.md` §7.4. 站点配置源在该文件；覆盖项以环境变量传给脚本，默认值见 `deploy/DEPLOY.md` §7.4。
 
 ---
 
@@ -121,14 +147,31 @@ The shape of a deployment; replace `<...>` with your own values (including the a
 
 部署形态如下；把 `<...>` 换成你自己的值（连同尖括号一起替换，否则 shell 会当成重定向）。
 
+| Placeholder / 占位符 | Meaning / 含义 | Example shape / 示例形态 |
+| --- | --- | --- |
+| `<host>` | SSH target / SSH 目标 | `example-host` |
+| `<dist-dir>` | staging directory for the build, **outside** the site root / 构建产物暂存目录，**不在**站点根内 | `/opt/<site>-dist` |
+| `<deploy-dir>` | deploy scripts on the server / 服务器上的部署脚本目录 | `/opt/<site>-deploy-scripts` |
+| `<site-root>` | new-side root; `DIST_DIR` is **not** this path / 新侧站点根；`DIST_DIR` 不是这个路径 | `/var/www/<site>` |
+| `<legacy-root>` | old-side root, never written / 旧侧站点根，从不写入 | `/var/www/<legacy>` |
+| `<https-port>` | HTTPS port / HTTPS 端口 | `8443` |
+
+Deploy in this order / 按顺序部署：
+
+1. Build and gate locally: `npm ci && npm run build && npm run check:dist`. / 本机构建并跑门禁。
+2. Copy `dist/` and `deploy/scripts/` to `<dist-dir>` and `<deploy-dir>` on the server. / 把产物与脚本传到服务器暂存目录。
+3. Run `deploy.sh` with `DIST_DIR=<dist-dir>`: it touches files only and rolls back automatically on failure. / 运行 `deploy.sh`：只动文件，失败自动回滚。
+4. Install the nginx config, run `nginx -t`, and reload. / 安装 nginx 配置、`nginx -t`、reload。
+5. Curl-check strict CSP, then add the `/password-generator/` location and remove the legacy CSP exception; observe for 30 minutes. / curl 确认严格 CSP 后，再加子页 location、删历史 CSP 例外；观察 30 分钟。
+
 | Side / 侧 | Root / 根 | Serves / 提供 |
 | --- | --- | --- |
-| New / 新侧 | `<site-root>` | entry-page build output; only `location = /` and `location ^~ /_astro/` / 入口页构建产物；只由这两个 location 提供 |
+| New / 新侧 | `<site-root>` | entry-page and password-generator build output; served only by `location = /`, `location ^~ /_astro/` and `location ^~ /password-generator/` / 入口页与密码生成器产物；只由这三个 location 提供 |
 | Legacy / 旧侧 | `<legacy-root>` | the tools you already run; deploy and rollback never write here / 现有工具；部署与回滚从不写入 |
 
 > [!NOTE]
-> Only `/` and `/_astro/` are routed to the new side. Any other page you add (for example a new tool page) needs its own nginx `location`, or must be served from the legacy side.
-> 新侧只路由 `/` 与 `/_astro/`；新增的其他页面（如工具页）需要自己的 nginx location，或放旧侧。
+> Only `/`, `/_astro/` and `/password-generator/` are routed to the new side. Any other page you add needs its own nginx `location`, or must be served from the legacy side.
+> 新侧只路由 `/`、`/_astro/` 与 `/password-generator/`；新增的其他页面需要自己的 nginx location，或放旧侧。
 
 Prerequisites / 前置：SSH access to `<host>` with sudo, **nginx** (it serves the static build; there is no Node process in production), the deploy scripts on the server, and a built `dist/`. For HTTPS, nginx also needs a certificate and key; this repository only references their paths. / 能 SSH 到 `<host>` 且有 sudo、已装 **nginx**（直出静态产物，生产没有 Node 进程）、服务器上有部署脚本、已构建 `dist/`；HTTPS 还需要证书与私钥，本仓库只引用路径。
 
@@ -141,8 +184,11 @@ rsync -a deploy/scripts/ <host>:<deploy-dir>/
 ssh <host> 'sudo env DIST_DIR=<dist-dir> <deploy-dir>/deploy.sh'
 ```
 
-The script copy must match the tree you ship; `deploy.sh` refuses unsafe paths, backs up the new side, and rolls back automatically if `nginx -t` or reload fails.
-脚本副本必须与上线版本一致；`deploy.sh` 拒绝不安全路径、备份新侧，并在 nginx 校验或 reload 失败时自动回滚。
+The script copy must match the tree you ship; `deploy.sh` refuses unsafe paths, backs up the new side, and rolls back automatically if `nginx -t` or reload fails. It deploys files only; installing or switching the nginx configuration is a separate step.
+脚本副本必须与上线版本一致；`deploy.sh` 拒绝不安全路径、备份新侧，并在 nginx 校验或 reload 失败时自动回滚。它只部署文件；nginx 配置的安装与切换是独立步骤。
+
+After the files are in place, install `deploy/nginx/intranet-nav.conf` on the server, run `nginx -t` and reload. For the password generator, add its `location` and remove the legacy CSP exception only after curl confirms strict CSP (see `deploy/nginx/csp-report-only.md` §3). Overrides such as `BASE_ROOT` and `BACKUP_ROOT` are environment variables on the deploy command; defaults are in `deploy/DEPLOY.md` §7.4. `<dist-dir>` is a staging directory outside the site root, not `<site-root>`.
+文件就位后再安装 `deploy/nginx/intranet-nav.conf`、`nginx -t` 并 reload；密码生成器的 location 与 CSP 例外须在 curl 确认严格后才调整（见 `deploy/nginx/csp-report-only.md` §3）。`BASE_ROOT`、`BACKUP_ROOT` 等覆盖项以环境变量传给部署命令，默认值见 `deploy/DEPLOY.md` §7.4；`<dist-dir>` 是站点外的暂存目录，不是 `<site-root>`。
 
 Roll back to the latest backup / 回滚到最近一次备份：
 
@@ -154,9 +200,15 @@ ssh <host> 'sudo <deploy-dir>/rollback.sh'
 > Deploy the new side **before** installing or switching nginx configuration. The new `location = /` reads `<site-root>/index.html`; the reverse order makes `/` return 404.
 > **先部署新侧，再切换 nginx 配置。** 新配置的 `location = /` 直接读 `<site-root>/index.html`；反序会让 `/` 404。
 
-Runbook for the entry page (deploy, observation window, rollback, troubleshooting) / 入口页运维手册（部署、观察窗、回滚、排障）：[`docs/operations.md`](docs/operations.md)。Script-level detail / 脚本细节：`deploy/DEPLOY.md`。CSP rehearsal and config rollback / CSP 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
+Runbook for the entry page and the password generator (deploy, observation window, rollback, troubleshooting) / 入口页与密码生成器运维手册（部署、观察窗、回滚、排障）：[`docs/operations.md`](docs/operations.md)。Script-level detail / 脚本细节：`deploy/DEPLOY.md`。CSP rehearsal and config rollback / CSP 预演与配置回滚：`deploy/nginx/csp-report-only.md`。
 
 ---
+
+## Use the password generator / 使用密码生成器
+
+**English.** Open `/password-generator/` from the entry page. Choose an algorithm: legacy (the original flow) or v2 (the default, 花密 v2, derived from your master input plus a site label). Enter a master phrase you can remember, add a distinguishing key (for example a site name), pick a length from 4 to 32, then copy the result. Nothing is uploaded or stored. "Vector compatibility" means the scripts reproduce 30 known input/output pairs from the original implementation — that is why they ship verbatim and should not be reformatted.
+
+**中文.** 从入口页打开 `/password-generator/`。选择算法：旧版（原始流程）或 v2（默认的「花密 v2」，由主记忆串加站点代号推导）。输入你能记住的主记忆串，再填一个区分代号（如站点名），选 4–32 位长度，然后复制结果。输入不上传、不存储。「向量兼容」指脚本能复现原实现的 30 组已知输入/输出，因此脚本原样提供、不要重排。
 
 ## Adding a tool / 接入新工具
 
@@ -168,8 +220,8 @@ If the tool page already exists, add one `Tool` to `src/data/tools.ts`. If it do
 ## FAQ / 常见问题
 
 **Does HTTP redirect to HTTPS? / HTTP 会跳 HTTPS 吗？**
-No. Plain HTTP serves the site directly; HTTPS is on a separate port (8443 in the reference deployment). This is the current, documented state.
-不会。HTTP 直接提供站点；HTTPS 在另一个端口（参考部署里是 8443）。这是当前已记录的现状。
+No. Plain HTTP serves the site directly; HTTPS listens on a separate port (8443 in the reference deployment). This is the documented current state, not a redirect rule. If you expose the dashboard publicly, put your own TLS certificate in front of it; this repository only references certificate paths.
+不会。HTTP 直接提供站点；HTTPS 在另一个端口（参考部署里是 8443）监听。这是已记录的现状，不是跳转规则。若要对外暴露，请自备 TLS 证书；本仓库只引用证书路径。
 
 **`/` is 404 after a config switch. What now? / 切配置后 `/` 404 怎么办？**
 Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`deploy/nginx/csp-report-only.md` §4).
@@ -179,15 +231,23 @@ Deploy the new side immediately (`deploy.sh`), or roll the nginx config back (`d
 Configured by `BACKUP_ROOT` (deploy overrides, `deploy/DEPLOY.md` §7.4); restore and retention steps are in `docs/operations.md` §5.
 由 `BACKUP_ROOT` 决定（部署覆盖项，见 `deploy/DEPLOY.md` §7.4）；恢复与保留见 `docs/operations.md` §5。
 
+**Does the password generator send my input anywhere? / 密码生成器会把输入发出去吗？**
+No. Generation runs in the browser from local scripts; the page makes no network request, writes no storage and reads no cookie, and the path is served with strict CSP (no `unsafe-inline`). 不会。生成在浏览器里由本地脚本完成，页面不联网、不写存储、不读 cookie，该路径使用严格 CSP（无 `unsafe-inline`）。
+
+**How long is the observation window? / 观察窗多久？**
+30 minutes, sampled every 5 minutes (7 samples). Thresholds and rollback: `docs/operations.md` §3–§4. The documented window covers 30 minutes and 7 samples; the runbook records the result.
+30 分钟，每 5 分钟抽样一次，共 7 次。判据与回滚见 `docs/operations.md` §3–§4；结果记录在运维手册。
+
 **Something looks broken. Where do I look? / 出问题看哪里？**
-`sudo nginx -t`, `systemctl is-active nginx`, the nginx error log, and the deploy/rollback output. Entry-page checklist: `docs/operations.md` §6.
-`sudo nginx -t`、`systemctl is-active nginx`、nginx 错误日志，以及部署/回滚脚本输出；入口页清单见 `docs/operations.md` §6。
+`sudo nginx -t`, `systemctl is-active nginx`, the nginx error log (path varies by distribution), and the deploy/rollback output. Runbook: `docs/operations.md` §6.
+`sudo nginx -t`、`systemctl is-active nginx`、nginx 错误日志（路径随发行版变化），以及部署/回滚脚本输出；入口页清单见 `docs/operations.md` §6。
 
 ---
 
 ## Project docs / 项目文档
 
-- [`docs/operations.md`](docs/operations.md) — entry-page runbook: deploy, observe, roll back, troubleshoot / 入口页运维手册：部署、观察、回滚、排障.
+- [`docs/architecture.md`](docs/architecture.md) — why a static MPA with two roots and header-driven CSP / 为什么是静态 MPA、双根与响应头驱动 CSP.
+- [`docs/operations.md`](docs/operations.md) — runbook for both pages: deploy, observe, roll back, troubleshoot / 两个页面的运维手册：部署、观察、回滚、排障.
 - [`deploy/DEPLOY.md`](deploy/DEPLOY.md) — full deployment, backup, rollback and restore runbook / 完整部署、备份、回滚与恢复手册.
 - [`deploy/nginx/csp-report-only.md`](deploy/nginx/csp-report-only.md) — CSP rehearsal, nginx switch and config rollback / CSP 预演、nginx 切换与配置回滚.
 - [`docs/how-to-add-a-tool.md`](docs/how-to-add-a-tool.md) — add a tool in 5 minutes / 5 分钟接入新工具.
@@ -196,6 +256,7 @@ Configured by `BACKUP_ROOT` (deploy overrides, `deploy/DEPLOY.md` §7.4); restor
 - [`docs/adr/`](docs/adr/) — architecture decision records / 架构决策记录.
 - [`docs/standards/base/tool-metadata.md`](docs/standards/base/tool-metadata.md) and [`docs/standards/base/pointer-effects.md`](docs/standards/base/pointer-effects.md) — tool-card and pointer-effect standards / 工具卡与指针特效标准.
 - [`docs/visual-verification.md`](docs/visual-verification.md) and [`docs/screenshots/`](docs/screenshots/) — visual, accessibility and performance evidence / 视觉、可访问性与性能证据.
+- [`design-session/delivery.md`](design-session/delivery.md) — screenshot-to-brief mapping and deviations / 成品截图与 brief 的逐条对照与偏差记录.
 - [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`LICENSE`](LICENSE)
 
 ---

@@ -1,25 +1,29 @@
-# 入口页截图与 Lighthouse 原始数据（T6）
+# 入口页截图与 Lighthouse 原始数据（S4 · B 精密光栅）
 
-本目录是 T6 视觉与可访问性验收的真实产物，不是占位图。
+本目录是 S4（T4）视觉与可访问性验收的真实产物，不是占位图；旧「深空仪表台」方向的证据已随方向重做归档在 git 历史（`36d34fe`）。
 
 | 文件 | 像素尺寸 | 视口 / 全页 | 说明 |
 |---|---|---|---|
-| `entry-375.png` | 375×812 | 视口截图 | 375px 视口；812px 高只显示前 5 张卡（第 5 张底部约 2.4px 被裁），第 6 张在视口外 |
-| `entry-375-full.png` | 375×1062 | 全页截图（CDP `Page.captureScreenshot`，`captureBeyondViewport: true`） | 375px 宽，六张卡与页脚完整 |
-| `entry-desktop.png` | 1440×900 | 视口截图 | 桌面；内容约 695px 高，全部落在 900px 视口内 |
-| `entry-desktop-full.png` | 1440×900 | 全页截图（同上） | 内容不超视口，与 `entry-desktop.png` 逐像素相同（sha256 相同） |
+| `entry-375.png` | 375×812 | 视口截图 | 375px 静态视口（无指针特效） |
+| `entry-375-full.png` | 375×1538 | 全页截图（CDP `captureBeyondViewport: true`） | 375px 宽，六张卡与页脚完整 |
+| `entry-1440.png` | 1440×900 | 视口截图 | 桌面静态视口，三列 |
+| `entry-1440-pointer.png` | 1440×900 | 视口截图 | CDP 注入指针 (900, 380)：显影 / 聚光 / 准星 / 读数四层 |
+| `entry-1440-reduced.png` | 1440×900 | 视口截图 | `prefers-reduced-motion: reduce`；与静态图逐像素相同（特效层关闭） |
+| `entry-375-touch.png` | 375×812 | 视口截图 | 触屏模拟（`hover: none`、`pointer: coarse`）；与静态图逐像素相同 |
 | `entry-lighthouse-mobile.json` | — | — | Lighthouse 13.8.0 原始 JSON（移动端，`throttlingMethod: simulate`） |
 
 PNG sha256：
 
-```
-bc968728cc65adf35a6b3e9e24b2cd2a5f987bcf7ccce0f35dd95e8a02a735e4  entry-375-full.png
-5fb405496ddc017493ad1688377497bc3d022338f721f59916db9d7351cd93c8  entry-375.png
-beadde6cdf9340bd56ae1eaa445ae3fad80b6ca99ddbcbe34ada1fadbd83db77  entry-desktop-full.png
-beadde6cdf9340bd56ae1eaa445ae3fad80b6ca99ddbcbe34ada1fadbd83db77  entry-desktop.png
+```text
+92eadccf9c988799d15f0f3928ad847aac432bae597ba1b9b2d94d9b8a8dade9  entry-1440-pointer.png
+111368995f7a9b2b571bc49b82e424ec4c56e647fb534a10f8fd82d7c23fd363  entry-1440-reduced.png
+111368995f7a9b2b571bc49b82e424ec4c56e647fb534a10f8fd82d7c23fd363  entry-1440.png
+1694ec6a52db7415af776803a84baa798ca168e9b62b6ced46ac2ae73770f137  entry-375-full.png
+818566bd3c99d33aaa7bff710b7fcedcfa966366f2b2ddb19e92debb7f9cdd5e  entry-375-touch.png
+818566bd3c99d33aaa7bff710b7fcedcfa966366f2b2ddb19e92debb7f9cdd5e  entry-375.png
 ```
 
-- 浏览器：Google Chrome 159.0.8154.108，无头模式（`--headless=new`），设备像素比 1。
+- 浏览器：Google Chrome（无头模式 `--headless=new`），设备像素比 1。
 - 页面来源：本仓库 `npm run build` 产物，经 `astro preview` 在 `http://127.0.0.1:4321/` 提供。
-- 视口截图命令、全页测量与逐条布局数值见 `docs/visual-verification.md` §2–§4。
-- 本机未安装 Playwright 浏览器内核，因此没有使用 Playwright；Chrome 截图是真实渲染结果。
+- 一键重跑：`bash scripts/screenshots.sh`（内部调用 `scripts/cdp-shot.mjs`）。
+- 逐条布局数值、对比度、体积与 Lighthouse 结果见 `docs/visual-verification.md`。

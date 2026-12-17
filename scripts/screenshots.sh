@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
-# 重新生成 README / 视觉验收用的入口页截图。
+# 重新生成入口页视觉验收截图（B 精密光栅）。
 # 依赖：已 npm ci；本机有 Chrome（macOS 默认路径，其他平台用 CHROME=... 覆盖）。
+# 指针特效 / reduced-motion / 触屏证据由 scripts/cdp-shot.mjs 的 CDP 模拟生成。
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${PORT:-4321}
 CHROME=${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}
+export CHROME
 
-if [ ! -x "$CHROME" ]; then
-  if command -v google-chrome >/dev/null 2>&1; then
-    CHROME=$(command -v google-chrome)
-  else
-    echo "找不到 Chrome：$CHROME（用 CHROME=/path/to/chrome 指定）" >&2
-    exit 1
-  fi
+if [ ! -x "$CHROME" ] && ! command -v google-chrome >/dev/null 2>&1; then
+  echo "找不到 Chrome：$CHROME（用 CHROME=/path/to/chrome 指定）" >&2
+  exit 1
 fi
 
 cd "$ROOT"
@@ -34,11 +32,18 @@ done
 [ "$ready" = 1 ] || { echo "preview 未在 10s 内就绪，见 /tmp/intranet-nav-preview.log" >&2; exit 1; }
 
 mkdir -p docs/screenshots
-shot() { # <宽> <高> <输出>
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-    --window-size="$1,$2" --screenshot="$3" "http://127.0.0.1:$PORT/"
-}
+URL="http://127.0.0.1:$PORT/"
+shot() { node "$ROOT/scripts/cdp-shot.mjs" --url "$URL" "$@"; }
 
-shot 375 812 docs/screenshots/entry-375.png
-shot 1440 900 docs/screenshots/entry-desktop.png
-echo "已更新：docs/screenshots/entry-375.png、docs/screenshots/entry-desktop.png"
+# 静态：375 视口 + 全页、1440 视口
+shot --width 375  --height 812 --out docs/screenshots/entry-375.png
+shot --width 375  --height 812 --full-page --out docs/screenshots/entry-375-full.png
+shot --width 1440 --height 900 --out docs/screenshots/entry-1440.png
+# 桌面指针特效（CDP 注入指针坐标）
+shot --width 1440 --height 900 --pointer 900,380 --out docs/screenshots/entry-1440-pointer.png
+# prefers-reduced-motion: reduce
+shot --width 1440 --height 900 --reduced-motion --out docs/screenshots/entry-1440-reduced.png
+# 触屏模拟（粗指针 / 无 hover）；真机 iPhone 仍由 S5 用户确认
+shot --width 375  --height 812 --touch --out docs/screenshots/entry-375-touch.png
+
+echo "已更新 docs/screenshots/entry-*.png"

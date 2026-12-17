@@ -80,6 +80,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 - 首选 `src/styles/base-v2.css`：用现有令牌（`--bg`、`--panel`、`--line`、`--text`、`--muted`、`--accent`、`--space-*` 等），保持「精密光栅（B）：近黑点阵网格 + 硬边仪器面板 + 柠檬绿单强调」。
 - 不新增 UI 库、Tailwind、Preact、外部字体或 CDN。
 - 产物必须零内联、零外链（严格 CSP 无 `unsafe-inline` / `unsafe-eval`）。
+- 指针特效不是默认项：普通工具页不要复制特效层。确实需要时复用 `src/components/PointerOverlay.astro` 与 `src/scripts/pointer-*`，并遵守 `docs/standards/base/pointer-effects.md`（三档降级、CSSOM 写入、零网络）。
 
 ---
 

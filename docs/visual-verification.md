@@ -6,6 +6,8 @@
 - 验收对象：`src/pages/index.astro` 渲染的入口页（B 精密光栅）
 - 结论：**视觉、键盘、对比度、体积与 Lighthouse 项均通过；真机 iPhone 与「炫酷 / 高端」的最终判断留给 S5 用户确认。**
 
+> **S8 复核（2026-12-17）**：`bash scripts/screenshots.sh` 重跑后六张 PNG 的 sha256 与下方 §2 完全一致（界面自 S4 起未变）；生产侧的入口状态与观察窗结果记录在本次交付的运行记录里，本公开文档只写占位符。真机 iPhone 与审美确认仍未完成，留给 S9 用户决定。
+
 > **历史报告**：旧「深空仪表台」方向的验收报告已被本文件取代，不再作为现状。原文与旧截图保留在 git 历史（`git show 36d34fe:docs/visual-verification.md`），本目录只保留 B 方向的证据。
 
 ## 0. 验收结论一览
@@ -50,7 +52,7 @@ check-dist: 干净（4 个文件，其中 2 个 HTML、1 个 CSS、1 个 JS；�
 | 文件 | 像素尺寸 | 视口 / 全页 | 说明 |
 |---|---|---|---|
 | `docs/screenshots/entry-375.png` | 375×812 | 视口 | 静态；无指针特效 |
-| `docs/screenshots/entry-375-full.png` | 375×1538 | 全页（CDP `captureBeyondViewport`） | 六卡与页脚完整 |
+| `docs/screenshots/entry-375-full.png` | 375×1538 | 全页（CDP `captureBeyondViewport`） | 六卡与页脚完整；「full page」指整页，不是 `full` 特效档位（375px 下是 `touch`） |
 | `docs/screenshots/entry-1440.png` | 1440×900 | 视口 | 静态；三列 |
 | `docs/screenshots/entry-1440-pointer.png` | 1440×900 | 视口 | 指针注入 (900, 380)：显影、聚光、准星、读数 |
 | `docs/screenshots/entry-1440-reduced.png` | 1440×900 | 视口 | `prefers-reduced-motion: reduce`；与静态图逐像素相同 |
@@ -196,7 +198,7 @@ $ grep -o 'href="/[a-z-]*/"' dist/index.html | sort | uniq -c
 1. **真机 iPhone Safari** 的触屏、reduced-motion 与视觉确认：代理只能用 CDP 模拟，需 S5 由用户真机确认（`待验证`）。
 2. **「炫酷 / 高端」的审美确认**：由用户看截图判断，代理不自勾（S5 / S9）。
 3. **muted 未达 7:1 目标**：5.96 / 5.79 已过 AA；若需 7:1，把 `--muted` 调到 `#9a9a94`（实测约 7.20 / 7.00），属令牌微调，由用户 / S5 决定。
-4. **生产环境 CSP 响应头与六工具路径可达性**：属 S5 / S7，本报告只覆盖本地静态产物。
+4. **生产环境 CSP 响应头与六工具路径可达性**：S7 已在生产只读核对（入口 80/8443 均 200、CSP 与钉死值一致、六工具入口与数据白名单未回归），细节在运行记录；本报告仍只覆盖本地静态产物。真机浏览器复核属 S9。
 5. Lighthouse 为本地预览环境的移动端结果；`npm audit` 现有 4 个 moderate 告警（无 high / critical，`--audit-level=high` 退出码 0），依赖升级不在本 run。
 6. 触屏「弱化聚光」实验：默认关，未开启，未留证据。
 

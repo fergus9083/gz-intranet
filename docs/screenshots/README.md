@@ -5,7 +5,7 @@
 | 文件 | 像素尺寸 | 视口 / 全页 | 说明 |
 |---|---|---|---|
 | `entry-375.png` | 375×812 | 视口截图 | 375px 静态视口（无指针特效） |
-| `entry-375-full.png` | 375×1538 | 全页截图（CDP `captureBeyondViewport: true`） | 375px 宽，六张卡与页脚完整 |
+| `entry-375-full.png` | 375×1538 | 全页截图（CDP `captureBeyondViewport: true`） | 375px 宽，六张卡与页脚完整；「full page」指整页，不是 `full` 特效档位（375px 下是 `touch`） |
 | `entry-1440.png` | 1440×900 | 视口截图 | 桌面静态视口，三列 |
 | `entry-1440-pointer.png` | 1440×900 | 视口截图 | CDP 注入指针 (900, 380)：显影 / 聚光 / 准星 / 读数四层 |
 | `entry-1440-reduced.png` | 1440×900 | 视口截图 | `prefers-reduced-motion: reduce`；与静态图逐像素相同（特效层关闭） |
@@ -25,5 +25,6 @@ PNG sha256：
 
 - 浏览器：Google Chrome（无头模式 `--headless=new`），设备像素比 1。
 - 页面来源：本仓库 `npm run build` 产物，经 `astro preview` 在 `http://127.0.0.1:4321/` 提供。
-- 一键重跑：`bash scripts/screenshots.sh`（内部调用 `scripts/cdp-shot.mjs`）。
+- 最近一次重跑：2026-12-17（S8），六张 PNG 哈希与 S4 一致，说明界面未变。
+- 一键重跑：`bash scripts/screenshots.sh`（内部调用 `scripts/cdp-shot.mjs`）。若端口已被占用，脚本会复用同一端口上的预览服务；确认它服务的是本仓库页面（脚本会检查页面标记），否则用 `PORT=<空闲端口>` 重跑。Astro 的 preview 守护进程若已在跑，会复用其端口，可先用 `npx astro preview stop` 停掉。
 - 逐条布局数值、对比度、体积与 Lighthouse 结果见 `docs/visual-verification.md`。

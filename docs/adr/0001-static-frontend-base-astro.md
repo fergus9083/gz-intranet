@@ -15,6 +15,7 @@ gz-intranet 是部署在 nginx 上的内网多页导航站，现有入口页与�
 - 共享层用 `.astro` 布局与组件（props / slots / scoped CSS）。
 - 构建由 Astro 内置的 Vite 完成；不额外装 bundler。
 - 入口页默认零客户端 JS；需要交互时再按岛引入 Preact（当前不装）。
+- 后续注记（S4，2026-12-17）：入口页新增了一个同源外部的 vanilla 指针装饰模块（`src/scripts/pointer-effect.js`），不是框架岛，也没有引入 Preact 或任何运行时依赖。它遵守严格 CSP，三档降级见 `docs/standards/base/pointer-effects.md`。
 - 样式用普通 CSS + 设计令牌，不引入 UI 库或 Tailwind。
 
 ## 后果

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内网工具 · 密码生成器 · 候选 A 青柠微移（冷向·推荐）</title>
+<!-- 视觉原型 mockup：仅用于 S2 审美确认，非产品实现。
+     实现约束（ADR 0005）：CSP 严格、CSS/JS 同源外部文件、无外链；此处内联仅为自包含预览。 -->
+<style>
+  :root{
+    --mx:0.58; --my:0.42;
+    --accent:#c2ff6b; --accent-rgb:194,255,107;
+    --grid-size:24px; --reveal-size:320px; --spot-size:420px; --cross-alpha:0.14;
+    --bg:#050506; --panel:#0a0a0b; --hover:#0d0e0a;
+    --line:#1c1c1e; --text:#f4f4f2; --muted:#8b8b88;
+    --accent-dim:rgba(var(--accent-rgb),.28);
+    --grid:rgba(255,255,255,.035);
+    --grid-reveal:rgba(var(--accent-rgb),.20);
+    --spotlight:rgba(var(--accent-rgb),.09);
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .grid,.grid-reveal,.spot,.cross-x,.cross-y{pointer-events:none}
+  .grid{position:fixed;inset:0;z-index:0;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:var(--grid-size) var(--grid-size);background-position:0 0}
+  .grid-reveal{position:fixed;inset:0;z-index:0;background-image:radial-gradient(var(--grid-reveal) 1px,transparent 1px);background-size:var(--grid-size) var(--grid-size);background-position:0 0;
+    -webkit-mask-image:radial-gradient(var(--reveal-size) circle at calc(var(--mx)*100vw) calc(var(--my)*100vh),#000 0%,transparent 72%);
+    mask-image:radial-gradient(var(--reveal-size) circle at calc(var(--mx)*100vw) calc(var(--my)*100vh),#000 0%,transparent 72%)}
+  .spot{position:fixed;inset:0;z-index:0;background:radial-gradient(var(--spot-size) circle at calc(var(--mx)*100vw) calc(var(--my)*100vh),var(--spotlight),transparent 70%)}
+  .cross-x{position:fixed;z-index:0;left:0;right:0;top:calc(var(--my)*100vh);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),var(--cross-alpha)) 18%,rgba(var(--accent-rgb),var(--cross-alpha)) 82%,transparent)}
+  .cross-y{position:fixed;z-index:0;top:0;bottom:0;left:calc(var(--mx)*100vw);width:1px;background:linear-gradient(180deg,transparent,rgba(var(--accent-rgb),var(--cross-alpha)) 18%,rgba(var(--accent-rgb),var(--cross-alpha)) 82%,transparent)}
+  .readout{position:fixed;z-index:2;right:22px;bottom:16px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--accent);opacity:.85;pointer-events:none}
+  .readout span{color:var(--muted)}
+  .page{position:relative;z-index:1;width:100%;max-width:1040px;margin:0 auto;padding:6vh 28px 64px}
+  .masthead{padding-top:4vh}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .eyebrow .tick{width:10px;height:10px;border:1px solid var(--accent);position:relative}
+  .eyebrow .tick::after{content:"";position:absolute;inset:3px;background:var(--accent)}
+  h1{margin:18px 0 14px;font-size:clamp(46px,8vw,84px);line-height:.98;letter-spacing:-.055em;font-weight:700}
+  h1 .period{color:var(--accent)}
+  .sub{margin:0;max-width:46ch;color:var(--muted);font-size:16px}
+  .status{margin-top:22px;display:inline-flex;align-items:center;gap:9px;padding:5px 11px;border:1px solid var(--accent-dim);border-radius:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent)}
+  .status .pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .tools{margin-top:56px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .section-head h2{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .section-head .count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .panel{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:26px 26px 24px;max-width:680px;transition:border-color 160ms ease,background-color 160ms ease}
+  .panel:hover{border-color:var(--accent);background:var(--hover)}
+  .panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .idx{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--accent);border:1px solid var(--accent-dim);border-radius:999px;padding:3px 9px}
+  .field-label{display:block;margin:22px 0 8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:12px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+  .chip.on{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),.06)}
+  .inputmock{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:13px;color:var(--text);background:rgba(255,255,255,.02)}
+  .inputmock em{color:var(--muted);font-style:normal}
+  .output{margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--accent-dim);border-radius:8px;padding:14px 16px;background:rgba(var(--accent-rgb),.05)}
+  .output code{font-family:var(--mono);font-size:16px;letter-spacing:.06em;color:var(--accent)}
+  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--bg);background:var(--accent);border-radius:6px;padding:8px 12px}
+  .notes{margin-top:40px;max-width:680px}
+  .notes p{margin:14px 0 0;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .site-footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+  .site-footer p{margin:0}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:560px){
+    .page{padding:4vh 20px 48px}
+    h1{font-size:46px}
+    .readout,.cross-x,.cross-y,.grid-reveal{display:none}
+    .panel{padding:20px}
+    .output code{font-size:14px}
+  }
+  @media(prefers-reduced-motion:reduce){.grid-reveal,.spot,.cross-x,.cross-y{display:none}}
+</style>
+</head>
+<body>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="grid-reveal" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
+  <div class="cross-x" aria-hidden="true"></div>
+  <div class="cross-y" aria-hidden="true"></div>
+  <p class="readout" aria-hidden="true">X <b id="rx">0</b> <span>&middot;</span> Y <b id="ry">0</b></p>
+  <div class="page">
+    <header class="masthead">
+      <p class="eyebrow"><span class="tick"></span> SYS.INTRANET // TOOL 01</p>
+      <h1>密码生成器<span class="period">.</span></h1>
+      <p class="sub">在本地生成可记忆的独立密码，输入不上传。双算法、逐例可校验。</p>
+      <p class="status"><span class="pulse"></span> ONLINE &middot; LOCAL-ONLY</p>
+    </header>
+    <main>
+      <section class="tools" aria-labelledby="t">
+        <div class="section-head"><h2 id="t">参数 / PARAMETERS</h2><span class="count">02 FIELDS</span></div>
+        <div class="panel">
+          <div class="panel-top"><span class="idx">TOOL.01</span><span class="badge">ALGO READY</span></div>
+          <span class="field-label">算法 / ALGORITHM</span>
+          <div class="chips"><span class="chip on">花密 v2</span><span class="chip">双算法校验</span></div>
+          <span class="field-label">主记忆串 / MASTER INPUT</span>
+          <div class="inputmock">example.site <em>&middot; 本地计算，不上传</em></div>
+          <span class="field-label">生成结果 / OUTPUT</span>
+          <div class="output"><code>H7k-mQ2@ W9x!</code><span class="copy">复制</span></div>
+        </div>
+      </section>
+      <section class="notes" aria-labelledby="n">
+        <div class="section-head"><h2 id="n">说明 / NOTES</h2><span class="count">LOCAL</span></div>
+        <p>输入只在本机参与计算；结果与算法一致性由 30 个测试向量逐例校验。无外部依赖、无遥测，页面直出。</p>
+      </section>
+    </main>
+    <footer class="site-footer"><p>内网自用 &middot; 无外部资源 &middot; 静态直出</p></footer>
+  </div>
+<script>
+  (() => {
+    const root = document.documentElement;
+    const rx = document.getElementById('rx');
+    const ry = document.getElementById('ry');
+    const pad = (n) => String(Math.round(n)).padStart(4, '0');
+    const set = (x, y) => {
+      root.style.setProperty('--mx', String(x));
+      root.style.setProperty('--my', String(y));
+      rx.textContent = pad(x * innerWidth);
+      ry.textContent = pad(y * innerHeight);
+    };
+    addEventListener('mousemove', (e) => {
+      set((e.clientX / innerWidth).toFixed(3), (e.clientY / innerHeight).toFixed(3));
+    }, { passive: true });
+    // 截图定格：?mx=0.58&my=0.42 固定指针，让特效在静帧里可见。
+    const q = new URLSearchParams(location.search);
+    if (q.has('mx')) set(q.get('mx'), q.get('my') ?? 0.5);
+    else set(0.58, 0.42);
+  })();
+</script>
+</body>
+</html>

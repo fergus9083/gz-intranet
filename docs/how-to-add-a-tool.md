@@ -77,7 +77,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 ## 3. 样式放哪
 
-- 首选 `src/styles/base-v2.css`：用现有令牌（`--bg`、`--panel`、`--border`、`--text`、`--accent`、`--space-*` 等），保持「深空仪表台 · 单点信号」。
+- 首选 `src/styles/base-v2.css`：用现有令牌（`--bg`、`--panel`、`--line`、`--text`、`--muted`、`--accent`、`--space-*` 等），保持「精密光栅（B）：近黑点阵网格 + 硬边仪器面板 + 柠檬绿单强调」。
 - 不新增 UI 库、Tailwind、Preact、外部字体或 CDN。
 - 产物必须零内联、零外链（严格 CSP 无 `unsafe-inline` / `unsafe-eval`）。
 

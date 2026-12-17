@@ -264,7 +264,7 @@ ssh <host> 'ls /var/www/html/deploy/nginx/'        # No such file or directory�
 
 **根因假设（排序）**：① 文档按 443/Tailscale HTTPS 习惯写 URL，未对照实际 listen；② 假设 gz checkout 与本地 HEAD 同步；③ 未考虑 `/var/www/base` 首次部署前切换配置的 404 窗口。
 
-**回归测试（先红后绿）**：加一条文档 lint（grep 断言）：出现 `https://gz-server` 时必须带 `:8443`；引用 `/var/www/html/deploy/nginx` 时必须同时出现更新 checkout 的前置命令；必须出现部署顺序说明。先在当前文档上跑红。
+**回归测试（先红后绿）**：加一条文档 lint（grep 断言）：出现 `https://<server-hostname>` 时必须带 `:8443`；引用 `/var/www/html/deploy/nginx` 时必须同时出现更新 checkout 的前置命令；必须出现部署顺序说明。先在当前文档上跑红。
 
 ### L-04 DEPLOY.md / README 的部署顺序与端口说明
 

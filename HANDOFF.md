@@ -29,8 +29,8 @@
 
 ### 2.3 服务器现状（gz）
 
-- Ubuntu 26.10，hostname `VM-0-8-ubuntu`；nginx 已安装并 active；caddy 未启用。
-- Tailscale 节点：`gz-server <old-server-ip>`（Linux，本机）；`fergusmac-mini <device-ip>`（macOS，active，relay 经 gz）；`node <device-ip>`（iOS，tagged-devices）；`panstar-1 <device-ip>`。本机 Tailscale DNSName：`<server-hostname>.`
+- Ubuntu 26.10，hostname `<server-hostname>`；nginx 已安装并 active；caddy 未启用。
+- Tailscale 节点：`<server-hostname> <old-server-ip>`（Linux，本机）；`<mac-device> <device-ip>`（macOS，active，relay 经 gz）；`<ios-device> <device-ip>`（iOS，tagged-devices）；`<other-device> <device-ip>`。本机 Tailscale DNSName：`<server-hostname>.`
 - nginx 配置 `/etc/nginx/sites-enabled/guiyang` → `/etc/nginx/sites-available/guiyang`：`server_name <domain> <domain> _; root /var/www/guiyang-v3;`；443 使用 Let's Encrypt 证书 `/etc/letsencrypt/live/<domain>/fullchain.pem` 与 `privkey.pem`；80 端口做跳转/404。
 - nginx 监听 `0.0.0.0:80` 与 `0.0.0.0:443`。
 - `/var/www` 内容：`guiyang/`（root 拥有）与 `guiyang-v3/`（ubuntu 拥有）各含 `index.html / guide.html / tickets.html / assets/ / data/`；当前网站根是 `guiyang-v3/`，其 `index.html` 标题为「行程｜贵阳旅行行程」，三个页签「行程 / 票务预约 / 精编正文」，内容来自 B 站阿眯 sn 贵阳攻略整理，快照 2026-12-13。`html/`（root 拥有）只有 nginx 默认页 `index.nginx-debian.html`。这几个目录都不是 git 仓库。

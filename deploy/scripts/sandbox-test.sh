@@ -190,9 +190,9 @@ fi
 ok "DEPLOY.md 无 sudo DIST_DIR= 形式"
 
 CSP_MD="$SCRIPT_DIR/../nginx/csp-report-only.md"
-bare_urls=$(grep -o "https://gz-server[^ )'\"]*" "$CSP_MD" | grep -v ":8443" || true)
-[ -z "$bare_urls" ] || fail "csp-report-only.md 的 gz-server URL 缺 :8443（实际只监听 80/8443）：$bare_urls"
-ok "csp-report-only.md 的 gz-server URL 都带 :8443（与 listen 一致）"
+bare_urls=$(grep -o "https://<server-hostname>[^ )'\"]*" "$CSP_MD" | grep -v ":8443" || true)
+[ -z "$bare_urls" ] || fail "csp-report-only.md 的 <server-hostname> URL 缺 :8443（实际只监听 80/8443）：$bare_urls"
+ok "csp-report-only.md 的 <server-hostname> URL 都带 :8443（与 listen 一致）"
 if grep -q "/var/www/html/deploy/nginx" "$CSP_MD"; then
   grep -q "git -C /var/www/html pull" "$CSP_MD" ||
     fail "csp-report-only.md 引用 gz checkout 的 deploy/nginx，却没有更新 checkout 的前置命令"

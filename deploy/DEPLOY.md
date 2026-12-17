@@ -1,6 +1,6 @@
 # 部署与恢复说明（软件追踪系统 / Intranet Nav）
 
-本文件说明软件追踪系统在广州服务器（SSH alias `gz`，内网地址 `<server-ip>`，主机名 `gz-server`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/intranet-nav.conf`，数据样例在 `deploy/software-tracker/`。
+本文件说明软件追踪系统在广州服务器（SSH alias `gz`，内网地址 `<server-ip>`，主机名 `<server-hostname>`）上的数据落盘规范、部署与恢复步骤。配套 nginx 配置源：`deploy/nginx/intranet-nav.conf`，数据样例在 `deploy/software-tracker/`。
 
 > 访问地址（S7 实测，2026-12-16）：HTTP `http://<server-ip>/`（80）；HTTPS `https://<server-ip>:8443/` 或 `https://<server-hostname>:8443/`（8443，**不是 443**，服务器没有监听 443）。HTTP:80 当前直接提供站点，**不跳转 HTTPS**。
 >

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内网导航 · 候选 A 极光深空</title>
+<style>
+  :root {
+    --mx: 0.5;
+    --my: 0.4;
+    --bg: #07070e;
+    --text: #ecebf4;
+    --muted: #9a97ad;
+    --line: rgba(255, 255, 255, 0.09);
+    --violet: #8b7bff;
+    --cyan: #4ee1c8;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* 鼠标跟随：三层极光 + 光标柔光。全部由 --mx / --my 驱动。 */
+  .aurora { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.6;
+    will-change: transform;
+  }
+  .blob-1 {
+    width: 74vmax; height: 74vmax; left: -24vmax; top: -28vmax;
+    background: radial-gradient(closest-side, rgba(139, 123, 255, 0.5), transparent 70%);
+    transform: translate(calc(var(--mx) * 10vw), calc(var(--my) * 8vh));
+  }
+  .blob-2 {
+    width: 58vmax; height: 58vmax; right: -16vmax; top: 4vmax;
+    background: radial-gradient(closest-side, rgba(78, 225, 200, 0.30), transparent 70%);
+    transform: translate(calc(var(--mx) * -14vw), calc(var(--my) * 10vh));
+  }
+  .blob-3 {
+    width: 48vmax; height: 48vmax; left: 22vmax; bottom: -22vmax;
+    background: radial-gradient(closest-side, rgba(255, 122, 182, 0.20), transparent 70%);
+    transform: translate(calc(var(--mx) * 12vw), calc(var(--my) * -12vh));
+  }
+  .cursor-glow {
+    position: fixed; left: 0; top: 0; width: 640px; height: 640px;
+    pointer-events: none; z-index: 1;
+    transform: translate(calc(var(--mx) * 100vw - 320px), calc(var(--my) * 100vh - 320px));
+    background: radial-gradient(circle, rgba(160, 150, 255, 0.13), transparent 62%);
+  }
+
+  .page {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 6vh 28px 64px;
+  }
+
+  .masthead { display: flex; flex-direction: column; gap: 0; padding-top: 4vh; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(44px, 7vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    background: linear-gradient(120deg, #ffffff 18%, #c9c2ff 56%, #8be8d8 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { margin: 0; max-width: 46ch; color: var(--muted); font-size: 16px; }
+  .status {
+    margin-top: 22px;
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .status .pulse {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .tools { margin-top: 56px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .section-head .count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 152px;
+    padding: 22px 22px 20px;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.015));
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    overflow: hidden;
+  }
+  .tool-card::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(320px circle at 20% 0%, rgba(139, 123, 255, 0.10), transparent 60%);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+  .tool-card:hover, .tool-card:focus-visible {
+    border-color: rgba(139, 123, 255, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 44px -22px rgba(139, 123, 255, 0.55);
+    background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02));
+  }
+  .tool-card:hover::before, .tool-card:focus-visible::before { opacity: 1; }
+  .idx { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+  .title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .desc { font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 32ch; }
+  .arrow {
+    position: absolute; right: 18px; bottom: 16px;
+    font-family: var(--mono); font-size: 14px; color: var(--violet);
+    opacity: 0; transform: translateX(-6px);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .tool-card:hover .arrow, .tool-card:focus-visible .arrow { opacity: 1; transform: translateX(0); }
+
+  .site-footer {
+    margin-top: 60px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .site-footer p { margin: 0; }
+
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .page { padding: 4vh 20px 48px; }
+    h1 { font-size: 44px; }
+    .tool-grid { grid-template-columns: 1fr; }
+    .tool-card { min-height: 132px; padding: 20px; }
+  }
+  @media (hover: none) {
+    .arrow { opacity: 0.7; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .cursor-glow { display: none; }
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="masthead">
+      <p class="eyebrow"><span class="dot"></span> Intranet Gateway · 内网自用</p>
+      <h1>内网导航</h1>
+      <p class="sub">六个工具，一个入口。仅在局域网内可达，无外部依赖。</p>
+      <p class="status"><span class="pulse"></span> ONLINE · 静态直出</p>
+    </header>
+
+    <main>
+      <section class="tools" aria-labelledby="tools-title">
+        <div class="section-head">
+          <h2 id="tools-title">我的工具</h2>
+          <span class="count">06 / 06</span>
+        </div>
+        <ul class="tool-grid">
+          <li><a class="tool-card" href="#"><span class="idx">01</span><span class="title">密码生成器</span><span class="desc">在本地生成可记忆的独立密码，输入不上传。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">02</span><span class="title">软件追踪</span><span class="desc">追踪软件版本与发布状态，稳定版推送到手机。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">03</span><span class="title">生日提醒</span><span class="desc">记录亲友生日，按天推送提醒，支持演练。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">04</span><span class="title">演唱会行程</span><span class="desc">按开售与演出双轴查看演唱会资讯并提醒。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">05</span><span class="title">Go 额度</span><span class="desc">查看 Go 相关额度与用量状态。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">06</span><span class="title">AI 雷达</span><span class="desc">汇总 AI 领域动态与关注项。</span><span class="arrow">↗</span></a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>内网自用 · 无外部资源 · 静态直出</p>
+    </footer>
+  </div>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const set = (x, y) => {
+      root.style.setProperty('--mx', String(x));
+      root.style.setProperty('--my', String(y));
+    };
+    addEventListener('mousemove', (e) => {
+      set((e.clientX / innerWidth).toFixed(3), (e.clientY / innerHeight).toFixed(3));
+    }, { passive: true });
+    // 截图用：?mx=0.6&my=0.3 固定指针位置，让特效在静帧里可见。
+    const q = new URLSearchParams(location.search);
+    if (q.has('mx')) set(q.get('mx'), q.get('my') ?? 0.5);
+  })();
+</script>
+</body>
+</html>

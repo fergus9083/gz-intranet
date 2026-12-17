@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内网导航 · 候选 B 精密光栅</title>
+<style>
+  :root {
+    --mx: 0.5;
+    --my: 0.4;
+    --bg: #050506;
+    --text: #f4f4f2;
+    --muted: #8b8b88;
+    --line: #1c1c1e;
+    --lime: #d6ff4b;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* 鼠标跟随：栅格随光标显影 + 十字准星 + 坐标读数。 */
+  .grid, .grid-reveal, .spot, .cross-x, .cross-y, .cross-dot, .readout { pointer-events: none; }
+  .grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .grid-reveal {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(214,255,75,0.20) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(214,255,75,0.20) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(300px circle at calc(var(--mx) * 100vw) calc(var(--my) * 100vh), #000 0%, transparent 72%);
+    mask-image: radial-gradient(300px circle at calc(var(--mx) * 100vw) calc(var(--my) * 100vh), #000 0%, transparent 72%);
+  }
+  .spot {
+    position: fixed; inset: 0;
+    background: radial-gradient(420px circle at calc(var(--mx) * 100vw) calc(var(--my) * 100vh), rgba(214,255,75,0.09), transparent 70%);
+  }
+  .cross-x {
+    position: fixed; left: 0; right: 0; top: calc(var(--my) * 100vh); height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(214,255,75,0.30) 18%, rgba(214,255,75,0.30) 82%, transparent);
+  }
+  .cross-y {
+    position: fixed; top: 0; bottom: 0; left: calc(var(--mx) * 100vw); width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(214,255,75,0.30) 18%, rgba(214,255,75,0.30) 82%, transparent);
+  }
+  .cross-dot {
+    position: fixed;
+    left: calc(var(--mx) * 100vw); top: calc(var(--my) * 100vh);
+    width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 14px var(--lime);
+  }
+  .readout {
+    position: fixed; right: 22px; bottom: 16px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--lime); opacity: 0.85;
+  }
+  .readout span { color: var(--muted); }
+
+  .page {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 1040px; margin: 0 auto;
+    padding: 6vh 28px 64px;
+  }
+
+  .masthead { padding-top: 4vh; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin: 0;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .eyebrow .tick { width: 10px; height: 10px; border: 1px solid var(--lime); position: relative; }
+  .eyebrow .tick::after {
+    content: ""; position: absolute; inset: 3px; background: var(--lime);
+  }
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(46px, 8vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    font-weight: 700;
+  }
+  h1 .period { color: var(--lime); }
+  .sub { margin: 0; max-width: 46ch; color: var(--muted); font-size: 16px; }
+  .status {
+    margin-top: 22px;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 5px 11px;
+    border: 1px solid rgba(214,255,75,0.28);
+    border-radius: 6px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    color: var(--lime);
+  }
+  .status .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+
+  .tools { margin-top: 56px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+  }
+  .section-head .count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .tool-card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: 152px;
+    padding: 20px;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0a0a0b;
+    transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    overflow: hidden;
+  }
+  .tool-card:hover, .tool-card:focus-visible {
+    border-color: var(--lime);
+    background: #0d0e0a;
+    transform: translateY(-2px);
+  }
+  .idx { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+  .title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .desc { font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 32ch; }
+  .arrow {
+    position: absolute; right: 16px; bottom: 14px;
+    font-family: var(--mono); font-size: 14px; color: var(--lime);
+    opacity: 0.35; transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .tool-card:hover .arrow, .tool-card:focus-visible .arrow { opacity: 1; transform: translate(2px, -2px); }
+
+  .site-footer {
+    margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted);
+  }
+  .site-footer p { margin: 0; }
+
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .page { padding: 4vh 20px 48px; }
+    h1 { font-size: 46px; }
+    .tool-grid { grid-template-columns: 1fr; }
+    .tool-card { min-height: 132px; }
+    .readout { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid-reveal, .spot, .cross-x, .cross-y, .cross-dot { display: none; }
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="grid-reveal" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
+  <div class="cross-x" aria-hidden="true"></div>
+  <div class="cross-y" aria-hidden="true"></div>
+  <div class="cross-dot" aria-hidden="true"></div>
+  <p class="readout" aria-hidden="true">X <b id="rx">0720</b> <span>·</span> Y <b id="ry">0360</b></p>
+
+  <div class="page">
+    <header class="masthead">
+      <p class="eyebrow"><span class="tick"></span> SYS.INTRANET // GATEWAY 01</p>
+      <h1>内网导航<span class="period">.</span></h1>
+      <p class="sub">六个工具，一个入口。仅在局域网内可达，无外部依赖。</p>
+      <p class="status"><span class="pulse"></span> ONLINE · STATIC</p>
+    </header>
+
+    <main>
+      <section class="tools" aria-labelledby="tools-title">
+        <div class="section-head">
+          <h2 id="tools-title">我的工具</h2>
+          <span class="count">06 / 06</span>
+        </div>
+        <ul class="tool-grid">
+          <li><a class="tool-card" href="#"><span class="idx">01</span><span class="title">密码生成器</span><span class="desc">在本地生成可记忆的独立密码，输入不上传。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">02</span><span class="title">软件追踪</span><span class="desc">追踪软件版本与发布状态，稳定版推送到手机。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">03</span><span class="title">生日提醒</span><span class="desc">记录亲友生日，按天推送提醒，支持演练。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">04</span><span class="title">演唱会行程</span><span class="desc">按开售与演出双轴查看演唱会资讯并提醒。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">05</span><span class="title">Go 额度</span><span class="desc">查看 Go 相关额度与用量状态。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">06</span><span class="title">AI 雷达</span><span class="desc">汇总 AI 领域动态与关注项。</span><span class="arrow">↗</span></a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>内网自用 · 无外部资源 · 静态直出</p>
+    </footer>
+  </div>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const rx = document.getElementById('rx');
+    const ry = document.getElementById('ry');
+    const pad = (n) => String(Math.round(n)).padStart(4, '0');
+    const set = (x, y) => {
+      root.style.setProperty('--mx', String(x));
+      root.style.setProperty('--my', String(y));
+      rx.textContent = pad(x * innerWidth);
+      ry.textContent = pad(y * innerHeight);
+    };
+    addEventListener('mousemove', (e) => {
+      set((e.clientX / innerWidth).toFixed(3), (e.clientY / innerHeight).toFixed(3));
+    }, { passive: true });
+    // 截图用：?mx=0.6&my=0.3 固定指针位置，让特效在静帧里可见。
+    const q = new URLSearchParams(location.search);
+    if (q.has('mx')) set(q.get('mx'), q.get('my') ?? 0.5);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内网导航 · 候选 C 金属光谱</title>
+<style>
+  :root {
+    --mx: 0.5;
+    --my: 0.4;
+    --angle: 120;
+    --bg: #0c0b0a;
+    --text: #f5f0e9;
+    --muted: #a39a8f;
+    --line: rgba(255, 255, 255, 0.08);
+    --amber: #ffb27a;
+    --rose: #ff7ab6;
+    --ice: #7ae0ff;
+    --mint: #d6ff8a;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* 鼠标跟随：暖色光晕随指针移动，锥形渐变角度由指针方位驱动。 */
+  .glow {
+    position: fixed; left: 0; top: 0; width: 900px; height: 900px;
+    pointer-events: none; z-index: 0;
+    transform: translate(calc(var(--mx) * 100vw - 450px), calc(var(--my) * 100vh - 450px));
+    background: radial-gradient(circle at center, rgba(255, 140, 90, 0.13), rgba(255, 122, 182, 0.06) 36%, transparent 66%);
+    filter: blur(8px);
+  }
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(255, 178, 122, 0.07), transparent 70%),
+      radial-gradient(900px 600px at 90% 110%, rgba(122, 224, 255, 0.05), transparent 70%);
+  }
+  .hairline {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.5;
+    background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 88px 88px;
+  }
+
+  .page {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 1040px; margin: 0 auto;
+    padding: 6vh 28px 64px;
+  }
+
+  .masthead { padding-top: 4vh; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin: 0;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .orb {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: conic-gradient(from calc(var(--angle) * 1deg), var(--amber), var(--rose), var(--ice), var(--mint), var(--amber));
+    box-shadow: 0 0 12px rgba(255, 178, 122, 0.45);
+  }
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(44px, 7vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    background: linear-gradient(100deg, #ffffff 8%, #ffd9b8 38%, #ffffff 58%, #ffc1d9 84%, #ffffff 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { margin: 0; max-width: 46ch; color: var(--muted); font-size: 16px; }
+  .status {
+    margin-top: 22px;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .status .pulse {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: conic-gradient(from calc(var(--angle) * 1deg), var(--amber), var(--rose), var(--ice), var(--mint), var(--amber));
+  }
+
+  .tools { margin-top: 56px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 {
+    margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+  }
+  .section-head .count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .tool-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .tool-card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: 152px;
+    padding: 22px;
+    text-decoration: none;
+    border-radius: 16px;
+    background: #141210;
+    transition: transform 180ms ease;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* 虹彩描边：conic-gradient 只显示 1px 边框，角度随指针方位变化。 */
+  .tool-card::before {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from calc(var(--angle) * 1deg),
+      rgba(255,178,122,0.85), rgba(255,122,182,0.55), rgba(122,224,255,0.55),
+      rgba(214,255,138,0.5), rgba(255,178,122,0.85));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.45;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* 指针在卡面上的镜面高光。 */
+  .tool-card::after {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(260px circle at var(--cx, 50%) var(--cy, 50%), rgba(255, 200, 160, 0.10), transparent 62%);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+  }
+  .tool-card:hover { transform: translateY(-3px); }
+  .tool-card:hover::before, .tool-card:focus-visible::before { opacity: 1; }
+  .tool-card:hover::after, .tool-card:focus-visible::after { opacity: 1; }
+  .tool-card > * { position: relative; z-index: 1; }
+
+  .idx { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+  .title { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .desc { font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 32ch; }
+  .arrow {
+    position: absolute; right: 18px; bottom: 16px;
+    font-family: var(--mono); font-size: 14px;
+    background: linear-gradient(90deg, var(--amber), var(--rose));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    opacity: 0.5; transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .tool-card:hover .arrow, .tool-card:focus-visible .arrow { opacity: 1; transform: translate(2px, -2px); }
+
+  .site-footer {
+    margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted);
+  }
+  .site-footer p { margin: 0; }
+
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .page { padding: 4vh 20px 48px; }
+    h1 { font-size: 44px; }
+    .tool-grid { grid-template-columns: 1fr; }
+    .tool-card { min-height: 132px; padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow { display: none; }
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="hairline" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="masthead">
+      <p class="eyebrow"><span class="orb"></span> Intranet Gateway · 内网自用</p>
+      <h1>内网导航</h1>
+      <p class="sub">六个工具，一个入口。仅在局域网内可达，无外部依赖。</p>
+      <p class="status"><span class="pulse"></span> ONLINE · 静态直出</p>
+    </header>
+
+    <main>
+      <section class="tools" aria-labelledby="tools-title">
+        <div class="section-head">
+          <h2 id="tools-title">我的工具</h2>
+          <span class="count">06 / 06</span>
+        </div>
+        <ul class="tool-grid">
+          <li><a class="tool-card" href="#"><span class="idx">01</span><span class="title">密码生成器</span><span class="desc">在本地生成可记忆的独立密码，输入不上传。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">02</span><span class="title">软件追踪</span><span class="desc">追踪软件版本与发布状态，稳定版推送到手机。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">03</span><span class="title">生日提醒</span><span class="desc">记录亲友生日，按天推送提醒，支持演练。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">04</span><span class="title">演唱会行程</span><span class="desc">按开售与演出双轴查看演唱会资讯并提醒。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">05</span><span class="title">Go 额度</span><span class="desc">查看 Go 相关额度与用量状态。</span><span class="arrow">↗</span></a></li>
+          <li><a class="tool-card" href="#"><span class="idx">06</span><span class="title">AI 雷达</span><span class="desc">汇总 AI 领域动态与关注项。</span><span class="arrow">↗</span></a></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>内网自用 · 无外部资源 · 静态直出</p>
+    </footer>
+  </div>
+
+<script>
+  (() => {
+    const root = document.documentElement;
+    const set = (x, y) => {
+      root.style.setProperty('--mx', String(x));
+      root.style.setProperty('--my', String(y));
+      const ang = Math.round((Math.atan2(y - 0.5, x - 0.5) * 180) / Math.PI + 180);
+      root.style.setProperty('--angle', String(ang));
+    };
+    addEventListener('mousemove', (e) => {
+      set((e.clientX / innerWidth).toFixed(3), (e.clientY / innerHeight).toFixed(3));
+    }, { passive: true });
+    document.querySelectorAll('.tool-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--cx', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--cy', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+    // 截图用：?mx=0.6&my=0.3 固定指针位置，让特效在静帧里可见。
+    const q = new URLSearchParams(location.search);
+    if (q.has('mx')) set(q.get('mx'), q.get('my') ?? 0.5);
+  })();
+</script>
+</body>
+</html>

@@ -3,12 +3,19 @@ import type { Tool } from '../data/tools';
 
 interface Props {
   tool: Tool;
+  /** 1-based 数组序号，渲染为等宽编号 01–06（不是新数据字段）。 */
+  index: number;
 }
 
-const { tool } = Astro.props;
+const { tool, index } = Astro.props;
+const label = String(index).padStart(2, '0');
 ---
 
 <a class="tool-card" href={tool.href}>
+  <span class="tool-card-top">
+    <span class="tool-card-index" aria-hidden="true">{label}</span>
+    <span class="tool-card-arrow" aria-hidden="true">↗</span>
+  </span>
   <span class="tool-card-title">{tool.title}</span>
   <span class="tool-card-desc">{tool.desc}</span>
 </a>

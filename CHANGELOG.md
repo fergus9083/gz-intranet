@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
-## [Unreleased]
+## [0.3.0] - 2026-12-18
 
 ### Added / 新增
 - Password generator subpage: generate 4–32 character passwords locally with two verified algorithms (legacy and v2); no network request, no storage, no cookies. 密码生成器子页：本地生成 4–32 位密码，两种已逐例校验的算法（旧版与花密 v2）；不联网、不写存储、不读 cookie。

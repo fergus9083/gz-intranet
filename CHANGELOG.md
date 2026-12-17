@@ -3,8 +3,26 @@
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 本项目的重要变更记录在此。格式遵循 Keep a Changelog，版本号遵循 SemVer。
 
-No tag existed before this release; the entries below are the first release. Version confirmed at release time (S9): `0.1.0`.
-此前无 tag；以下为首个版本的内容。版本号在发布时（S9）确认：`0.1.0`。
+Version numbers are confirmed at release time (S9).
+版本号在发布时（S9）确认。
+
+## [0.2.0] - 2026-12-17
+
+### Added / 新增
+- Precision Raster entry page: tool cards with a layered pointer effect in four layers and three tiers of degradation (full / lite / off); touch devices get a static grid. 精密光栅入口页：四层指针特效与三档降级，触屏使用静态网格。
+- `base.pointer-effects` standard and a CDP screenshot script for reproducible visual evidence. `base.pointer-effects` 标准与可复现的 CDP 截图脚本。
+
+### Changed / 变更
+- Entry page redesigned in the B "Precision Raster" direction with accessibility and performance evidence. 入口页按 B「精密光栅」方向重做，并附无障碍与性能证据。
+- README and docs rewritten for a public audience; new operations runbook `docs/operations.md`. README 与文档改为面向公众读者；新增运维手册 `docs/operations.md`。
+
+### Fixed / 修复
+- README referenced a missing screenshot and stale test/asset counts. README 引用了不存在的截图与过期数字。
+- Deploy lock race, HSTS header, and check-dist edge cases carried over from the previous review. 部署锁竞态、HSTS 头与 check-dist 边界问题。
+
+### Security / 安全
+- Secret scan of tracked files and history: no credentials, databases or dumps. CI now runs the secret scan. 跟踪文件与历史密钥扫描无凭据；CI 现会运行密钥扫描。
+- 4 moderate dependency advisories remain (Astro build chain, no non-breaking fix). 仍有 4 个 moderate 依赖告警（Astro 构建链，无非破坏性修复）。
 
 ## [0.1.0] - 2026-12-16
 

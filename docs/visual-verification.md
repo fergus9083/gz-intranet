@@ -44,7 +44,7 @@
 $ npm ci
 $ npm run build
 $ npm run check:dist
-check-dist: 干净（4 个文件，其中 2 个 HTML、1 个 CSS、1 个 JS；无内联、无外链、JS 无网络）
+check-dist: 干净（3 个文件，其中 1 个 HTML、1 个 CSS、1 个 JS；无内联、无外链、JS 无网络）
 ```
 
 ## 2. 截图
@@ -147,7 +147,7 @@ for (const [a,b] of [["#f4f4f2","#050506"],["#8b8b88","#050506"],["#8b8b88","#0a
 | `dist/_astro/PointerOverlay.astro_astro_type_script_index_0_lang.<hash>.js` | 1,822 B | **854 B** |
 | 入口页核心合计 | 11,377 B | **4,027 B**（≤200KB，约 2%） |
 
-`dist/tool-skeleton/index.html` 1,440 B（gz 829 B）不属于入口页核心资源。复核：
+工具骨架模板在 `src/templates/tool-skeleton.astro`，不是页面、不参与构建；`dist/` 只有入口页资源。复核：
 
 ```text
 for f in $(find dist -type f | sort); do printf '%s raw=%s gz=%s\n' "$f" "$(wc -c < "$f")" "$(gzip -c "$f" | wc -c)"; done
@@ -178,7 +178,7 @@ $ grep -o 'href="/[a-z-]*/"' dist/index.html | sort | uniq -c
 
 ## 8. 产物内联 / 外链 / JS 零网络检查
 
-`npm run check:dist` 通过（4 个文件：2 HTML、1 CSS、1 JS；无内联、无外链、JS 无网络）。逐项 grep `dist/`：
+`npm run check:dist` 通过（3 个文件：1 HTML、1 CSS、1 JS；无内联、无外链、JS 无网络）。逐项 grep `dist/`：
 
 | 模式 | 匹配数 |
 |---|---|

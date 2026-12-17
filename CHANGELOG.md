@@ -6,6 +6,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
+## [Unreleased]
+
+### Fixed / 修复
+- Data endpoints now allow only known public files; every other path is denied. 数据接口改为只放行已知公开文件，其余一律拒绝。
+- 4 moderate dependency advisories cleared with a `css-what` override (no Astro downgrade). 用 `css-what` override 消除 4 个 moderate 依赖告警（不降级 Astro）。
+- The tool skeleton moved out of the build (`src/templates/`), so `dist/` has 3 files. 工具骨架移出构建（`src/templates/`），`dist/` 只剩 3 个文件。
+- `concert-tracker` directory tightened to 750 with group `www-data`. `concert-tracker` 目录收紧为 750，属组 `www-data`。
+
 ## [0.2.0] - 2026-12-17
 
 ### Added / 新增

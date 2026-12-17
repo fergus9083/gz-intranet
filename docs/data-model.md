@@ -37,6 +37,6 @@
 
 ## 3. 静态产物
 
-`npm run build` 产出 4 个文件：2 个 HTML（`dist/index.html`、`dist/tool-skeleton/index.html`）、1 个 CSS（`dist/_astro/*.css`）与 1 个 JS（`dist/_astro/PointerOverlay*.js`，指针特效的外部同源模块）。构建门禁 `scripts/check-dist.mjs` 保证无内联、无外链、JS 无网络。
+`npm run build` 产出 3 个文件：1 个 HTML（`dist/index.html`）、1 个 CSS（`dist/_astro/*.css`）与 1 个 JS（`dist/_astro/PointerOverlay*.js`，指针特效的外部同源模块）。构建门禁 `scripts/check-dist.mjs` 保证无内联、无外链、JS 无网络。
 
 入口页核心资源（HTML + CSS + JS）gzip 合计 4,027 B；Lighthouse 移动端性能 / 可访问性 100 / 100（证据见 `docs/visual-verification.md`）。

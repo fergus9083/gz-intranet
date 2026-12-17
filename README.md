@@ -100,8 +100,8 @@ npm run preview -- --port 4322 --host 127.0.0.1
 # open http://127.0.0.1:4322/
 ```
 
-These commands were last verified on **2026-12-17** (macOS, Node 24.24.0): `npm test` is **38/38** and `check:dist` reports **4 files (2 HTML, 1 CSS, 1 JS)**.
-以上命令最近于 **2026-12-17** 在本机实际运行（macOS，Node 24.24.0）：`npm test` **38/38**，`check:dist` 报告 **4 个文件（2 HTML、1 CSS、1 JS）**。
+These commands were last verified on **2026-12-17** (macOS, Node 24.24.0): `npm test` is **42/42** and `check:dist` reports **3 files (1 HTML, 1 CSS, 1 JS)**.
+以上命令最近于 **2026-12-17** 在本机实际运行（macOS，Node 24.24.0）：`npm test` **42/42**，`check:dist` 报告 **3 个文件（1 HTML、1 CSS、1 JS）**。
 
 ---
 
@@ -160,8 +160,8 @@ Runbook for the entry page (deploy, observation window, rollback, troubleshootin
 
 ## Adding a tool / 接入新工具
 
-If the tool page already exists, add one `Tool` to `src/data/tools.ts`. If it does not, copy `src/pages/tool-skeleton.astro`, create the page, then register it and give nginx a way to serve it. Step-by-step guide: `docs/how-to-add-a-tool.md`.
-工具页已存在时，只在 `src/data/tools.ts` 加一条 `Tool`；还没有页面时，从 `src/pages/tool-skeleton.astro` 复制新建，再登记并让 nginx 能提供该路径。分步指南见 `docs/how-to-add-a-tool.md`。
+If the tool page already exists, add one `Tool` to `src/data/tools.ts`. If it does not, copy `src/templates/tool-skeleton.astro`, create the page, then register it and give nginx a way to serve it. Step-by-step guide: `docs/how-to-add-a-tool.md`.
+工具页已存在时，只在 `src/data/tools.ts` 加一条 `Tool`；还没有页面时，从 `src/templates/tool-skeleton.astro` 复制新建，再登记并让 nginx 能提供该路径。分步指南见 `docs/how-to-add-a-tool.md`。
 
 ---
 

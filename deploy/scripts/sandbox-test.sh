@@ -517,84 +517,68 @@ fi
 ok "无 latest 且仅有不完整备份时 rollback 被拒绝"
 check_eq "live2" "$(cat "$NL2/base/index.html")" "不完整备份未被恢复进新侧"
 
-echo "== 18. data alias deny 名单：从真实 nginx 配置提取并核对 =="
+echo "== 18. data 接口：只放行白名单文件，其余全拒 =="
 NGINX_CONF="$SCRIPT_DIR/../nginx/intranet-nav.conf"
 check_file "$NGINX_CONF" "站点配置源存在"
 
-# 取某个 data location 块内的 alias 行（保留缩进，逐字比较）。
-extract_alias_line() {
-  awk -v loc="location $1" '
-    index($0, loc) > 0 { inblock = 1; next }
-    inblock && /^[ \t]*alias / { print; exit }
-    inblock && /^[ \t]*}[ \t]*$/ { exit }
-  ' "$NGINX_CONF"
+# 白名单写法：location = <uri> { alias <文件>; }
+extract_exact_line() { # uri
+  grep -F "location = $1 { alias " "$NGINX_CONF" | head -1
 }
 
-# 取某个 data location 块内嵌的 deny 正则：location ~ (<re>) { deny all; }
-extract_deny_re() {
-  awk -v loc="location $1" '
-    index($0, loc) > 0 { inblock = 1; next }
-    inblock && /deny all;/ {
-      line = $0
-      sub(/^[ \t]*location ~ /, "", line)
-      i = index(line, " { deny all; }")
-      if (i > 0) line = substr(line, 1, i - 1)
-      print line
-      exit
-    }
-    inblock && /^[ \t]*}[ \t]*$/ { exit }
-  ' "$NGINX_CONF"
-}
-
-expect_denied() { # location 文件名...
-  local loc="$1" re f
-  shift
-  re=$(extract_deny_re "$loc")
-  [ -n "$re" ] || fail "$loc 缺少内嵌 deny 正则（真实配置未提取到）"
+expect_exact_allowed() { # location 基路径 文件...
+  local loc="$1" base="$2" f line
+  shift 2
   for f in "$@"; do
-    if printf '%s\n' "$loc$f" | grep -Eq "$re"; then
-      ok "$loc$f 被 deny 正则命中"
+    line=$(extract_exact_line "$loc$f")
+    if [ -n "$line" ] && printf '%s\n' "$line" | grep -Fq "alias $base$f;"; then
+      ok "$loc$f 精确放行（alias ${base}${f}）"
     else
-      fail "${loc}${f} 未被 deny（正则：${re}）"
+      fail "$loc$f 未精确放行到 ${base}${f}（实际：${line:-无}）"
     fi
   done
 }
 
-expect_allowed() { # location 文件名...
-  local loc="$1" re f
+expect_not_allowed() { # location 文件...
+  local loc="$1" f
   shift
-  re=$(extract_deny_re "$loc")
-  [ -n "$re" ] || fail "$loc 缺少内嵌 deny 正则（真实配置未提取到）"
   for f in "$@"; do
-    if printf '%s\n' "$loc$f" | grep -Eq "$re"; then
-      fail "${loc}${f} 是接口文件却被 deny（正则：${re}）"
+    if grep -Fq "location = $loc$f " "$NGINX_CONF"; then
+      fail "$loc$f 不应在白名单里"
     else
-      ok "$loc$f 保持可读（不被 deny）"
+      ok "$loc$f 不在白名单（由 deny 兜底）"
     fi
   done
 }
 
-# 四条 alias 行与 HEAD 逐字一致（目录本身是旧侧既有路径，不得改动）。
-check_eq "        alias /home/<user>/software-tracker/;" "$(extract_alias_line /software-tracker/data/)" "software-tracker data alias 行逐字一致"
-check_eq "        alias /home/<user>/concert-tracker/;" "$(extract_alias_line /concert-tracker/data/)" "concert-tracker data alias 行逐字一致"
-check_eq "        alias /home/<user>/go-quota/;" "$(extract_alias_line /go-quota/data/)" "go-quota data alias 行逐字一致"
-check_eq "        alias /home/<user>/ai-radar/export/;" "$(extract_alias_line /ai-radar/data/)" "ai-radar data alias 行逐字一致"
+expect_deny_block() { # location
+  if grep -Fq "location $1 { deny all; }" "$NGINX_CONF"; then
+    ok "$1 有 deny all 兜底"
+  else
+    fail "$1 缺少 deny all 兜底"
+  fi
+}
 
-# software-tracker：接口 status.json/history.json；源码/脚本/日志/配置必须 deny。
-expect_denied /software-tracker/data/ judge.py check.sh cron.log config.json notes.md site.conf
-expect_allowed /software-tracker/data/ status.json history.json
+expect_exact_allowed /software-tracker/data/ "/home/<user>/software-tracker/" status.json history.json
+expect_exact_allowed /concert-tracker/data/ "/home/<user>/concert-tracker/" status.json history.json artists.json
+expect_exact_allowed /go-quota/data/ "/home/<user>/go-quota/" status.json history.json usage.json
+expect_exact_allowed /ai-radar/data/ "/home/<user>/ai-radar/export/" data.json
 
-# concert-tracker：接口 status.json/history.json/artists.json。
-expect_denied /concert-tracker/data/ backup.sh backup.log commit.py README.md app.conf 监控执行日志
-expect_allowed /concert-tracker/data/ status.json history.json artists.json
+expect_not_allowed /software-tracker/data/ judge.py check.sh cron.log config.json notes.md site.conf
+expect_not_allowed /concert-tracker/data/ backup.sh backup.log commit.py README.md app.conf 监控执行日志
+expect_not_allowed /go-quota/data/ __pycache__/collect.cpython-314.pyc collect.py deploy.sh cron.log key config.json
+expect_not_allowed /ai-radar/data/ config.json README.md app.conf collect.py run.sh cron.log key cache.pyc
 
-# go-quota：接口 status.json/history.json/usage.json；字节码与 __pycache__ 必须 deny。
-expect_denied /go-quota/data/ __pycache__/collect.cpython-314.pyc collect.py deploy.sh cron.log key config.json
-expect_allowed /go-quota/data/ status.json history.json usage.json
+expect_deny_block /software-tracker/data/
+expect_deny_block /concert-tracker/data/
+expect_deny_block /go-quota/data/
+expect_deny_block /ai-radar/data/
 
-# ai-radar：接口 data.json；常见危险扩展/密钥文件必须 deny，data.json 不得被 deny。
-expect_denied /ai-radar/data/ config.json README.md app.conf collect.py run.sh cron.log key cache.pyc
-expect_allowed /ai-radar/data/ data.json
+if grep -n 'allow all;' "$NGINX_CONF"; then
+  fail "data 接口仍有 allow all"
+else
+  ok "data 接口无 allow all（全部走白名单）"
+fi
 
 # CSP 指令齐全：每个 map 取值都必须带 base-uri / frame-ancestors / object-src。
 csp_incomplete=$(grep -E 'default-src' "$NGINX_CONF" | grep -vcE "base-uri 'self'.*frame-ancestors 'none'.*object-src 'none'" || true)

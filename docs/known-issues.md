@@ -2,25 +2,25 @@
 
 > 记录已评估、暂不修复或尚待决定的问题。每条写清现象、证据、当前决定，以及复查条件或截止日期。
 
-## A. 依赖告警：4 个 moderate（保留例外）
+## A. 依赖告警：4 个 moderate（已用 override 消除）
 
 **现象**
 
-`npm audit` 报 4 个 moderate，实际是同一条依赖链：`astro@7.5.2 → svgo@4.1.0 → css-select / css-what`。
+`npm audit` 曾报 4 个 moderate，实际是同一条依赖链：`astro@7.5.2 → svgo@4.1.0 → css-select / css-what`。
 
 **证据 / 版本**（2026-12-17 本机实跑）
 
-- `npm audit`：4 moderate。全部来自 `css-what` 的公告（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff），经 `css-select → svgo → astro` 汇总为一条链。
-- `npm ls css-what css-select svgo`：`astro@7.5.2 → svgo@4.1.0 → css-select@6.0.0 → css-what@7.0.0`（`css-what` 去重后只有一份）。
-- npm 给出的“修复”是 `npm audit fix --force`，会把 `astro` 从 7.5.2 降到 5.15.9（跨大版本降级）。
+- 修复前 `npm audit`：4 moderate。全部来自 `css-what` 的公告（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff），经 `css-select → svgo → astro` 汇总为一条链。
+- 修复前 `npm ls css-what css-select svgo`：`astro@7.5.2 → svgo@4.1.0 → css-select@6.0.0 → css-what@7.0.0`。
+- npm 给出的“修复”是 `npm audit fix --force`，会把 `astro` 从 7.5.2 降到 5.15.9（跨大版本降级），不可用。
 
 **当前决定**
 
-不修。`svgo` 只在构建时处理本仓库自己的 SVG，不处理访客输入，实际风险低；跨大版本降级 `astro` 会破坏项目。
+`package.json` 加 `overrides: { "css-what": "8.1.0" }`：只替换有公告的传递依赖，Astro 版本不动。`npm audit` 现为 **0 vulnerabilities**；`npm test`、`npm run build`、`check:dist` 全部通过。
 
 **复查条件**
 
-- `astro` 或 `svgo` 升级时重跑 `npm audit`。
+- `svgo` / `astro` 升级时重跑 `npm audit`；上游已依赖 `css-what >= 8` 时删掉 override。
 - 永远不要跑 `npm audit fix --force`。
 
 ## B. /birthday/ 的 onsubmit 内联事件被 CSP 拦截
@@ -56,18 +56,13 @@ HTTPS 8443 证书 CN=`<server-hostname>`（Let's Encrypt），到期 2027-03-13�
 
 **当前决定**
 
-尚未选定续期方案。候选：
+2026-12-17 用户选定 **A：到期后只用 80 HTTP**。证书到期（2027-03-13）前 8443 照常；到期后移除 8443 监听与证书引用，入口与工具改用 80。届时 nginx 改动需同步 `deploy/nginx/intranet-nav.conf`、`sandbox-test.sh` 与文档。
 
-- A：到期后只用 80 HTTP；
-- B：临时重启 Tailscale 续一次；
-- C：自签证书（可含 IP SAN，长期有效）；
-- D：真实域名 + 自动证书。
-
-倾向 C，但取决于 8443 是否还有实际使用。
+当时的候选（保留作记录）：A 只用 80；B 临时重启 Tailscale 续一次；C 自签证书（可含 IP SAN）；D 真实域名 + 自动证书。
 
 **截止日期**
 
-最迟 2027-02 决定。
+已决定（2026-12-17）；执行时间点 2027-03-13 前。
 
 ## D. HTTPS 响应头与仓库配置源的 HSTS 差异
 
@@ -92,7 +87,7 @@ HSTS 会让浏览器把同一主机的 HTTP 请求升级到 443；本部署没�
 
 新增 443 监听时一并发送 HSTS。
 
-## E. `/tool-skeleton/` 在生产是 404
+## E. `/tool-skeleton/` 在生产是 404（已解决）
 
 **现象**
 
@@ -105,27 +100,28 @@ HSTS 会让浏览器把同一主机的 HTTP 请求升级到 443；本部署没�
 
 **当前决定**
 
-不改配置。它是骨架示例页，不是工具入口；要提供它需要新增 location，属单独的配置变更与测试。
+2026-12-17 用户决定从构建中删掉：模板移到 `src/templates/tool-skeleton.astro`（不是页面，不参与构建），文档引用同步更新。不再需要为它加 nginx location。
 
 **复查条件**
 
-下次改 nginx，或决定删除该页时。
+无。
 
-## F. 数据 alias 外层 `allow all` 与旧工具目录权限（残留风险）
+## F. 数据接口改为逐文件白名单（已解决）
 
 **现象**
 
-四个 `/…/data/` alias 的外层是 `allow all`，只靠内嵌 deny 正则拦截；`/home/<user>/concert-tracker/` 目录权限为 751。
+四个 `/…/data/` alias 原先是外层 `allow all`，只靠内嵌 deny 正则拦截；`/home/<user>/concert-tracker/` 目录权限原为 751。
 
 **证据 / 位置**
 
-- `deploy/nginx/intranet-nav.conf`：每个 data location 先 `allow all;` 再 `location ~ (…) { deny all; }`。
-- 2026-12-17 记录：concert-tracker 目录 751。
+- 原 `deploy/nginx/intranet-nav.conf`：每个 data location 先 `allow all;` 再 `location ~ (…) { deny all; }`。
+- 2026-12-17：`/home/<user>/concert-tracker/` 从 `751 ubuntu:ubuntu` 改为 `750 ubuntu:www-data`；nginx 以 www-data 组身份仍可穿越，`/concert-tracker/data/status.json` 在 80/8443 均实测 200。
 
 **当前决定**
 
-本次不改。deny 名单已由 sandbox 第 18 节从真实配置提取并逐项断言；改成逐文件 allowlist 属于单独的生产配置变更，需重新验收。目录 751 只影响服务器上其他本机用户读取（现只有 ubuntu），下次动服务器时收紧到 750。
+- 目录权限：已收紧到 750（属组 www-data），其他本机用户不能再穿越。
+- 数据接口：改成逐文件白名单，只放行 `status.json`、`history.json`、`artists.json`、`usage.json`、`data.json` 这些已知公开文件；其余路径由 `deny all;` 兜底。sandbox 第 18 节改为从真实配置提取白名单并断言，全部通过（123 项断言）。生产 nginx 已部署并逐项 curl 验证：白名单 200，`config.json` / `.py` / `.sh` / `key` / `README.md` 等 403。
 
 **复查条件**
 
-下次改 nginx 或服务器权限时一并处理。
+新增工具数据接口时，必须同时更新白名单与 sandbox 断言。

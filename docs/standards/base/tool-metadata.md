@@ -25,7 +25,7 @@
 
 ## 例外
 
-- 工具骨架示例页（`src/pages/tool-skeleton.astro`）不读取 `Tool[]`，它只演示共享组件复用，不算数据源。
+- 工具骨架示例页（`src/templates/tool-skeleton.astro`）不读取 `Tool[]`，它只演示共享组件复用，不算数据源。
 
 ## 违反判定
 

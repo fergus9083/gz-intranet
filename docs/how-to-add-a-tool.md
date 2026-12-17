@@ -2,7 +2,7 @@
 
 目标：从「加一条工具元数据」到入口页「可见新卡」，并说清什么时候需要新页面、什么时候只改 `tools.ts`。
 
-适用标准：`docs/standards/base/tool-metadata.md`（ID `base.tool-metadata`）。页面模板：`src/pages/tool-skeleton.astro`。
+适用标准：`docs/standards/base/tool-metadata.md`（ID `base.tool-metadata`）。页面模板：`src/templates/tool-skeleton.astro`。
 
 ---
 
@@ -49,7 +49,7 @@
 1. 复制模板：
 
    ```bash
-   cp src/pages/tool-skeleton.astro src/pages/<slug>.astro
+   cp src/templates/tool-skeleton.astro src/pages/<slug>.astro
    ```
 
 2. 改 `BaseLayout` 的 `title` / `description`，替换 `<section>` 里的占位内容。保留 `BaseLayout` 包裹即可获得共享页头与页脚。
@@ -57,7 +57,7 @@
 4. 样式加到 `src/styles/base-v2.css`（复用现有令牌），或在页面/组件里写普通 CSS。不要写内联 `style=`、`<style>` 块、`on*=` 事件属性或外链资源。
 5. 服务路径：Astro 会把页面构建为 `dist/<slug>/index.html`，但当前 nginx 只从新侧 `/var/www/base` 提供 `/` 与 `/_astro/`。要让 `/<slug>/` 可访问，需在 `deploy/nginx/intranet-nav.conf` 增加对应 `location`（或把页面部署到旧侧 `/var/www/html`）。这属于部署配置，按 `deploy/DEPLOY.md` 与 `deploy/nginx/csp-report-only.md` 执行；共享层本身不用改。
 
-骨架页的结构可直接参考 `src/pages/tool-skeleton.astro`：
+骨架页的结构可直接参考 `src/templates/tool-skeleton.astro`：
 
 ```astro
 ---

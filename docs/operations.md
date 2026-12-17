@@ -128,7 +128,7 @@ ssh <host> 'sudo <deploy-dir>/rollback.sh <backup-name>'
 | 403 on a data JSON | file name matches the deny list, or permissions changed | compare with `docs/data-model.md`; check file ownership and mode |
 | browser warns about the certificate | self-signed or expired certificate | check `openssl x509 -enddate`; renewal is an open item (`docs/known-issues.md`) |
 | HTTPS works on one port only | no listener on 443 by design | use the configured HTTPS port (`<https-port>`), not 443 |
-| `/tool-skeleton/` is 404 | nginx only routes `/` and `/_astro/` to the new side | expected in the reference deployment; add a location only as a separate, tested change |
+| `/tool-skeleton/` is 404 | the skeleton is a template, not a page; it lives in `src/templates/tool-skeleton.astro` and is not built | expected; copy it to `src/pages/<slug>.astro` when adding a tool |
 
 ## 7. Escalation / 升级与求助
 

@@ -596,6 +596,14 @@ expect_allowed /go-quota/data/ status.json history.json usage.json
 expect_denied /ai-radar/data/ config.json README.md app.conf collect.py run.sh cron.log key cache.pyc
 expect_allowed /ai-radar/data/ data.json
 
+# CSP 指令齐全：每个 map 取值都必须带 base-uri / frame-ancestors / object-src。
+csp_incomplete=$(grep -E 'default-src' "$NGINX_CONF" | grep -vcE "base-uri 'self'.*frame-ancestors 'none'.*object-src 'none'" || true)
+if [ "$csp_incomplete" -eq 0 ]; then
+  ok "所有 CSP 取值都含 base-uri / frame-ancestors / object-src"
+else
+  fail "${csp_incomplete} 条 CSP 取值缺 base-uri / frame-ancestors / object-src"
+fi
+
 echo "== 19. 静态：\$var 紧跟非 ASCII 字符（bash 3.2 变量名边界） =="
 if grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^ -~]' "$SCRIPT_DIR"/*.sh; then
   fail "deploy 脚本里存在 \$var 紧跟非 ASCII 字符；bash 3.2 会把首字节并入变量名"
@@ -604,6 +612,7 @@ else
 fi
 
 echo "== 20. 公开卫生：仓库内无私有地址 =="
+# 自匹配防护：检查自身模式时用字符类（如 `\.ts[.]net`），不要让正则命中脚本自己。
 REPO_ROOT="$SCRIPT_DIR/../.."
 PRIVATE_IP_RE='^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.)'
 if ( cd "$REPO_ROOT" && git grep -h -o -E '([0-9]{1,3}\.){3}[0-9]{1,3}' -- ':!package-lock.json' ':!dist' ) 2>/dev/null \
@@ -617,6 +626,12 @@ if ( cd "$REPO_ROOT" && git grep -q -E '\.ts[.]net|[.]icu\b' -- ':!package-lock.
   fail "仓库含私有主机名/域名后缀"
 else
   ok "无私有主机名或域名后缀"
+fi
+# 占位符（<user>、<host>）允许；真实用户主目录路径不允许。
+if ( cd "$REPO_ROOT" && git grep -h -o -E '/(Users|home)/[^<[:space:]/][^/[:space:]]*' -- ':!package-lock.json' ':!dist' ) 2>/dev/null | grep -q .; then
+  fail "仓库含真实用户主目录路径（占位符请写 <user>）"
+else
+  ok "无真实用户主目录路径"
 fi
 
 echo

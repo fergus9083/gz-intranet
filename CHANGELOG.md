@@ -13,7 +13,7 @@ Version numbers are confirmed at release time (S9).
 - `base.pointer-effects` standard and a CDP screenshot script for reproducible visual evidence. `base.pointer-effects` 标准与可复现的 CDP 截图脚本。
 
 ### Changed / 变更
-- Entry page redesigned in the B "Precision Raster" direction with accessibility and performance evidence. 入口页按 B「精密光栅」方向重做，并附无障碍与性能证据。
+- Entry page redesigned in the Precision Raster direction with accessibility and performance evidence. 入口页按「精密光栅」方向重做，并附无障碍与性能证据。
 - README and docs rewritten for a public audience; new operations runbook `docs/operations.md`. README 与文档改为面向公众读者；新增运维手册 `docs/operations.md`。
 
 ### Fixed / 修复

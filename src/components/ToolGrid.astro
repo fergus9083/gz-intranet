@@ -11,9 +11,9 @@ const { tools } = Astro.props;
 
 <ul class="tool-grid">
   {
-    tools.map((tool) => (
+    tools.map((tool, i) => (
       <li class="tool-grid-item">
-        <ToolCard tool={tool} />
+        <ToolCard tool={tool} index={i + 1} />
       </li>
     ))
   }

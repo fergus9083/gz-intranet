@@ -142,12 +142,15 @@ for (const [a,b] of [["#f4f4f2","#050506"],["#8b8b88","#050506"],["#8b8b88","#0a
 
 | 文件 | 原始 | gzip |
 |---|---|---|
-| `dist/index.html` | 3,696 B | **1,241 B** |
-| `dist/_astro/BaseLayout.<hash>.css` | 5,859 B | **1,932 B** |
-| `dist/_astro/PointerOverlay.astro_astro_type_script_index_0_lang.<hash>.js` | 1,822 B | **854 B** |
-| 入口页核心合计 | 11,377 B | **4,027 B**（≤200KB，约 2%） |
+| `dist/index.html` | 3,700 B | **1,231 B** |
+| `dist/_astro/PointerOverlay.<hash>.css` | 9,959 B | **2,591 B** |
+| `dist/_astro/PointerOverlay.astro_astro_type_script_index_0_lang.<hash>.js` | 1,975 B | **930 B** |
+| 入口页核心合计 | 15,634 B | **4,752 B**（≤200KB，约 2.3%） |
+| `dist/password-generator/index.html` | 4,176 B | **1,640 B** |
+| `dist/password-generator/app.js` | 7,343 B | **2,403 B** |
+| `dist/password-generator/crypto.js` | 12,683 B | **4,638 B** |
 
-工具骨架模板在 `src/templates/tool-skeleton.astro`，不是页面、不参与构建；`dist/` 只有入口页资源。复核：
+以上为 **2026-12-18（S8）** 在本机重跑 `npm run build` 后按下列命令实测；最大单资源 gz 4,638 B，远低于 200 KB。工具骨架模板在 `src/templates/tool-skeleton.astro`，不是页面、不参与构建；`dist/` 含入口页与密码生成器两套产物。复核：
 
 ```text
 for f in $(find dist -type f | sort); do printf '%s raw=%s gz=%s\n' "$f" "$(wc -c < "$f")" "$(gzip -c "$f" | wc -c)"; done
@@ -174,7 +177,7 @@ $ grep -o 'href="/[a-z-]*/"' dist/index.html | sort | uniq -c
    1 href="/software-tracker/"
 ```
 
-六条 href 与 `src/data/tools.ts` 完全一致，各出现一次；`git diff --exit-code 36d34fe -- src/data/tools.ts` 为空。本地预览不包含六个工具页面（它们由旧侧 nginx 提供），访问可达性属于部署核对，不在本 run（S7）。
+六条 href 与 `src/data/tools.ts` 完全一致，各出现一次；`git diff --exit-code 36d34fe -- src/data/tools.ts` 为空。本地预览不包含其余五个工具页面（它们由旧侧 nginx 提供）；密码生成器新页已在 S7 部署并由新侧 `location ^~ /password-generator/` 提供，严格 CSP 验收见 `deploy/nginx/csp-report-only.md`。
 
 ## 8. 产物内联 / 外链 / JS 零网络检查
 

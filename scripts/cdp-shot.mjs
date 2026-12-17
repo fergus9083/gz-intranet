@@ -5,7 +5,8 @@
 // 用法：
 //   node scripts/cdp-shot.mjs --url http://127.0.0.1:4321/ --out docs/screenshots/entry-1440.png \
 //     [--width 1440] [--height 900] [--full-page] [--pointer 900,380] \
-//     [--reduced-motion] [--touch] [--wait 1200]
+//     [--reduced-motion] [--touch] [--public-demo] [--wait 1200]
+// --public-demo：采集前只替换页面上的内网专属文案为通用演示文案（脱敏演示数据），不改产品源码。
 //
 // Chrome 路径：$CHROME，默认 macOS 的 Google Chrome；找不到时尝试 PATH 里的 google-chrome。
 import { spawn } from 'node:child_process';
@@ -29,6 +30,7 @@ const fullPage = arg('full-page', false) === true;
 const pointer = arg('pointer', null);
 const reducedMotion = arg('reduced-motion', false) === true;
 const touch = arg('touch', false) === true;
+const publicDemo = arg('public-demo', false) === true;
 const wait = Number(arg('wait', 1200));
 
 if (!url || !out) {
@@ -129,6 +131,28 @@ try {
   await send('Page.navigate', { url }, session);
   await sleep(wait);
 
+  if (publicDemo) {
+    // 脱敏演示数据：只改 DOM 文本节点，保留元素结构与样式；产品源码不动。
+    await send('Runtime.evaluate', {
+      expression: `(() => {
+        const pairs = [
+          ['仅内网可访问 · 个人内容入口 · 静态直出', 'Self-hosted · static · local-first / 自托管 · 静态直出 · 本地优先'],
+          ['内网自用 · 无外部资源 · 静态直出', 'No external assets · static output / 无外部资源 · 静态直出'],
+          ['SYS.INTRANET // TOOL 01', 'HOME // TOOL 01'],
+          ['内网导航', 'Homebase'],
+          ['ONLINE', 'DEMO']
+        ];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          for (const [from, to] of pairs) {
+            if (node.nodeValue.includes(from)) node.nodeValue = node.nodeValue.split(from).join(to);
+          }
+        }
+      })()`,
+    }, session);
+  }
+
   if (pointer) {
     const [x, y] = pointer.split(',').map(Number);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' }, session);
@@ -147,7 +171,7 @@ try {
     session,
   );
   writeFileSync(out, Buffer.from(shot.result.data, 'base64'));
-  console.log(`已保存 ${out}（${width}×${height}${fullPage ? ' 全页' : ''}${pointer ? ` 指针 ${pointer}` : ''}${reducedMotion ? ' reduced-motion' : ''}${touch ? ' 触屏' : ''}）`);
+  console.log(`已保存 ${out}（${width}×${height}${fullPage ? ' 全页' : ''}${pointer ? ` 指针 ${pointer}` : ''}${reducedMotion ? ' reduced-motion' : ''}${touch ? ' 触屏' : ''}${publicDemo ? ' 脱敏演示文案' : ''}）`);
 
   await send('Target.closeTarget', { targetId });
 } finally {

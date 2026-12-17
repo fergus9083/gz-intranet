@@ -8,6 +8,10 @@ Version numbers are confirmed at release time (S9).
 
 ## [Unreleased]
 
+### Added / 新增
+- Password generator subpage: generate 4–32 character passwords locally with two verified algorithms (legacy and v2); no network request, no storage, no cookies. 密码生成器子页：本地生成 4–32 位密码，两种已逐例校验的算法（旧版与花密 v2）；不联网、不写存储、不读 cookie。
+- The generator is served from the new root with strict CSP and same-origin scripts; its lime accent is a scoped token delta from the entry page. 密码生成器由新侧提供，使用严格 CSP 与同源脚本；青柠强调色为相对入口页的作用域令牌微差。
+
 ### Fixed / 修复
 - Data endpoints now allow only known public files; every other path is denied. 数据接口改为只放行已知公开文件，其余一律拒绝。
 - 4 moderate dependency advisories cleared with a `css-what` override (no Astro downgrade). 用 `css-what` override 消除 4 个 moderate 依赖告警（不降级 Astro）。

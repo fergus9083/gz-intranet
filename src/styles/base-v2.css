@@ -33,6 +33,15 @@
   --grid-size: 24px;
 }
 
+/* 子页令牌内微差：A 青柠微移。只作用于带 .pg-page 的页面，
+   入口页与其它子页无该标记 → 保持 :root 基线值。 */
+html:has(.pg-page) {
+  --accent: #c2ff6b;
+  --accent-dim: rgba(194, 255, 107, 0.28);
+  --grid-reveal: rgba(194, 255, 107, 0.2);
+  --spotlight: rgba(194, 255, 107, 0.09);
+}
+
 *,
 *::before,
 *::after {
@@ -293,5 +302,290 @@ a {
   .tool-card:hover,
   .tool-card:focus-visible {
     transform: none;
+  }
+}
+
+/* 子页表单（密码生成器）：沿用硬边仪器面板语言，只用已有令牌。 */
+.pg-page {
+  margin-top: var(--section-gap);
+}
+
+.pg-head {
+  max-width: 56ch;
+}
+
+.pg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.pg-title {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: clamp(46px, 8vw, 84px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.pg-period {
+  color: var(--accent);
+}
+
+.pg-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.pg-panel {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 680px;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.pg-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.pg-index,
+.pg-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pg-badge {
+  padding: 4px 10px;
+  border: 1px solid var(--accent-dim);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.pg-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pg-label {
+  display: block;
+  margin: 0 0 var(--space-1);
+}
+
+.pg-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.pg-input::placeholder {
+  color: var(--muted);
+}
+
+.pg-input:hover {
+  border-color: var(--accent-dim);
+}
+
+.pg-grid {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.pg-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pg-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease,
+    background-color 150ms ease;
+}
+
+.pg-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.pg-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel-hover);
+  color: var(--accent);
+}
+
+.pg-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}
+
+.pg-check .pg-label {
+  margin: 0;
+}
+
+.pg-checkbox {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.pg-output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius);
+}
+
+.pg-result {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.pg-result.result-placeholder {
+  color: var(--muted);
+}
+
+.pg-copy {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.pg-copy:hover {
+  background: var(--panel-hover);
+  color: var(--accent);
+}
+
+.pg-status {
+  min-height: 1.6em;
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.pg-status.status-error {
+  padding: 6px 10px;
+  background: var(--panel-hover);
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+
+/* 沿用共享 :focus-visible 强调环，并让边框同步转强调色。 */
+.pg-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pg-input:focus-visible,
+.pg-chip:focus-visible,
+.pg-copy:focus-visible {
+  border-color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .pg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html:has(.pg-page) .pointer-overlay {
+    display: none;
+  }
+
+  /* effects.css 的 html[data-pointer="full"] 规则同特异性且后导入，
+     此处提一级，确保窄视口下子页指针层确实关闭。 */
+  html:has(.pg-page) .pointer-overlay[data-pointer-overlay] {
+    display: none;
+  }
+}
+
+/* 触屏不出现粘滞 hover。 */
+@media (hover: none) {
+  .pg-chip:hover {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+
+  .pg-copy:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-chip,
+  .pg-copy {
+    transition: none;
   }
 }

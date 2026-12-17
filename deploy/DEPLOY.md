@@ -285,7 +285,7 @@ ssh <host> 'sudo /home/<user>/intranet-nav-deploy-scripts/rollback.sh'
 ssh <host> 'sudo /home/<user>/intranet-nav-deploy-scripts/rollback.sh 20261216-101500'
 ```
 
-`rollback.sh` 从 `BACKUP_ROOT/latest`（或指定备份）用 rsync 切回 `/var/www/base`，再做 `nginx -t` + reload，并打印耗时（超过 300 秒告警）。静态产物只有入口页与哈希资源，恢复通常数秒，满足 5 分钟上限；旧侧 `/var/www/html` 全程不参与。
+`rollback.sh` 从 `BACKUP_ROOT/latest`（或指定备份）用 rsync 切回 `/var/www/base`，再做 `nginx -t` + reload，并打印耗时（超过 300 秒告警）。静态产物只有入口页、密码生成器与 `_astro/` 哈希资源，恢复通常数秒，满足 5 分钟上限；旧侧 `/var/www/html` 全程不参与。
 
 ### 7.4 可覆盖的环境变量
 

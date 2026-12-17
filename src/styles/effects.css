@@ -1,0 +1,129 @@
+/* 指针特效层（T2 填充）。仅 full 档显示；纯装饰，不接收指针事件。
+   档位与特性表见 src/scripts/pointer-mode.js 与 docs/standards/base/pointer-effects.md。 */
+
+/* 静态光栅与显影层统一网格相位（0,0），显影层的反向 offset 才能与点阵对齐。 */
+body::before {
+  background-position: 0 0;
+}
+
+.pointer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+html[data-pointer="full"] .pointer-overlay {
+  display: block;
+}
+
+html[data-pointer="full"] .pointer-overlay[data-active] {
+  opacity: 1;
+}
+
+.pointer-overlay > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 显影层：固定 320×320 图层 + transform 平移；不改全屏 mask 位置。 */
+.pointer-reveal {
+  --reveal-size: 320px;
+  top: 0;
+  left: 0;
+  width: var(--reveal-size);
+  height: var(--reveal-size);
+  background-image: radial-gradient(var(--grid-reveal) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position:
+    calc(var(--reveal-size) / 2 - var(--mx, 0px))
+    calc(var(--reveal-size) / 2 - var(--my, 0px));
+  transform: translate3d(
+    calc(var(--mx, 0px) - var(--reveal-size) / 2),
+    calc(var(--my, 0px) - var(--reveal-size) / 2),
+    0
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    #000 0%,
+    rgba(0, 0, 0, 0.7) 45%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    #000 0%,
+    rgba(0, 0, 0, 0.7) 45%,
+    transparent 72%
+  );
+}
+
+/* 聚光：420px 径向光晕，同样用 transform 跟随。 */
+.pointer-spotlight {
+  --spot-size: 420px;
+  top: 0;
+  left: 0;
+  width: var(--spot-size);
+  height: var(--spot-size);
+  background: radial-gradient(circle closest-side, var(--spotlight), transparent 100%);
+  transform: translate3d(
+    calc(var(--mx, 0px) - var(--spot-size) / 2),
+    calc(var(--my, 0px) - var(--spot-size) / 2),
+    0
+  );
+}
+
+/* 准星：全屏十字线，用 transform 定位；overlay 在内容之下（z-index 0 < .page 1）。 */
+.pointer-crosshair {
+  inset: 0;
+}
+
+.pointer-crosshair::before,
+.pointer-crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(214, 255, 75, 0.14);
+}
+
+.pointer-crosshair::before {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  transform: translateX(var(--mx, 0px));
+}
+
+.pointer-crosshair::after {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  transform: translateY(var(--my, 0px));
+}
+
+/* 坐标读数：右下角等宽数字，tabular-nums 防宽度抖动。 */
+.pointer-readout {
+  right: 18px;
+  bottom: 16px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pointer-readout-sep {
+  padding: 0 4px;
+  color: var(--accent-dim);
+}
+
+/* reduced：一律不显示特效层，且无过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  .pointer-overlay {
+    display: none !important;
+    transition: none;
+  }
+}

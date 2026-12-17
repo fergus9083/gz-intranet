@@ -1,0 +1,19 @@
+---
+// 入口页的指针装饰层：显影、聚光、准星、坐标读数。
+// 纯装饰（aria-hidden、不接收指针事件）；档位与降级见 src/scripts/pointer-mode.js。
+---
+
+<div class="pointer-overlay" data-pointer-overlay aria-hidden="true">
+  <div class="pointer-spotlight"></div>
+  <div class="pointer-reveal"></div>
+  <div class="pointer-crosshair"></div>
+  <div class="pointer-readout">
+    <span data-pointer-x>0</span>
+    <span class="pointer-readout-sep">/</span>
+    <span data-pointer-y>0</span>
+  </div>
+</div>
+
+<script>
+  import '../scripts/pointer-effect.js';
+</script>

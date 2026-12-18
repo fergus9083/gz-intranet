@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
-## [Unreleased]
+## [0.4.0] - 2026-12-18
 
 ### Added / 新增
 - Concert tracker subpage at `/concert-tracker/`: a dual-track show timeline, statistics and countdown on one page. It reads only local JSON files and uses a scoped deep-space glow theme (C). 演唱会行程页 `/concert-tracker/`：双轨演出时间轴、统计与倒计时同页呈现；只读本地 JSON，使用作用域内的深空炽光（C）主题。

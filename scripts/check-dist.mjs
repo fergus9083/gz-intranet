@@ -15,12 +15,22 @@ const HTML_CHECKS = [
   { re: /\sstyle\s*=/i, label: 'style= 属性' },
 ];
 
-// 产物 JS 的零网络检查：不得发起请求，也不得带外链字面量。
+// 产物 JS 的零外链检查：只拦「真实网络请求 / 资源加载目标」。
+// 不拦非网络的 URL 字面量：W3C XML 命名空间（如 http://www.w3.org/2000/svg）
+// 与库自带文档/警告文案（moment / vis-timeline / uPlot）只是字符串常量，不发请求，
+// 不属于「外部 CDN / 字体 / 遥测」。改判定为「请求意图」而非「字面量出现」。
+// HTML/CSS 的外链判定（下方 htmlUrlViolations / cssUrlViolations）保持严格不变。
 const JS_CHECKS = [
   { re: /\bfetch\s*\(/, label: 'fetch( 网络请求' },
   { re: /\bXMLHttpRequest\b/, label: 'XMLHttpRequest 网络请求' },
   { re: /\bWebSocket\b/, label: 'WebSocket 网络连接' },
-  { re: /\bhttps?:\/\//i, label: 'http(s):// 外链字面量' },
+  { re: /\bEventSource\b/, label: 'EventSource 网络连接' },
+  { re: /\bnavigator\.sendBeacon\s*\(/, label: 'sendBeacon 网络请求' },
+  { re: /\bimport\s*\(\s*["'`]\s*https?:\/\//i, label: '动态 import 外链' },
+  { re: /\bnew\s+(?:Worker|SharedWorker|Image|Audio)\s*\(\s*["'`]\s*https?:\/\//i, label: 'Worker/媒体 外链资源' },
+  { re: /\b(?:src|href|action|poster|data)\s*=\s*["'`]\s*https?:\/\//i, label: '资源属性外链' },
+  { re: /\b(?:location|document\.location|window\.location)\s*(?:\.href)?\s*=\s*["'`]\s*https?:\/\//i, label: '跳转外链' },
+  { re: /\bwindow\.open\s*\(\s*["'`]\s*https?:\/\//i, label: 'window.open 外链' },
 ];
 
 const JS_EXTS = new Set(['.js', '.mjs', '.cjs']);

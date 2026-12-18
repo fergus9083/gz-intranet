@@ -2,7 +2,8 @@
  * 标准：base.scoped-page-theme —— 完整令牌与组件基调只在子页根作用域定义。
  * 入口页与其余子页无 .ct-page，保持 :root 的 B 精密光栅基线；本文件不碰 :root / base-v2.css。
  * 辉光（blur / drop-shadow / box-shadow 光晕）只出现在 #ct-timeline 与 #ct-countdown，正文区不铺。
- * 装饰节点由 effects.mjs 以 DOM + CSSOM 写入，aria-hidden + pointer-events:none，此处只给形状与动画。
+ * 双轨装饰节点由 effects.mjs 以 DOM + CSSOM 写入（aria-hidden + pointer-events:none）；
+ * 倒计时呼吸光晕是本文件的 ::before 伪元素，不占 DOM，replaceChildren 不会移除。
  */
 
 /* ── 子页根作用域：覆盖完整的 C 配色令牌与组件基调 ───────────────────────── */
@@ -21,7 +22,7 @@ html:has(.ct-page) {
   --weight: 800;
   --band-height: 4px;
   --band-dur: 7s; /* 光带周期 7–14s，取 C  brief 的 7s */
-  --halo-dur: 3.6s;
+  --ct-halo-dur: 3.6s; /* 倒计时呼吸周期；原 CSSOM 写入改为作用域常量 */
   --band: linear-gradient(
     90deg,
     rgba(255, 95, 162, 0.04),
@@ -100,14 +101,14 @@ html:has(.ct-page) body::before {
   vertical-align: -0.12em;
 }
 
-.ct-head p,
+.ct-page .ct-head p,
 .ct-page .ct-sub,
 .ct-page .ct-field-key,
 .ct-page .ct-history-time {
   color: var(--muted);
 }
 
-.ct-head p {
+.ct-page .ct-head p {
   font-size: 13.5px;
   line-height: 1.6;
 }
@@ -195,7 +196,8 @@ html:has(.ct-page) body::before {
   color: var(--text);
 }
 
-/* 临近开票倒计时：唯一的第二处辉光区，呼吸光晕由 effects.mjs 注入 */
+/* 临近开票倒计时：唯一的第二处辉光区。呼吸光晕用 ::before 伪元素，
+ * 不是 DOM 子节点，因此 renderCountdown() 的 host.replaceChildren() 不会清掉它。 */
 .ct-page #ct-countdown:not([hidden]) {
   position: relative;
   display: flex;
@@ -460,8 +462,7 @@ html:has(.ct-page) body::before {
 .ct-page .ct-stars,
 .ct-page .ct-trails,
 .ct-page .ct-rail,
-.ct-page .ct-band,
-.ct-page .ct-halo {
+.ct-page .ct-band {
   pointer-events: none;
 }
 
@@ -530,8 +531,11 @@ html:has(.ct-page) body::before {
   animation: ct-flow var(--band-dur) linear infinite;
 }
 
-/* 倒计时呼吸光晕（仅限 #ct-countdown）；T5 同复核 blur(17px) 掉帧 */
-.ct-page .ct-halo {
+/* 倒计时呼吸光晕（仅限 #ct-countdown）：伪元素无语义、不接指针；
+ * 伪元素不受 renderCountdown() 的 replaceChildren() 影响，辉光不会在刷新后消失。
+ * T5 复核点：blur(17px) 多层辉光掉帧由 Lighthouse 复核。 */
+.ct-page #ct-countdown:not([hidden])::before {
+  content: "";
   position: absolute;
   left: -40px;
   top: -60px;
@@ -541,7 +545,8 @@ html:has(.ct-page) body::before {
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--halo), transparent 70%);
   filter: blur(var(--blur));
-  animation: ct-breathe var(--ct-halo-dur, 3.6s) ease-in-out infinite;
+  pointer-events: none;
+  animation: ct-breathe var(--ct-halo-dur) ease-in-out infinite;
 }
 
 @keyframes ct-flow {
@@ -557,7 +562,7 @@ html:has(.ct-page) body::before {
 /* ── reduced-motion：CSS 媒体档 + effects.mjs 写入的 data-ct-motion 档 ───── */
 /* 动画全停但信息不丢失：光带停在中部，光晕定格在可见透明度。 */
 .ct-page[data-ct-motion="reduce"] .ct-band,
-.ct-page[data-ct-motion="reduce"] .ct-halo {
+.ct-page[data-ct-motion="reduce"] #ct-countdown:not([hidden])::before {
   animation: none;
 }
 
@@ -565,14 +570,14 @@ html:has(.ct-page) body::before {
   background-position: 50% 0;
 }
 
-.ct-page[data-ct-motion="reduce"] .ct-halo {
+.ct-page[data-ct-motion="reduce"] #ct-countdown:not([hidden])::before {
   opacity: 0.7;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ct-page .ct-band,
-  .ct-page .ct-halo {
+  .ct-page #ct-countdown:not([hidden])::before {
     animation: none !important;
   }
 
@@ -580,7 +585,7 @@ html:has(.ct-page) body::before {
     background-position: 50% 0;
   }
 
-  .ct-page .ct-halo {
+  .ct-page #ct-countdown:not([hidden])::before {
     opacity: 0.7;
     transform: none;
   }

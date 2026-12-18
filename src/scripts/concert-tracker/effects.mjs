@@ -1,11 +1,15 @@
 /*
  * 演唱会行程页 · C 深空炽光装饰层（T3）。
- * 只做 DOM 组装 + CSSOM 变量写入；不创建 <style>、不写 style= / on*= 属性。
- * 令牌与动画定义在同源外链 theme.css，这里只挂节点与 reduced-motion 档位。
- * 辉光只限 #ct-timeline 与 #ct-countdown；装饰层 aria-hidden + pointer-events:none。
+ * 只做 DOM 组装 + CSSOM 变量写入；不创建 <style>、不写 HTML style= / on*= 属性。
+ * CSSOM 写入（element.style.setProperty）不产生 HTML style= 属性、严格 CSP 不拦截，
+ * 符合 base.scoped-page-theme「CSS 只在外链 .css 与 CSSOM 写入」的要求。
+ * 令牌与动画定义在同源外链 theme.css，这里只挂双轨装饰节点与 reduced-motion 档位。
+ * 辉光只限 #ct-timeline 与 #ct-countdown；DOM 装饰层 aria-hidden + pointer-events:none。
+ * 倒计时呼吸光晕在 theme.css 用 #ct-countdown:not([hidden])::before 实现：伪元素不是
+ * DOM 子节点，不会被 renderCountdown() 的 host.replaceChildren() 清掉。
  *
  * T5 复核点：theme.css 中 .ct-band 的 drop-shadow(0 0 17px)
- * 与 .ct-halo 的 blur(17px) 为多层辉光，掉帧由 T5 用 Lighthouse 复核；
+ * 与倒计时 ::before 的 blur(17px) 为多层辉光，掉帧由 T5 用 Lighthouse 复核；
  * 本票不跑 Lighthouse，只在两处留注释。
  */
 
@@ -42,7 +46,8 @@ function buildTrails() {
 
 function buildTimelineDecor() {
   const decor = decorNode('div', 'ct-tl-decor');
-  // CSSOM 写入轨道几何（数值，非私有配色；配色由 theme.css 的令牌提供）。
+  // CSSOM 写入轨道几何（数值，非私有配色；配色由 theme.css 令牌提供）。
+  // 这类写入不产生 HTML style= 属性、严格 CSP 不拦截，不属于内联。
   decor.style.setProperty('--ct-rail-y1', '38%');
   decor.style.setProperty('--ct-rail-y2', '68%');
   decor.appendChild(decorNode('div', 'ct-stars'));
@@ -78,13 +83,9 @@ export function initEffects() {
     created.push(decor);
   }
 
-  const countdown = document.getElementById('ct-countdown');
-  if (countdown) {
-    const halo = decorNode('div', 'ct-halo');
-    halo.style.setProperty('--ct-halo-dur', '3.6s'); // CSSOM，非 style= 属性
-    countdown.insertBefore(halo, countdown.firstChild);
-    created.push(halo);
-  }
+  // 倒计时呼吸光晕由 theme.css 的 ::before 承载：不在此注入 DOM 节点，
+  // 以免 renderCountdown() 的 replaceChildren() 清掉辉光。
+  // 周期常量 --ct-halo-dur 定义在 theme.css 的 html:has(.ct-page) 作用域。
 
   // reduced-motion 档位：CSS 媒体查询之外再提供 JS 可切换的 data 档。
   const media = typeof window.matchMedia === 'function'

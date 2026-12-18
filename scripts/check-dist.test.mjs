@@ -144,10 +144,15 @@ test('干净 JS 通过', () => {
   assert.equal(res.code, 0, res.stderr);
 });
 
-test('JS fetch( 失败', () => {
-  const res = run({ '_astro/x.js': 'const r = fetch("/api");' });
+test('JS 同源 fetch（相对路径 / 变量）通过', () => {
+  assert.equal(run({ '_astro/x.js': 'const r = fetch("/api");' }).code, 0);
+  assert.equal(run({ '_astro/x.js': 'const u = "data/status.json"; const r = fetch(u);' }).code, 0);
+});
+
+test('JS fetch 外链失败', () => {
+  const res = run({ '_astro/x.js': 'const r = fetch("https://cdn.example/x");' });
   assert.equal(res.code, 1);
-  assert.match(res.stderr, /x\.js: fetch\(/);
+  assert.match(res.stderr, /fetch 外链/);
 });
 
 test('JS XMLHttpRequest 失败', () => {
@@ -189,5 +194,5 @@ test('JS 中 prefetch 之类前缀不误报', () => {
 });
 
 test('mjs 产物同样检查', () => {
-  assert.equal(run({ '_astro/x.mjs': 'export const load = () => fetch("/x");' }).code, 1);
+  assert.equal(run({ '_astro/x.mjs': 'export const load = () => fetch("https://cdn.example/x");' }).code, 1);
 });

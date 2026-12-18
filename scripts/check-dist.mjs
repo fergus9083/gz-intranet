@@ -21,7 +21,9 @@ const HTML_CHECKS = [
 // 不属于「外部 CDN / 字体 / 遥测」。改判定为「请求意图」而非「字面量出现」。
 // HTML/CSS 的外链判定（下方 htmlUrlViolations / cssUrlViolations）保持严格不变。
 const JS_CHECKS = [
-  { re: /\bfetch\s*\(/, label: 'fetch( 网络请求' },
+  // 同源 fetch 允许（本页需求：只读同源 data/*.json）；外链 fetch 拦截。
+  // 相对路径 / 变量入参放行，运行期「无外部主机」由 S5/S7 DevTools 实测兜底。
+  { re: /\bfetch\s*\(\s*["'`]\s*(?:https?:)?\/\//i, label: 'fetch 外链' },
   { re: /\bXMLHttpRequest\b/, label: 'XMLHttpRequest 网络请求' },
   { re: /\bWebSocket\b/, label: 'WebSocket 网络连接' },
   { re: /\bEventSource\b/, label: 'EventSource 网络连接' },

@@ -48,8 +48,10 @@ function buildTimelineDecor() {
   const decor = decorNode('div', 'ct-tl-decor');
   // CSSOM 写入轨道几何（数值，非私有配色；配色由 theme.css 令牌提供）。
   // 这类写入不产生 HTML style= 属性、严格 CSP 不拦截，不属于内联。
-  decor.style.setProperty('--ct-rail-y1', '38%');
-  decor.style.setProperty('--ct-rail-y2', '68%');
+  // v0.5.1：光带从 38%/68% 下移到 82%/92% 的留白区，避让开票 / 演出两轨文字；
+  // 配合 theme.css 去掉 drop-shadow 与 point 项的暗底，杜绝「洋红光带穿过文字」。
+  decor.style.setProperty('--ct-rail-y1', '82%');
+  decor.style.setProperty('--ct-rail-y2', '92%');
   decor.appendChild(decorNode('div', 'ct-stars'));
   decor.appendChild(buildTrails());
   for (const side of ['a', 'b']) {

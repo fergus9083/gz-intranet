@@ -258,16 +258,31 @@ html:has(.ct-page) body::before {
   border-bottom: 1px solid var(--line);
 }
 
+/* v0.5.1：轨道标签水平居中（vis-timeline 默认 inline-block 左对齐，偏差可测）。 */
 .ct-page #ct-timeline .vis-labelset .vis-inner {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
 }
 
+.ct-page #ct-timeline .ct-track-label,
+.ct-page #ct-timeline .vis-item .ct-item-label {
+  display: inline-block;
+  max-width: 100%;
+  text-align: center;
+}
+
+/* 月份 / 年份标签在各自时间格内居中：vis-timeline 以 translate 定位格子，
+   格子宽度写在元素 style.width 上，text-align 才是安全的居中手段（不要覆盖 transform）。 */
 .ct-page #ct-timeline .vis-time-axis .vis-text {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 10px;
+  text-align: center;
 }
 
 .ct-page #ct-timeline .vis-panel.vis-background .vis-grid.vis-minor {
@@ -283,16 +298,50 @@ html:has(.ct-page) body::before {
   border-color: var(--line);
 }
 
-/* 轨道节点：发光点属于双轨，不在正文区 */
+/* v0.5.1：vis-timeline 默认 .vis-item 是浅色 #d5ddf6，簇（vis-range/vis-cluster）
+   会继承成浅底 + 亮字 = 1.23:1（axe 375px 实测 serious）。簇与 range 一律改暗底亮字。 */
+.ct-page #ct-timeline .vis-item.vis-cluster,
+.ct-page #ct-timeline .vis-item.vis-range {
+  background: rgba(10, 4, 16, 0.92) !important;
+  border-color: var(--a2) !important;
+  color: var(--text) !important;
+}
+
+.ct-page #ct-timeline .vis-item.vis-cluster .ct-item-label {
+  color: var(--text);
+}
+
+/*
+ * 轨道节点：v0.5.1 起不再给 vis-dot 外挂 box-shadow / filter。
+ * 高亮点线性叠加会趋近不透明白块（v0.5.0 线上「演出点糊成白块」），
+ * 高亮改用加粗描边区分，信息不丢且不会过曝。
+ */
 .ct-page #ct-timeline .vis-dot {
   border-color: var(--a1) !important;
   background: var(--bg) !important;
-  box-shadow: 0 0 10px 2px var(--halo);
+  box-shadow: none !important;
+  filter: none !important;
 }
 
 .ct-page #ct-timeline .vis-dot.ct-point-highlight {
   border-color: var(--a2) !important;
-  box-shadow: 0 0 12px 3px var(--halo);
+  border-width: 5px !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* point 文案垫暗底：装饰光带 / 刻度从文字背后穿过时仍有可读对比度。 */
+.ct-page #ct-timeline .vis-item.vis-point {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+.ct-page #ct-timeline .vis-item.vis-point .vis-item-content {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(10, 4, 16, 0.82);
+  color: var(--text);
 }
 
 .ct-page #ct-timeline .vis-current-time {
@@ -313,10 +362,12 @@ html:has(.ct-page) body::before {
   backdrop-filter: blur(6px);
 }
 
-.ct-page #ct-charts .uplot .u-axis text,
-.ct-page #ct-charts .uplot .u-title {
-  fill: var(--muted);
-}
+/*
+ * uPlot 的轴文字 / 网格 / 刻度是 canvas 绘制（uPlot issue #561），
+ * 旧版 .u-axis text { fill: ... } 是 SVG 写法，对 canvas 无效——
+ * v0.5.1 起颜色全部在 charts.mjs 的 axes[*].stroke / grid / ticks / border 给出。
+ * 这里不再保留会误导人的「CSS 覆盖 canvas 文字」规则。
+ */
 
 /* PJ1 方案 C：城市桶最多约 29 个，画布按桶数展开，溢出只在图表容器内滚动，
    不产生文档级横向滚动（375px 仍 scrollWidth = clientWidth）。 */
@@ -549,8 +600,10 @@ html:has(.ct-page) body::before {
   border-radius: 99px;
   background: var(--band);
   background-size: 220% 100%;
-  /* T5 复核点：blur(17px) drop-shadow 多层辉光需 Lighthouse 掉帧复核 */
-  filter: drop-shadow(0 0 var(--blur) var(--halo));
+  /* v0.5.1：drop-shadow 让洋红光晕透过透明文字背景「穿字」，且与密集点叠加
+     趋近白块；光带改走轨道下方留白（effects.mjs 的 --ct-rail-y*），此处禁辉光。 */
+  filter: none;
+  opacity: 0.55;
   animation: ct-flow var(--band-dur) linear infinite;
 }
 

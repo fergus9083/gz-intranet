@@ -9,6 +9,8 @@
 
 > 本报告与全部截图只使用脱敏演示数据（示例域名 `example.test`、虚构艺人名、公开城市名）。真实 `status/history/artists.json` 在服务器且被 `.gitignore` 排除，仓库内没有；演示 JSON 写在未跟踪且被忽略的 `dist/concert-tracker/data/`，不入库。报告与截图不含真实私有 IP / 主机名 / 账号 / 路径 / token。
 
+> **v0.5.1 返修复核（2026-12-18）见 §11**：线上 v0.5.0 暴露的「uPlot canvas 轴字黑 / 双轨叠字 / 点糊白块 / 月份裁切 / 光带穿字」已逐条返修，旧证据（§0–§10）一律保留、不删改；§11 只追加新证据与更正。教训：旧版 axe 与 375px 全绿仍漏掉 canvas 文字与同刻 DOM 重叠，验收必须同时给出像素/几何数值。
+
 ## 0. 验收结论一览
 
 | 验收项 | 结论 | 证据 |
@@ -300,3 +302,71 @@ CHROME_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
   --output=json --output-path=docs/screenshots/concert-tracker/ct-lighthouse-mobile.json
 git diff --exit-code c836157 -- src/pages/index.astro src/data/tools.ts src/layouts/BaseLayout.astro src/components src/styles/base-v2.css assets/css/base.css concert-tracker/   # A/B 未回退（禁改区为空）
 ```
+
+---
+
+## 11. v0.5.1 视觉返修复核（2026-12-18，只追加更正，§0–§10 证据保留）
+
+### 11.1 线上 v0.5.0 缺陷与根因（用户截图确认）
+
+| 线上现象 | 根因（逐行查明） | 修法 |
+|---|---|---|
+| 开票 label 重复叠字（「野田愛美・开票野田愛美・开票…」） | `timeline.mjs:28` `stack:false` 让同刻 point 不避让；vis-timeline CSS:662-665 `white-space:nowrap` 直接叠印；同名 artist 两份 label 精确重叠 | `stack:true` + `stackSubgroups:true` + `margin.item.horizontal:8/vertical:10`；`setItems` 按「轨道+时刻+文案」去重为 `×N`；`template` 折叠空白/重复段并截断，完整信息进 tooltip；`cluster` + `rangechanged` 切换密度 |
+| 演出点糊成白块 | `theme.css:287-296` 每个 `vis-dot` 外挂 `box-shadow: 0 0 10px 2px var(--halo)`，高亮 `0 0 12px 3px`，密集点线性叠加趋近不透明白 | `vis-dot` 与 point 项禁 `box-shadow`/`text-shadow`/`filter`；高亮改加粗描边；point 文案垫暗底 |
+| 月份标签错位、最左 May 被裁 | `timeline.mjs:73` `timeline.fit()` 把大跨度压扁；未传 `format`/`timeAxis`；`horizontalScroll` + 容器 `overflow:hidden`（`theme.css:238-247`）裁首个标签 | 移除 `fit()`，按数据端点 + 12% 留白 `setWindow()`；`format` 给中文月/年、`timeAxis:{scale:'month',step:1}`；`.vis-inner` 与 `.vis-text` 用 `text-align:center` 居中（不覆盖 vis 的 `transform` 定位） |
+| 洋红光带穿过文字 | `theme.css:546-555` `.ct-band` 17px `drop-shadow` 再叠辉光，文字背景透明（`theme.css:257` / vis CSS:605-607） | `.ct-band` 去 `drop-shadow`、opacity 0.55；`effects.mjs` 光带从 38%/68% 下移到 82%/92% 留白区；文字垫 `rgba(10,4,16,0.82)` 暗底 |
+| uPlot 轴标签（东京/京都/2026-05、0/5/10/15）黑字不可见 | `charts.mjs:133-142` axes 只有 `size`/`values`，没有 `stroke`；uPlot canvas 默认 `axes[].stroke='#000'`；`theme.css:316-319` `.u-axis text { fill }` 是 SVG 写法，对 canvas 无效（uPlot issue #561） | `axisOptions()` 在 JS 给 `stroke='#E8E0F5'`、`font:'12px …'`、`grid/ticks/border` 低 alpha 淡紫、`series.fill` alpha 0.28；删掉误导人的 CSS fill 规则 |
+| 簇标签 375px 浅底亮字（返修中 axe 新发现） | vis-timeline 默认 `.vis-item { background-color:#d5ddf6 }`，簇 `vis-range/vis-cluster` 继承浅底 + 亮字 = 1.23:1 serious | `.vis-item.vis-cluster/.vis-range` 统一 `rgba(10,4,16,0.92)` 暗底 + 亮字 |
+
+### 11.2 门禁与实测数值（本次返修后）
+
+```text
+$ npm ci && npm run build && npm run check:dist && npm test
+check-dist: 干净（10 个文件；核心 gzip 159.1KB ≤ 200KB；零内联、零外链、JS 无网络）
+tests 73 / pass 73 / fail 0        # 原 64 + timeline 7 + charts 1 + 视觉回归 1
+$ node scripts/visual-regression.mjs
+视觉回归：全绿（1440×900 / 375×812）
+```
+
+| 检查项 | 阈值 | 1440×900 实测 | 375×812 实测 | 判定 |
+|---|---|---|---|---|
+| uPlot 配置层 axis stroke 对比度（`#E8E0F5` vs `#170A1D`） | ≥4.5:1 | **14.95:1** | 同左 | 通过 |
+| 渲染层轴标签背景最差 p10 对比度（隐藏 canvas 文字后取真实像素） | ≥4.5:1 | 月图 X/Y **14.92 / 14.92**；城图 **14.92 / 14.92** | 月图 X/Y **8.3 / 14.92**；城图 **14.92 / 14.92** | 通过 |
+| `Range.getClientRects()` 两两相交最大面积 | ≤20px² | **0px²**（15 个标签） | **0px²**（15 个标签） | 通过（同一元素父子 rect 不计） |
+| 轨道/月份标签居中最大偏差 | ≤2px | **0.01px** | **0.01px** | 通过 |
+| 近白像素占比（R/G/B 均 >250） | ≤0.5% | **0.0085%**（65 / 764176） | **0.0237%** | 通过 |
+| 连续两帧像素差异 | ≤0.1% | **0%** | **0%** | 通过 |
+| 重复叠字标签 | 0 | 0 | 0 | 通过 |
+| 文档横向滚动 | 无 | 无 | 无 | 通过 |
+
+对比度计算同 §6 的 WCAG 公式；配置层/像素层均由 `scripts/visual-regression.mjs` 自动判定，失败非零退出并接入 `npm test`。
+
+### 11.3 axe-core 4.10.3 重扫（本次返修后）
+
+```text
+axe-core 4.10.3，tags = wcag2a,wcag2aa,wcag21a,wcag21aa
+1440×900 演示数据：violations = 0（passes 29；incomplete 仅 aria-prohibited-attr 1 / color-contrast 28，均为 canvas/复杂背景 needs review，非 violation）
+375×812  演示数据：violations = 0（passes 29）
+1440×900 29 城压力：violations = 0（passes 30）
+375×812  29 城压力：violations = 0（passes 30）
+```
+
+返修过程中 375px 曾出现 1 条 `color-contrast` serious（簇标签 `#fff0fb` / `#d5ddf6` = 1.23:1），按 §11.1 最后一行修复后重扫归零。原始 JSON 落在临时目录、不入库。
+
+### 11.4 截图证据（新证据，不替换旧图）
+
+| 文件 | 说明 |
+|---|---|
+| `docs/screenshots/concert-tracker/vr-1440.png` | 1440×900 全页正常帧：双轨标签去重（「野田愛美 · 开票 ×2」）、月份/年份居中、光带在下方留白、两图浅色轴字清晰 |
+| `docs/screenshots/concert-tracker/vr-375.png` | 375×812 全页正常帧：窄视口同上，无横向滚动、无白块 |
+| `docs/screenshots/concert-tracker/vr-1440-noaxis.png` | 隐藏 canvas 轴文字后的背景帧（用于 p10 采样） |
+| `docs/screenshots/concert-tracker/vr-375-noaxis.png` | 同上，375px |
+| `docs/screenshots/concert-tracker/vr-report.json` | 机器可读报告：配置层、两视口各项实测值与阈值 |
+
+旧截图 `ct-375.png` / `ct-375-full.png` / `ct-1440.png` / `ct-375-reduced.png` / `ct-1440-reduced.png` / `ct-lighthouse-mobile.json` 及 §1–§10 全部数值保留，作为修复前基线。
+
+### 11.5 教训与边界
+
+- **教训（必须写进验收清单）**：v0.5.0 的 axe 全绿 + 375px 全绿仍漏掉两类缺陷——① canvas 内文字（axe 的 `color-contrast` 对 canvas / 渐变 / 图片只能给 "needs review"，不做像素采样，见研究报告 §4.1 / issue #3447、#5117）；② 同刻 DOM 标签物理重叠（axe 不测 `Range.getClientRects()` 相交面积）。此后验收必须同时输出 axe 结果 + 本报告 §11.2 的定量像素/几何数值，缺一视为未完成。
+- 视觉回归脚本 `scripts/visual-regression.mjs` 用 CDP + 自带 PNG 解码（零新增依赖），演示数据由脚本内的内存服务器发给 `/concert-tracker/data/*.json`，不写仓库、不接触真实数据/密钥。
+- 本轮仅本地返修与验证；**未 push、未打 tag、未发 Release、未部署**；v0.5.0 tag 与既有部署不变，发布由主会话授权后执行。

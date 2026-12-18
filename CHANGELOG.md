@@ -6,6 +6,22 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
+## [0.5.1] - 2026-12-18
+
+### Fixed / 修复（线上 v0.5.0 严重视觉缺陷返修）
+- **uPlot 轴标签黑字不可见**：轴/网格/刻度是 canvas 绘制，旧版 `theme.css` 的 `.u-axis text { fill }` 是 SVG 写法、对 canvas 无效（uPlot issue #561 作者原话）。现由 `charts.mjs` 的 `axisOptions()` 在 JS 配置显式给出 `axes[*].stroke='#E8E0F5'`（对面板有效底色 `#170A1D` 配置层 **14.95:1**、渲染层真实背景像素最差 p10 **14.92:1**，375px 月图 X 轴 **8.3:1**，均 ≥4.5:1），`grid/ticks/border` 用低 alpha 淡紫（0.14 / 0.30 / 0.24），`series.fill` alpha 0.28，字体显式 `12px`。**uPlot 柱状图 X/Y 轴标签（东京/京都/2026-05、0/5/10/15）恢复可读。** `src/scripts/concert-tracker/charts.mjs`、`src/styles/concert-tracker/theme.css`。
+- **双轨时间轴叠字/糊成白块/标签错位**：`timeline.mjs` 从 `stack:false` 改为 `stack:true` + `stackSubgroups:true`、`margin:{axis:24,item:{horizontal:8,vertical:10}}`、`maxHeight:480`、`cluster:{maxItems:3,showStipes:true}` 与 `rangechanged` 按跨度切换密度；移除 `timeline.fit()`（大跨度被压扁），改为按数据端点加留白 `setWindow()`（最左 May 标签不再被 `overflow:hidden` 裁掉）；`format`/`timeAxis` 显式给中文月/年标签，`groupTemplate`/`template` 居中 + 空白折叠 + 重复段折叠 + 截断 + `×N` 计数，完整信息进 tooltip；`setItems` 先按「轨道+时刻+文案」去重，同名 artist 两份 label 只渲染一次（线上「野田愛美・开票野田愛美・开票…」叠印消除）。`src/scripts/concert-tracker/timeline.mjs`。
+- **洋红光带穿字 / 演出点白块**：`theme.css` 移除 `vis-dot` 的 `box-shadow: 0 0 10px 2px` 与高亮 `box-shadow: 0 0 12px 3px`（高亮改用加粗描边），point 项禁 `box-shadow`/`text-shadow`/`filter` 并垫暗底；`ct-band` 去 `drop-shadow`、opacity 0.55；`effects.mjs` 把两条光带从 38%/68% 下移到 82%/92% 留白区避让文字。另修复 vis-timeline 默认 `.vis-item` 浅色 `#d5ddf6` 让簇标签在 375px 变浅底亮字（axe color-contrast 1.23:1 serious）：簇/range 统一暗底亮字。
+
+### Added / 新增
+- `scripts/visual-regression.mjs`：可判定视觉回归门禁，失败非零退出。配置层断言 uPlot `axes[*].stroke` 对比度与低 alpha；渲染层用 CDP + 自带 PNG 解码（零新增依赖）做 `Range.getClientRects()` 两两相交面积 ≤20px²、居中偏差 ≤2px、隐藏轴文字后取真实背景 p10 对比度 ≥4.5:1、近白像素 ≤0.5%、连续两帧像素差 ≤0.1%；覆盖 1440×900 / 375×812 与按月/按城市两张图。接入 `npm test`（`scripts/visual-regression.test.mjs`，无 Chrome 时跳过）。此前完全没有 timeline 单测，现补 `scripts/concert-tracker-timeline.test.mjs`（配置/去重/取窗/聚类/居中静态守卫），charts 测试补 `axes.stroke` 断言。
+
+### Verification / 验证
+- `npm ci && npm run build && npm run check:dist && npm test` 全绿：**73/73** 测试（原 64 + 新增 9 组），`check:dist` 核心 gzip **159.1KB ≤ 200KB**、零内联/零外链。视觉回归 1440/375 全绿：重叠 **0px²**、居中 **0.01px**（1440）/ **0.01px**（375）、近白 **0.0085% / 0.0237%**、帧差 **0%**、X/Y 轴 p10 **14.92/14.92**（1440）与 **8.3/14.92 + 14.92/14.92**（375）。证据：`docs/screenshots/concert-tracker/vr-{1440,375}.png`、`vr-{1440,375}-noaxis.png`、`vr-report.json`。
+- axe-core **4.10.3** 对重建产物 + 演示数据重扫 `wcag2a,wcag2aa,wcag21a,wcag21aa`：**0 violations**（1440×900 与 375×812）；29 城压力数据再扫同样 **0 violations**。原始 JSON 在临时目录、不入库。
+- **教训**：v0.5.0 验收虽有 axe 全绿与 375px 全绿，却漏掉了 canvas 内文字（axe 只扫 DOM 纯色背景，canvas/渐变只能 "needs review"）与同刻 DOM 标签重叠；本次起「axe + 像素/几何双轨」同时输出定量数值才算完成验收。验收详情见 `docs/visual-verification-concert-tracker.md` §11（旧证据全部保留）。
+- 于 2026-12-18 发布为 v0.5.1（tag `v0.5.1`，发布 commit 见 Release）；v0.5.0 与 v0.4.0 tag 均保持不动。
+
 ## [0.5.0] - 2026-12-18
 
 ### Changed / 变更

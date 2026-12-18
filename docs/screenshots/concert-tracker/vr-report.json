@@ -1,0 +1,414 @@
+{
+  "version": "v0.5.1",
+  "generatedAt": "2026-12-18T07:15:07.291Z",
+  "passed": true,
+  "config": {
+    "passed": true,
+    "failures": [],
+    "axisInk": "#E8E0F5",
+    "background": "#170A1D",
+    "contrast": 14.95,
+    "gridAlpha": 0.14,
+    "tickAlpha": 0.3,
+    "borderAlpha": 0.24,
+    "fillAlpha": 0.28,
+    "font": "12px system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "viewports": [
+    {
+      "viewport": "1440×900",
+      "passed": true,
+      "failures": [],
+      "overlap": {
+        "maxAreaPx2": 0,
+        "count": 0,
+        "pairs": []
+      },
+      "centering": {
+        "maxOffsetPx": 0.01,
+        "count": 15
+      },
+      "nearWhite": {
+        "ratio": 0.0085,
+        "near": 65,
+        "total": 764176
+      },
+      "pixelDiff": {
+        "ratio": 0,
+        "diff": 0,
+        "bbox": null,
+        "samples": [],
+        "topRows": []
+      },
+      "strips": [
+        {
+          "chart": "按月场次",
+          "xAxis": {
+            "p10": 14.92,
+            "samples": 57728
+          },
+          "yAxis": {
+            "p10": 14.92,
+            "samples": 8640
+          }
+        },
+        {
+          "chart": "按城市分布",
+          "xAxis": {
+            "p10": 14.92,
+            "samples": 57728
+          },
+          "yAxis": {
+            "p10": 14.92,
+            "samples": 8640
+          }
+        }
+      ],
+      "labels": 15,
+      "duplicateLabels": [],
+      "entries": [
+        {
+          "owner": 0,
+          "sel": "vis-text vis-minor vis-april  vis-odd",
+          "text": "4月",
+          "x": 273.92572021484375,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 1,
+          "sel": "vis-text vis-major vis-january  vis-even",
+          "text": "2027年",
+          "x": 1057.709228515625,
+          "y": 610.796875,
+          "w": 34.09375,
+          "h": 16
+        },
+        {
+          "owner": 1,
+          "sel": "vis-text vis-major vis-january  vis-even",
+          "text": "2027年",
+          "x": 1057.709228515625,
+          "y": 612.796875,
+          "w": 34.09375,
+          "h": 11
+        },
+        {
+          "owner": 2,
+          "sel": "vis-text vis-minor vis-may  vis-even",
+          "text": "5月",
+          "x": 364.5751037597656,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 3,
+          "sel": "vis-text vis-minor vis-june  vis-odd",
+          "text": "6月",
+          "x": 455.2279052734375,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 4,
+          "sel": "vis-text vis-minor vis-july  vis-even",
+          "text": "7月",
+          "x": 545.8773193359375,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 5,
+          "sel": "vis-text vis-minor vis-august  vis-odd",
+          "text": "8月",
+          "x": 638.0144653320312,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 6,
+          "sel": "vis-text vis-minor vis-september  vis-even",
+          "text": "9月",
+          "x": 728.667236328125,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 7,
+          "sel": "vis-text vis-minor vis-october  vis-odd",
+          "text": "10月",
+          "x": 816.301025390625,
+          "y": 634.796875,
+          "w": 22.046875,
+          "h": 11
+        },
+        {
+          "owner": 8,
+          "sel": "vis-text vis-minor vis-november  vis-even",
+          "text": "11月",
+          "x": 906.953857421875,
+          "y": 634.796875,
+          "w": 22.046875,
+          "h": 11
+        },
+        {
+          "owner": 9,
+          "sel": "vis-text vis-minor vis-december  vis-current-month  vis-odd",
+          "text": "12月",
+          "x": 997.6032104492188,
+          "y": 634.796875,
+          "w": 22.046875,
+          "h": 11
+        },
+        {
+          "owner": 10,
+          "sel": "vis-text vis-minor vis-january  vis-even",
+          "text": "1月",
+          "x": 1092.756103515625,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 11,
+          "sel": "vis-text vis-minor vis-february  vis-odd",
+          "text": "2月",
+          "x": 1180.4400634765625,
+          "y": 634.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 12,
+          "sel": "vis-text vis-major vis-april  vis-odd",
+          "text": "2026年",
+          "x": 265,
+          "y": 610.796875,
+          "w": 34.09375,
+          "h": 16
+        },
+        {
+          "owner": 12,
+          "sel": "vis-text vis-major vis-april  vis-odd",
+          "text": "2026年",
+          "x": 265,
+          "y": 612.796875,
+          "w": 34.09375,
+          "h": 11
+        }
+      ],
+      "evidence": {
+        "normal": "docs/screenshots/concert-tracker/vr-1440.png",
+        "noAxis": "docs/screenshots/concert-tracker/vr-1440-noaxis.png"
+      }
+    },
+    {
+      "viewport": "375×812",
+      "passed": true,
+      "failures": [],
+      "overlap": {
+        "maxAreaPx2": 0,
+        "count": 0,
+        "pairs": []
+      },
+      "centering": {
+        "maxOffsetPx": 0.83,
+        "count": 15
+      },
+      "nearWhite": {
+        "ratio": 0.0237,
+        "near": 65,
+        "total": 273906
+      },
+      "pixelDiff": {
+        "ratio": 0,
+        "diff": 0,
+        "bbox": null,
+        "samples": [],
+        "topRows": []
+      },
+      "strips": [
+        {
+          "chart": "按月场次",
+          "xAxis": {
+            "p10": 8.3,
+            "samples": 16128
+          },
+          "yAxis": {
+            "p10": 14.92,
+            "samples": 8640
+          }
+        },
+        {
+          "chart": "按城市分布",
+          "xAxis": {
+            "p10": 14.92,
+            "samples": 14720
+          },
+          "yAxis": {
+            "p10": 14.92,
+            "samples": 8640
+          }
+        }
+      ],
+      "labels": 15,
+      "duplicateLabels": [],
+      "entries": [
+        {
+          "owner": 0,
+          "sel": "vis-text vis-minor vis-april  vis-odd",
+          "text": "4月",
+          "x": 63.87876892089844,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 1,
+          "sel": "vis-text vis-major vis-january  vis-even",
+          "text": "2027年",
+          "x": 303.66180419921875,
+          "y": 719.796875,
+          "w": 34.09375,
+          "h": 16
+        },
+        {
+          "owner": 1,
+          "sel": "vis-text vis-major vis-january  vis-even",
+          "text": "2027年",
+          "x": 303.66180419921875,
+          "y": 721.796875,
+          "w": 34.09375,
+          "h": 11
+        },
+        {
+          "owner": 2,
+          "sel": "vis-text vis-minor vis-may  vis-even",
+          "text": "5月",
+          "x": 90.71134948730469,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 3,
+          "sel": "vis-text vis-minor vis-june  vis-odd",
+          "text": "6月",
+          "x": 117.54876708984375,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 4,
+          "sel": "vis-text vis-minor vis-july  vis-even",
+          "text": "7月",
+          "x": 144.38134765625,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 5,
+          "sel": "vis-text vis-minor vis-august  vis-odd",
+          "text": "8月",
+          "x": 171.65626525878906,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 6,
+          "sel": "vis-text vis-minor vis-september  vis-even",
+          "text": "9月",
+          "x": 198.49368286132812,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 7,
+          "sel": "vis-text vis-minor vis-october  vis-odd",
+          "text": "10月",
+          "x": 222.71688842773438,
+          "y": 743.796875,
+          "w": 22.046875,
+          "h": 11
+        },
+        {
+          "owner": 8,
+          "sel": "vis-text vis-minor vis-november  vis-even",
+          "text": "11月",
+          "x": 249.99180603027344,
+          "y": 743.796875,
+          "w": 22.046890258789062,
+          "h": 11
+        },
+        {
+          "owner": 9,
+          "sel": "vis-text vis-minor vis-december  vis-current-month  vis-odd",
+          "text": "12月",
+          "x": 276.38690185546875,
+          "y": 743.796875,
+          "w": 22.046875,
+          "h": 11
+        },
+        {
+          "owner": 10,
+          "sel": "vis-text vis-minor vis-january  vis-even",
+          "text": "1月",
+          "x": 306.27117919921875,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 11,
+          "sel": "vis-text vis-minor vis-february  vis-odd",
+          "text": "2月",
+          "x": 332.2336120605469,
+          "y": 743.796875,
+          "w": 16.03125,
+          "h": 11
+        },
+        {
+          "owner": 12,
+          "sel": "vis-text vis-major vis-april  vis-odd",
+          "text": "2026年",
+          "x": 69,
+          "y": 719.796875,
+          "w": 34.09375,
+          "h": 16
+        },
+        {
+          "owner": 12,
+          "sel": "vis-text vis-major vis-april  vis-odd",
+          "text": "2026年",
+          "x": 69,
+          "y": 721.796875,
+          "w": 34.09375,
+          "h": 11
+        }
+      ],
+      "evidence": {
+        "normal": "docs/screenshots/concert-tracker/vr-375.png",
+        "noAxis": "docs/screenshots/concert-tracker/vr-375-noaxis.png"
+      }
+    }
+  ],
+  "limits": {
+    "contrast": 4.5,
+    "overlapArea": 20,
+    "centerOffset": 2,
+    "nearWhiteRatio": 0.005,
+    "pixelDiffRatio": 0.001,
+    "gridAlpha": 0.35,
+    "fillAlpha": 0.3
+  }
+}

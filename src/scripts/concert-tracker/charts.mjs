@@ -23,6 +23,44 @@ const CHART_HEIGHT = 240;
 export const MIN_BUCKET_WIDTH = 36;
 
 /*
+ * v0.5.1 返修：uPlot 的轴文字 / 网格 / 刻度画在 canvas 上，CSS `fill/color` 无效
+ * （uPlot issue #561，作者原话）。所有颜色必须在本文件显式写进 opts。
+ * CHART_BG 是面板令牌 --panel rgba(28,12,34,.74) 叠在 --bg #0a0410 上的有效底色，
+ * 与视觉回归脚本的对比度计算共用同一常量。
+ */
+export const CHART_BG = '#170A1D';
+export const CHART_AXIS_INK = '#E8E0F5'; // vs #170A1D ≈ 14.5:1（视觉回归实测见验收报告）
+export const CHART_GRID_INK = 'rgba(216, 203, 239, 0.14)';
+export const CHART_TICK_INK = 'rgba(216, 203, 239, 0.30)';
+export const CHART_BORDER_INK = 'rgba(216, 203, 239, 0.24)';
+export const CHART_FONT = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
+export const FILL_ALPHA = 0.28; // 柱填充低 alpha，防过曝；描边用实色。
+
+export function rgba(hex, alpha) {
+  const value = String(hex).replace('#', '');
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+/*
+ * 轴配置工厂：主题切换不支持运行时改 font / side（uPlot d.ts 明确注释），
+ * 只能整体重建 opts / 重建实例；本页只有 C 一套暗色主题，故常量即可。
+ */
+export function axisOptions(overrides = {}) {
+  return {
+    font: CHART_FONT,
+    stroke: CHART_AXIS_INK,
+    gap: 6,
+    grid: { show: true, stroke: CHART_GRID_INK, width: 1 },
+    ticks: { show: true, stroke: CHART_TICK_INK, width: 1, size: 5 },
+    border: { show: true, stroke: CHART_BORDER_INK, width: 1 },
+    ...overrides,
+  };
+}
+
+/*
  * uPlot 宽度：优先用真实容器宽度（挂载后再量），回退按视口收敛并留保守边距，
  * 绝不使用固定 480px——那会在 375px 视口溢出内容区造成横向滚动。
  */
@@ -131,21 +169,21 @@ function createChart(host, def, width, container) {
       },
     },
     axes: [
-      {
+      axisOptions({
         size: 64,
         values: (_u, values) => values.map((value) => {
           const index = Math.round(value);
           return index >= 0 && index < holder.labels.length ? holder.labels[index] : '';
         }),
-      },
-      { size: 36 },
+      }),
+      axisOptions({ size: 36 }),
     ],
     series: [
       {},
       {
         label: def.title,
         paths: uPlot.paths.bars({ size: [0.6, 90, 1], align: 0, radius: 2 }),
-        fill: def.color,
+        fill: rgba(def.color, FILL_ALPHA),
         stroke: def.color,
         width: 1,
         value: (_u, value) => (value == null ? '0' : String(value)),

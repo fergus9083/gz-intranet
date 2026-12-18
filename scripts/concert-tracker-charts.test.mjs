@@ -54,7 +54,31 @@ const {
   disposeCharts,
   chartWidthForLabels,
   MIN_BUCKET_WIDTH,
+  CHART_BG,
+  CHART_AXIS_INK,
+  CHART_GRID_INK,
+  CHART_TICK_INK,
+  CHART_BORDER_INK,
+  CHART_FONT,
+  FILL_ALPHA,
+  axisOptions,
+  rgba,
 } = await import('../src/scripts/concert-tracker/charts.mjs');
+
+// WCAG 2.2 SC 1.4.3 相对亮度 / 对比度（与验收报告 §6 同公式）。
+function luminance(hex) {
+  const [r, g, b] = hex.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(fg, bg) {
+  const [hi, lo] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function alphaOf(color) {
+  const found = /rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/.exec(color);
+  return found ? Number(found[1]) : 1;
+}
 
 function items() {
   return [
@@ -333,4 +357,56 @@ test('未初始化时 updateCharts / disposeCharts / initCharts(null) 均不抛�
   assert.doesNotThrow(() => updateCharts(items()));
   assert.doesNotThrow(() => disposeCharts());
   assert.doesNotThrow(() => initCharts(null));
+});
+
+test('v0.5.1 返修：uPlot 轴文字颜色由 JS 配置给出，canvas 对比度 ≥4.5:1，网格/刻度低 alpha', () => {
+  // uPlot issue #561：canvas 轴文字 CSS color / fill 无效，必须在 opts.axes[*].stroke 给色。
+  assert.ok(contrast(CHART_AXIS_INK, CHART_BG) >= 4.5);
+  assert.ok(contrast('#000000', CHART_BG) < 4.5); // 默认黑字确实不可见，回归证据
+  for (const ink of [CHART_GRID_INK, CHART_TICK_INK, CHART_BORDER_INK]) {
+    const alpha = alphaOf(ink);
+    assert.ok(alpha > 0 && alpha <= 0.35, `${ink} alpha ${alpha} 超出低 alpha 区间`);
+  }
+  assert.match(CHART_FONT, /12px/);
+  assert.equal(FILL_ALPHA <= 0.3, true);
+  assert.equal(rgba('#b69cff', FILL_ALPHA), 'rgba(182, 156, 255, 0.28)');
+
+  // 工厂默认值与两张图的真实实例必须一致（防止只在常量里改、实例没跟上）。
+  const defaults = axisOptions();
+  assert.equal(defaults.stroke, CHART_AXIS_INK);
+  assert.equal(defaults.font, CHART_FONT);
+  assert.equal(defaults.grid.stroke, CHART_GRID_INK);
+  assert.equal(defaults.ticks.stroke, CHART_TICK_INK);
+  assert.equal(defaults.border.stroke, CHART_BORDER_INK);
+
+  globalThis.__ctUplotInstances = [];
+  globalThis.__ctResizeObservers = [];
+  globalThis.document = { createElement: () => makeElement(343) };
+  globalThis.window = { innerWidth: 375, CT: { getFiltered: () => items() } };
+  globalThis.ResizeObserver = ResizeObserverStub;
+  const container = makeElement(343);
+  try {
+    initCharts(container);
+    const created = globalThis.__ctUplotInstances.slice();
+    assert.equal(created.length, 2);
+    for (const chart of created) {
+      assert.equal(chart.opts.axes.length, 2);
+      for (const axis of chart.opts.axes) {
+        assert.equal(axis.stroke, CHART_AXIS_INK);
+        assert.ok(contrast(axis.stroke, CHART_BG) >= 4.5);
+        assert.ok(alphaOf(axis.grid.stroke) <= 0.35);
+        assert.ok(alphaOf(axis.ticks.stroke) <= 0.35);
+        assert.ok(alphaOf(axis.border.stroke) <= 0.35);
+      }
+      assert.ok(['#6fd3ff', '#b69cff'].includes(chart.opts.series[1].stroke));
+      assert.equal(alphaOf(chart.opts.series[1].fill), FILL_ALPHA);
+    }
+    disposeCharts();
+  } finally {
+    delete globalThis.document;
+    delete globalThis.window;
+    delete globalThis.ResizeObserver;
+    delete globalThis.__ctUplotInstances;
+    delete globalThis.__ctResizeObservers;
+  }
 });

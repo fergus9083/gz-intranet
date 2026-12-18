@@ -404,8 +404,8 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T2 | 统计图表随筛选联动 | `src/scripts/concert-tracker/charts.mjs`、`scripts/concert-tracker-charts.test.mjs`（不改页面外壳） | T1 | 按月场次 / 按地区分布两张 uPlot bars 图随 T1 的筛选结果联动；只 `setData` 不重建实例；`npm test` 与 `check:dist` 绿 | todo |
-| T3 | C 深空炽光作用域视觉与降级 | `src/styles/concert-tracker/theme.css`、`src/scripts/concert-tracker/effects.mjs`（不改页面外壳、不改 `base-v2.css`） | T1 | 令牌覆盖只在 `.ct-page` 作用域，入口页 / 其余子页 / 1.0 git diff 为空；辉光只限双轨与倒计时、正文不铺；光带/星轨/呼吸 CSSOM 写入；`prefers-reduced-motion` 全降级；装饰层 `aria-hidden` + `pointer-events:none`；焦点环可见；`check:dist` 绿 | todo |
+| T2 | 统计图表随筛选联动 | `src/scripts/concert-tracker/charts.mjs`、`scripts/concert-tracker-charts.test.mjs`（不改页面外壳） | T1 | 按月场次 / 按地区分布两张 uPlot bars 图随 T1 的筛选结果联动；只 `setData` 不重建实例；`npm test` 与 `check:dist` 绿 | done（s4/T2 提交 4d32273，merge c836157；审查 2I 修复：移除重复订阅、补测、dispose 清容器；60 测绿、gzip 157.9KB） |
+| T3 | C 深空炽光作用域视觉与降级 | `src/styles/concert-tracker/theme.css`、`src/scripts/concert-tracker/effects.mjs`（不改页面外壳、不改 `base-v2.css`） | T1 | 令牌覆盖只在 `.ct-page` 作用域，入口页 / 其余子页 / 1.0 git diff 为空；辉光只限双轨与倒计时、正文不铺；光带/星轨/呼吸 CSSOM 写入；`prefers-reduced-motion` 全降级；装饰层 `aria-hidden` + `pointer-events:none`；焦点环可见；`check:dist` 绿 | done（s4/T3 提交 54d0e3a，merge c836157；审查 1I 修复：倒计时光晕改 ::before 避免 replaceChildren 清除；作用域/降级/对比均验；gzip 157.9KB） |
 
 #### 批次 C3（等 C2 合并后，单票）
 

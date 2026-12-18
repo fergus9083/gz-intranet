@@ -411,7 +411,7 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T5 | 端到端验收与 C 专属复核 | `docs/visual-verification-concert-tracker.md`、`docs/screenshots/concert-tracker/`；必要时对 `src/pages/concert-tracker.astro` 作最小修补 | T2, T3, T4 | 375×812 与 1440×900 真实截图按 brief §8/C 核对；真实 tree-shaken `npm run build` gzip ≤200KB（超预算回退零依赖自绘并留证据）；Lighthouse 掉帧复核（blur 17px）、对比度计算（muted ≥4.5:1）、axe / reduced-motion 开关走查；严格 CSP 响应头 + DevTools 无内联 / 无外部主机（部署后由 S5/S7 实测，环境不足记 `blocked:`）；A/B 未回退 | todo |
+| T5 | 端到端验收与 C 专属复核 | `docs/visual-verification-concert-tracker.md`、`docs/screenshots/concert-tracker/`；必要时对 `src/pages/concert-tracker.astro` 作最小修补 | T2, T3, T4 | 375×812 与 1440×900 真实截图按 brief §8/C 核对；真实 tree-shaken `npm run build` gzip ≤200KB（超预算回退零依赖自绘并留证据）；Lighthouse 掉帧复核（blur 17px）、对比度计算（muted ≥4.5:1）、axe / reduced-motion 开关走查；严格 CSP 响应头 + DevTools 无内联 / 无外部主机（部署后由 S5/S7 实测，环境不足记 `blocked:`）；A/B 未回退 | done（s4/T5 提交 fff9582→c932cba，merge 98ae503→7026317；两处 375px 失败经 6fd7c21 归口修复后复核通过：无横向滚动/触控44px/截图375px；Lighthouse 94·100、gzip 158.1KB、61 测；四项 blocked 交 S5/S7） |
 
 ### 本 run Ticket 细则
 

@@ -397,21 +397,21 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T1 | 双轨时间轴页面端到端 | `src/pages/concert-tracker.astro`、`src/scripts/concert-tracker/adapter.mjs`、`src/scripts/concert-tracker/timeline.mjs`、`src/data/regions.json`、`scripts/concert-tracker-data.test.mjs`；并为 T2/T3 预留 `charts.mjs`/`effects.mjs`/`theme.css` 占位文件 | 无（依赖清单由主窗口串行先完成） | 打开本页：双轨共用刻度、12 字段卡片、未披露末尾独立列表、月份/地区分组（未映射归「其他」）、艺人/城市搜索、卡片↔列表、≤7 天高亮 + 倒计时、变更流水；status/history 一路失败保留上次结果；`npm ci && npm run build && npm run check:dist && npm test` 全绿 | todo |
-| T4 | 本页提供路径与 CSP 收敛 | `deploy/nginx/intranet-nav.conf`（仅此文件；四条 data alias 行逐字不动） | 无（配置独立） | 新增 `location ^~ /concert-tracker/ { root /var/www/base; … }`；移除 `~^/concert-tracker/` 的 `style-src 'unsafe-inline'` 例外；data alias 与 deny 名单逐字保留；`nginx -t` 通过；配置注明「先部署新侧再切配置」 | todo |
+| T1 | 双轨时间轴页面端到端 | `src/pages/concert-tracker.astro`、`src/scripts/concert-tracker/adapter.mjs`、`src/scripts/concert-tracker/timeline.mjs`、`src/data/regions.json`、`scripts/concert-tracker-data.test.mjs`；并为 T2/T3 预留 `charts.mjs`/`effects.mjs`/`theme.css` 占位文件 | 无（依赖清单由主窗口串行先完成） | 打开本页：双轨共用刻度、12 字段卡片、未披露末尾独立列表、月份/地区分组（未映射归「其他」）、艺人/城市搜索、卡片↔列表、≤7 天高亮 + 倒计时、变更流水；status/history 一路失败保留上次结果；`npm ci && npm run build && npm run check:dist && npm test` 全绿 | done（s4/T1 提交 9016d09，merge 3d0f0dc；门禁按用户裁决 A 精修后重做，审查 1C/3I/3M 全修；53 测绿、check:dist 132.3KB） |
+| T4 | 本页提供路径与 CSP 收敛 | `deploy/nginx/intranet-nav.conf`（仅此文件；四条 data alias 行逐字不动） | 无（配置独立） | 新增 `location ^~ /concert-tracker/ { root /var/www/base; … }`；移除 `~^/concert-tracker/` 的 `style-src 'unsafe-inline'` 例外；data alias 与 deny 名单逐字保留；`nginx -t` 通过；配置注明「先部署新侧再切配置」 | done（s4/T4 提交 f40a791，merge f4282b2；环境无 nginx，未跑 nginx -t，按现有写法逐字对齐） |
 
 #### 批次 C2（等 C1 合并后，两枚互斥并行）
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T2 | 统计图表随筛选联动 | `src/scripts/concert-tracker/charts.mjs`、`scripts/concert-tracker-charts.test.mjs`（不改页面外壳） | T1 | 按月场次 / 按地区分布两张 uPlot bars 图随 T1 的筛选结果联动；只 `setData` 不重建实例；`npm test` 与 `check:dist` 绿 | todo |
-| T3 | C 深空炽光作用域视觉与降级 | `src/styles/concert-tracker/theme.css`、`src/scripts/concert-tracker/effects.mjs`（不改页面外壳、不改 `base-v2.css`） | T1 | 令牌覆盖只在 `.ct-page` 作用域，入口页 / 其余子页 / 1.0 git diff 为空；辉光只限双轨与倒计时、正文不铺；光带/星轨/呼吸 CSSOM 写入；`prefers-reduced-motion` 全降级；装饰层 `aria-hidden` + `pointer-events:none`；焦点环可见；`check:dist` 绿 | todo |
+| T2 | 统计图表随筛选联动 | `src/scripts/concert-tracker/charts.mjs`、`scripts/concert-tracker-charts.test.mjs`（不改页面外壳） | T1 | 按月场次 / 按地区分布两张 uPlot bars 图随 T1 的筛选结果联动；只 `setData` 不重建实例；`npm test` 与 `check:dist` 绿 | done（s4/T2 提交 4d32273，merge c836157；审查 2I 修复：移除重复订阅、补测、dispose 清容器；60 测绿、gzip 157.9KB） |
+| T3 | C 深空炽光作用域视觉与降级 | `src/styles/concert-tracker/theme.css`、`src/scripts/concert-tracker/effects.mjs`（不改页面外壳、不改 `base-v2.css`） | T1 | 令牌覆盖只在 `.ct-page` 作用域，入口页 / 其余子页 / 1.0 git diff 为空；辉光只限双轨与倒计时、正文不铺；光带/星轨/呼吸 CSSOM 写入；`prefers-reduced-motion` 全降级；装饰层 `aria-hidden` + `pointer-events:none`；焦点环可见；`check:dist` 绿 | done（s4/T3 提交 54d0e3a，merge c836157；审查 1I 修复：倒计时光晕改 ::before 避免 replaceChildren 清除；作用域/降级/对比均验；gzip 157.9KB） |
 
 #### 批次 C3（等 C2 合并后，单票）
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T5 | 端到端验收与 C 专属复核 | `docs/visual-verification-concert-tracker.md`、`docs/screenshots/concert-tracker/`；必要时对 `src/pages/concert-tracker.astro` 作最小修补 | T2, T3, T4 | 375×812 与 1440×900 真实截图按 brief §8/C 核对；真实 tree-shaken `npm run build` gzip ≤200KB（超预算回退零依赖自绘并留证据）；Lighthouse 掉帧复核（blur 17px）、对比度计算（muted ≥4.5:1）、axe / reduced-motion 开关走查；严格 CSP 响应头 + DevTools 无内联 / 无外部主机（部署后由 S5/S7 实测，环境不足记 `blocked:`）；A/B 未回退 | todo |
+| T5 | 端到端验收与 C 专属复核 | `docs/visual-verification-concert-tracker.md`、`docs/screenshots/concert-tracker/`；必要时对 `src/pages/concert-tracker.astro` 作最小修补 | T2, T3, T4 | 375×812 与 1440×900 真实截图按 brief §8/C 核对；真实 tree-shaken `npm run build` gzip ≤200KB（超预算回退零依赖自绘并留证据）；Lighthouse 掉帧复核（blur 17px）、对比度计算（muted ≥4.5:1）、axe / reduced-motion 开关走查；严格 CSP 响应头 + DevTools 无内联 / 无外部主机（部署后由 S5/S7 实测，环境不足记 `blocked:`）；A/B 未回退 | done（s4/T5 提交 fff9582→c932cba，merge 98ae503→7026317；两处 375px 失败经 6fd7c21 归口修复后复核通过：无横向滚动/触控44px/截图375px；Lighthouse 94·100、gzip 158.1KB、61 测；四项 blocked 交 S5/S7） |
 
 ### 本 run Ticket 细则
 

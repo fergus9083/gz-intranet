@@ -1,0 +1,626 @@
+/* 演唱会行程子页 · C 深空炽光（用户 2026-12-18 拍板，design-session/brief-concert-tracker.md §0/§8）
+ * 标准：base.scoped-page-theme —— 完整令牌与组件基调只在子页根作用域定义。
+ * 入口页与其余子页无 .ct-page，保持 :root 的 B 精密光栅基线；本文件不碰 :root / base-v2.css。
+ * 辉光（blur / drop-shadow / box-shadow 光晕）只出现在 #ct-timeline 与 #ct-countdown，正文区不铺。
+ * 双轨装饰节点由 effects.mjs 以 DOM + CSSOM 写入（aria-hidden + pointer-events:none）；
+ * 倒计时呼吸光晕是本文件的 ::before 伪元素，不占 DOM，replaceChildren 不会移除。
+ */
+
+/* ── 子页根作用域：覆盖完整的 C 配色令牌与组件基调 ───────────────────────── */
+html:has(.ct-page) {
+  --bg: #0a0410;
+  --panel: rgba(28, 12, 34, 0.74);
+  --text: #fff0fb;
+  --muted: #c79ab8; /* #c79ab8 on #0a0410 = 8.42:1 ≥ 4.5:1 */
+  --line: rgba(255, 120, 180, 0.16);
+  --a1: #ff5fa2; /* 洋红 */
+  --a2: #ffb457; /* 琥珀 */
+  --halo: rgba(255, 95, 162, 0.3);
+  --star: rgba(255, 225, 242, 0.96);
+  --trail: rgba(255, 140, 190, 0.6);
+  --blur: 17px; /* 辉光半径；T5 复核点：blur(17px) 多层辉光掉帧 */
+  --weight: 800;
+  --band-height: 4px;
+  --band-dur: 7s; /* 光带周期 7–14s，取 C  brief 的 7s */
+  --ct-halo-dur: 3.6s; /* 倒计时呼吸周期；原 CSSOM 写入改为作用域常量 */
+  --band: linear-gradient(
+    90deg,
+    rgba(255, 95, 162, 0.04),
+    rgba(255, 95, 162, 0.9) 40%,
+    rgba(255, 180, 87, 0.95) 72%,
+    rgba(255, 180, 87, 0.04)
+  );
+  /* 非透明端渐变：折行也不会让整词消失（brief §0） */
+  --tgrad: linear-gradient(90deg, var(--a1), var(--a2));
+  --radius-c: 12px;
+
+  /* 兼容别名：仅本子页作用域把共享令牌指向 C 主色，不污染全局 :root */
+  --accent: var(--a1);
+  --accent-dim: var(--halo);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+html:has(.ct-page) body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* C 页不铺入口页 B 的准星光栅点阵（同样只在本页作用域关闭） */
+html:has(.ct-page) body::before {
+  display: none;
+}
+
+/* ── 子页布局与组件基调：全部限定在 .ct-page 后代 ────────────────────────── */
+.ct-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--text);
+}
+
+.ct-page h1,
+.ct-page h2,
+.ct-page h3,
+.ct-page p {
+  margin: 0;
+}
+
+.ct-page h1 {
+  font-size: clamp(30px, 5vw, 58px);
+  font-weight: var(--weight);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  background: var(--tgrad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ct-page h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* 静态小节标记：实色琥珀条，无辉光、无位移 */
+.ct-page h2::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-right: 9px;
+  border-radius: 2px;
+  background: var(--a2);
+  vertical-align: -0.12em;
+}
+
+.ct-page .ct-head p,
+.ct-page .ct-sub,
+.ct-page .ct-field-key,
+.ct-page .ct-history-time {
+  color: var(--muted);
+}
+
+.ct-page .ct-head p {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.ct-page #ct-last-update {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.ct-page #ct-error:not([hidden]) {
+  padding: 12px 14px;
+  border: 1px solid var(--a1);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* 表单 / 筛选：12px 圆角、细边、半透明面板、blur(6px)（面板磨砂不是辉光） */
+.ct-page #ct-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+}
+
+.ct-page #ct-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ct-page #ct-filters select,
+.ct-page #ct-filters input[type="search"] {
+  min-height: 44px;
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.ct-page #ct-filters ::placeholder {
+  color: var(--muted);
+}
+
+.ct-page #ct-filters .ct-view {
+  display: flex;
+  gap: 6px;
+}
+
+.ct-page #ct-filters .ct-view button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+/* 只加强描边与文字色，不做位移、不加光晕（正文区无辉光） */
+.ct-page #ct-filters .ct-view button[aria-pressed="true"],
+.ct-page #ct-filters .ct-view button:hover {
+  border-color: var(--a1);
+  color: var(--text);
+}
+
+/* 临近开票倒计时：唯一的第二处辉光区。呼吸光晕用 ::before 伪元素，
+ * 不是 DOM 子节点，因此 renderCountdown() 的 host.replaceChildren() 不会清掉它。 */
+.ct-page #ct-countdown:not([hidden]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.ct-page .ct-countdown-days {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: clamp(42px, 7vw, 56px);
+  font-weight: var(--weight);
+  line-height: 1;
+  background: var(--tgrad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ct-page .ct-countdown-info {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 双轨时间轴容器：只在这里承载第一条辉光区（装饰层绝对定位在内部） */
+.ct-page #ct-timeline {
+  position: relative;
+  min-height: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+/* vis-timeline esnext 是同源外链 CSS：只用本页作用域覆盖颜色，不注入样式 */
+.ct-page #ct-timeline .vis-timeline {
+  position: relative;
+  z-index: 1;
+}
+
+.ct-page #ct-timeline .vis-labelset .vis-label {
+  color: var(--muted);
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+.ct-page #ct-timeline .vis-labelset .vis-inner {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.ct-page #ct-timeline .vis-time-axis .vis-text {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.ct-page #ct-timeline .vis-panel.vis-background .vis-grid.vis-minor {
+  border-color: var(--line);
+}
+
+.ct-page #ct-timeline .vis-panel.vis-background .vis-grid.vis-major {
+  border-color: rgba(255, 120, 180, 0.28);
+}
+
+.ct-page #ct-timeline .vis-item {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* 轨道节点：发光点属于双轨，不在正文区 */
+.ct-page #ct-timeline .vis-dot {
+  border-color: var(--a1) !important;
+  background: var(--bg) !important;
+  box-shadow: 0 0 10px 2px var(--halo);
+}
+
+.ct-page #ct-timeline .vis-dot.ct-point-highlight {
+  border-color: var(--a2) !important;
+  box-shadow: 0 0 12px 3px var(--halo);
+}
+
+.ct-page #ct-timeline .vis-current-time {
+  width: 1px;
+  background-color: var(--a2);
+}
+
+/* 统计图表（T2 填充）：面板基调 + uPlot 轴色，仍在本页作用域 */
+.ct-page #ct-charts:empty {
+  display: none;
+}
+
+.ct-page #ct-charts {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+}
+
+.ct-page #ct-charts .uplot .u-axis text,
+.ct-page #ct-charts .uplot .u-title {
+  fill: var(--muted);
+}
+
+/* 场次卡片：hover/focus 只加强描边，不位移、不带光晕 */
+.ct-page .ct-card-grid,
+.ct-page .ct-card-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-page .ct-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.ct-page .ct-card-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ct-page .ct-card {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  transition: border-color 150ms ease;
+}
+
+.ct-page .ct-card:hover,
+.ct-page .ct-card:focus-within,
+.ct-page .ct-card.is-highlight {
+  border-color: var(--a1);
+}
+
+.ct-page .ct-card-artist {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.ct-page .ct-card-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ct-page .ct-field-key {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ct-page .ct-field-value {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* 来源链接命中区 ≥44px：inline-flex 只扩高度不破坏 dt/dd 两列布局；
+ * 继承 a 的 color:inherit（正文色 #fff0fb，18.41:1），不铺辉光。 */
+.ct-page .ct-field-value a,
+.ct-page .ct-history-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ct-page .empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ct-page #ct-undisclosed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-page .ct-undisclosed-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.ct-page .ct-undisclosed-note,
+.ct-page .ct-history-type,
+.ct-page .ct-history-note,
+.ct-page .ct-history-push,
+.ct-page .ct-history-source {
+  color: var(--muted);
+}
+
+.ct-page #ct-changelog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ct-page .ct-history-item {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-c);
+  background: var(--panel);
+}
+
+.ct-page .ct-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.ct-page .ct-history-time,
+.ct-page .ct-history-type,
+.ct-page .ct-history-key {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.ct-page .ct-history-item p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* 焦点环：C 主色、可见；全文件不写裸 outline:none */
+.ct-page :focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 3px;
+}
+
+/* ── 装饰层（由 effects.mjs 注入节点）：全部不接指针、不承载语义 ─────────── */
+.ct-page .ct-tl-decor,
+.ct-page .ct-stars,
+.ct-page .ct-trails,
+.ct-page .ct-rail,
+.ct-page .ct-band {
+  pointer-events: none;
+}
+
+.ct-page .ct-tl-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 静态星点：清晰的点，无模糊光晕；只在时间轴内 */
+.ct-page .ct-stars {
+  position: absolute;
+  inset: -10%;
+  opacity: 0.75;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, var(--star), transparent),
+    radial-gradient(1.2px 1.2px at 78% 12%, var(--star), transparent),
+    radial-gradient(1px 1px at 43% 34%, var(--star), transparent),
+    radial-gradient(1.6px 1.6px at 64% 62%, var(--star), transparent),
+    radial-gradient(1px 1px at 24% 78%, var(--star), transparent),
+    radial-gradient(1.3px 1.3px at 88% 84%, var(--star), transparent),
+    radial-gradient(1px 1px at 8% 56%, var(--star), transparent),
+    radial-gradient(1.5px 1.5px at 52% 90%, var(--star), transparent);
+}
+
+/* 静态 SVG 星轨弧线：装饰，不接指针 */
+.ct-page .ct-trails {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ct-page .ct-trails path {
+  fill: none;
+  stroke: var(--trail);
+  stroke-width: 1.4;
+}
+
+/* 双轨光带：background-position 流动 + drop-shadow 辉光（仅限 #ct-timeline） */
+.ct-page .ct-rail {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: var(--band-height);
+}
+
+.ct-page .ct-rail.rail-a {
+  top: var(--ct-rail-y1, 38%);
+}
+
+.ct-page .ct-rail.rail-b {
+  top: var(--ct-rail-y2, 68%);
+}
+
+.ct-page .ct-band {
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--band);
+  background-size: 220% 100%;
+  /* T5 复核点：blur(17px) drop-shadow 多层辉光需 Lighthouse 掉帧复核 */
+  filter: drop-shadow(0 0 var(--blur) var(--halo));
+  animation: ct-flow var(--band-dur) linear infinite;
+}
+
+/* 倒计时呼吸光晕（仅限 #ct-countdown）：伪元素无语义、不接指针；
+ * 伪元素不受 renderCountdown() 的 replaceChildren() 影响，辉光不会在刷新后消失。
+ * T5 复核点：blur(17px) 多层辉光掉帧由 Lighthouse 复核。 */
+.ct-page #ct-countdown:not([hidden])::before {
+  content: "";
+  position: absolute;
+  left: -40px;
+  top: -60px;
+  z-index: 0;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--halo), transparent 70%);
+  filter: blur(var(--blur));
+  pointer-events: none;
+  animation: ct-breathe var(--ct-halo-dur) ease-in-out infinite;
+}
+
+@keyframes ct-flow {
+  from { background-position: 0 0; }
+  to { background-position: -220% 0; }
+}
+
+@keyframes ct-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* ── reduced-motion：CSS 媒体档 + effects.mjs 写入的 data-ct-motion 档 ───── */
+/* 动画全停但信息不丢失：光带停在中部，光晕定格在可见透明度。 */
+.ct-page[data-ct-motion="reduce"] .ct-band,
+.ct-page[data-ct-motion="reduce"] #ct-countdown:not([hidden])::before {
+  animation: none;
+}
+
+.ct-page[data-ct-motion="reduce"] .ct-band {
+  background-position: 50% 0;
+}
+
+.ct-page[data-ct-motion="reduce"] #ct-countdown:not([hidden])::before {
+  opacity: 0.7;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-page .ct-band,
+  .ct-page #ct-countdown:not([hidden])::before {
+    animation: none !important;
+  }
+
+  .ct-page .ct-band {
+    background-position: 50% 0;
+  }
+
+  .ct-page #ct-countdown:not([hidden])::before {
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .ct-page .ct-card,
+  .ct-page #ct-filters .ct-view button {
+    transition: none;
+  }
+}
+
+/* 窄视口：标题 24px 保证整词可见；卡片单列；倒计时缩小 */
+@media (max-width: 480px) {
+  .ct-page h1 {
+    font-size: 24px;
+  }
+
+  .ct-page #ct-countdown:not([hidden]) {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .ct-page .ct-countdown-days {
+    font-size: 42px;
+  }
+
+  .ct-page .ct-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

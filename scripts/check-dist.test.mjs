@@ -144,10 +144,15 @@ test('干净 JS 通过', () => {
   assert.equal(res.code, 0, res.stderr);
 });
 
-test('JS fetch( 失败', () => {
-  const res = run({ '_astro/x.js': 'const r = fetch("/api");' });
+test('JS 同源 fetch（相对路径 / 变量）通过', () => {
+  assert.equal(run({ '_astro/x.js': 'const r = fetch("/api");' }).code, 0);
+  assert.equal(run({ '_astro/x.js': 'const u = "data/status.json"; const r = fetch(u);' }).code, 0);
+});
+
+test('JS fetch 外链失败', () => {
+  const res = run({ '_astro/x.js': 'const r = fetch("https://cdn.example/x");' });
   assert.equal(res.code, 1);
-  assert.match(res.stderr, /x\.js: fetch\(/);
+  assert.match(res.stderr, /fetch 外链/);
 });
 
 test('JS XMLHttpRequest 失败', () => {
@@ -158,10 +163,29 @@ test('JS WebSocket 失败', () => {
   assert.equal(run({ '_astro/x.js': 'new WebSocket("wss://example");' }).code, 1);
 });
 
-test('JS https:// 外链字面量失败', () => {
-  const res = run({ '_astro/x.js': 'const u = "https://cdn.example/x";' });
+test('JS 非网络 URL 字面量（XML 命名空间 / 库警告文案）通过', () => {
+  const res = run({
+    '_astro/x.js': 'const ns = "http://www.w3.org/2000/svg"; const tip = "see https://momentjs.com/guides/#/warnings/js-date/ for details";',
+  });
+  assert.equal(res.code, 0, res.stderr);
+});
+
+test('JS 资源属性赋外链失败', () => {
+  const res = run({ '_astro/x.js': 'el.src = "https://cdn.example/x.js";' });
   assert.equal(res.code, 1);
-  assert.match(res.stderr, /http\(s\):\/\/ 外链字面量/);
+  assert.match(res.stderr, /资源属性外链/);
+});
+
+test('JS 动态 import 外链失败', () => {
+  const res = run({ '_astro/x.js': 'const m = await import("https://cdn.example/x.mjs");' });
+  assert.equal(res.code, 1);
+  assert.match(res.stderr, /动态 import 外链/);
+});
+
+test('JS 跳转外链失败', () => {
+  const res = run({ '_astro/x.js': 'window.location.href = "https://cdn.example/x";' });
+  assert.equal(res.code, 1);
+  assert.match(res.stderr, /跳转外链/);
 });
 
 test('JS 中 prefetch 之类前缀不误报', () => {
@@ -170,5 +194,5 @@ test('JS 中 prefetch 之类前缀不误报', () => {
 });
 
 test('mjs 产物同样检查', () => {
-  assert.equal(run({ '_astro/x.mjs': 'export const load = () => fetch("/x");' }).code, 1);
+  assert.equal(run({ '_astro/x.mjs': 'export const load = () => fetch("https://cdn.example/x");' }).code, 1);
 });

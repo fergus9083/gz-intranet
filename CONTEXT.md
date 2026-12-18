@@ -1,7 +1,7 @@
 # CONTEXT · gz-intranet-frontend
 
 > 领域词汇表。只收术语、边界与明确否定的说法，不写实现细节。
-> 建立日期：2026-12-16（S1）；S3 更新：新增边界规则 9（两侧部署分离）；2026-12-17 S3 更新：新增「精密光栅」相关术语与边界规则 10（指针特效只作装饰）；2026-12-18 S1 更新：新增「原样复用 / 向量兼容 / 同源外部脚本 / 薄封装」与边界规则 11–13（密码生成器子页迁移）；2026-12-18 S3 更新：新增「令牌内微差」术语与边界规则 14（子页作用域，不改入口页）。
+> 建立日期：2026-12-16（S1）；S3 更新：新增边界规则 9（两侧部署分离）；2026-12-17 S3 更新：新增「精密光栅」相关术语与边界规则 10（指针特效只作装饰）；2026-12-18 S1 更新：新增「原样复用 / 向量兼容 / 同源外部脚本 / 薄封装」与边界规则 11–13（密码生成器子页迁移）；2026-12-18 S3 更新：新增「令牌内微差」术语与边界规则 14（子页作用域，不改入口页）；2026-12-18 S1 更新：新增「同源外部样式表 / 样式注入（CSP 风险）」术语与边界规则 15（演唱会行程页子页库选型与 CSP 兼容构建变体）。
 
 ## 术语
 
@@ -27,6 +27,11 @@
 - **指针特效（pointer effect）**：显影层、聚光、准星与坐标读数的统称，含降级形态。
 - **特效档位（effect profile）**：`full`（精细指针且未要求减少动态）、`touch`（粗指针或无 hover）、`reduced`（`prefers-reduced-motion: reduce`）。`reduced` 优先于 `touch`。
 - **仪器面板卡（instrument card）**：工具卡的视觉形态：实底、1px 硬边、小圆角，带等宽编号与方向箭头。
+
+### 2026-12-18 新增：演唱会行程页子页库选型（S1）
+
+- **同源外部样式表（same-origin stylesheet）**：由本站路径提供、带 `href` 的 CSS 文件；在严格 CSP 的 `style-src 'self'` 下直接放行，与运行时创建的 `<style>` 相对。本子页的 `vis-timeline` 与 `uPlot` 样式均以同源外部样式表提供。
+- **样式注入（CSP 风险）**：JS 动态创建 `<style>` 元素并写入文本节点（如 `document.createElement("style")` + `appendChild(document.createTextNode(cssText))`）；按本词汇表定义属内联，严格 CSP 会拦截。`vis-timeline` 的 standalone build 采用此方式，本子页禁用。
 
 ## 边界规则
 
@@ -74,10 +79,13 @@
 边界规则（续）：
 
 14. 子页「一点小区别」只在子页作用域生效：覆盖须抬到根元素继承链（如 `html:has(.pg-page)`），使静态网格与指针特效层一并继承；**禁止全局改 `:root`**——那会让入口页与其余五页一起变色，破坏「与入口页有区别」且等于改了共享基线；对比度 / CSP / gzip / 验收口径不得削弱，准星 alpha 等基线值不在微差范围。
+15. 时间轴与图表库以 CSP 兼容构建同源提供：`vis-timeline` 用 esnext/peer build（bundler 拉入依赖）+ 同源外部样式表，`uPlot` 用 iife/esm + 同源外部样式表；**禁止 standalone build 的运行时样式注入**。核心资源 gzip ≤ 200KB，实测超预算回退零依赖自绘并留证据，不改 CDN、不「纯手搓大改」。
 
 明确否定的说法（续）：
 
 - 「全局改 `:root` 让入口页一起变」：不走，会把子页差异扩散到整站，违反 S0 §2/§3/§5。
+- 「用 vis-timeline standalone build 省一个 CSS 文件」：不走，其运行时样式注入在严格 CSP 下被拦截（边界 15）。
+- 「把现成开票雷达 App / SaaS 直接嵌进本页」：不走，外部数据抓取、账号与推送违反同源只读、不持久化、不发外网。
 
 ### 2026-12-18 新增：软件追踪下线（用户决定）
 
@@ -85,3 +93,23 @@
 
 - software-tracker（软件追踪）保持现状、不重构、不迁移，功能准备下线（opencode 官方 Rust 客户端已覆盖）。权威条目见 `README.md` §Design constraints 第 9 条；S3/S5/S10 对照该节，不在本文件重复定义。
 
+
+### 2026-12-18 新增：演唱会行程页 2.0 架构（S3）
+
+- **演唱会行程页 2.0（新页）**：本 run 在 `src/pages/concert-tracker.astro` 新建的 Astro 页，占用 `/concert-tracker/` URL，由新侧 `/var/www/base` 提供。与 1.0 `concert-tracker/`（只读备份）不是一回事；入口卡 `href` 不变。
+- **深空炽光（deep-space glow）**：用户 2026-12-18 看真实截图拍板的本子页视觉方向（候选 C，`q-a24040d7623e`）。近黑紫底 + 洋红→琥珀满屏星轨与强辉光，系统字体大字重；辉光只限双轨轨道与临近开票倒计时，正文区不铺。入口页与其余子页仍为 B 精密光栅。
+- **子页完整视觉主题（scoped page theme）**：在子页根元素作用域定义一套**完整**令牌的视觉方案，区别于「令牌内微差」（只覆盖已有令牌取值）。标准见 `docs/standards/base/scoped-page-theme.md`。
+- **未披露场次（undisclosed event）**：`onsale_at` / `performance_at` 缺失或非法（`timeRank=Infinity`）的场次；排在末尾独立列表，不作为时间轴 item（`start` 必填）。是时间状态，不是数据字段。
+- **临近开票（upcoming onsale）**：`onsale_at` 距今 0–7 天（含端点）的派生高亮状态，附倒计时；由 adapter 计算，不写入数据模型。
+
+边界规则（续）：
+
+16. `/concert-tracker/` 在本 run 由新侧 Astro 页提供；1.0 `concert-tracker/` 原样留作备份、不删除不覆盖，入口卡 `href` 不变。该路径严格 CSP 无例外（移除旧 `style-src 'unsafe-inline'` 例外），`/concert-tracker/data/` 的三条 alias 与 deny 名单逐字保留。切换前先部署新侧产物（ADR 0005 顺序）。
+17. 子页完整视觉主题只在子页作用域生效：**禁止全局改 `:root`**，不改 `base-v2.css` 全局令牌语义，不把 C 令牌 / 辉光泄漏到入口页与其余子页。C 专属：辉光只限双轨轨道与临近开票倒计时、正文区不铺辉光，装饰层 `aria-hidden` 且不接指针，`prefers-reduced-motion` 全降级；对比度 / 严格 CSP / gzip ≤200KB 不变量不得削弱。
+18. 「未披露」是时间状态不是数据字段：不改采集器 12 字段、不在 `status.json` 新增 `region`；地区用仓库内只读 `regions.json` 静态映射，未映射城市归「其他」。
+
+明确否定的说法（续）：
+
+- 「把 1.0 `concert-tracker/` 当作 2.0 页面继续改」：不走，1.0 只读备份，2.0 是新建 Astro 页。
+- 「辉光铺到正文 / 用 standalone build 注入样式凑视觉」：不走（边界 15/17）。
+- 「给 `/concert-tracker/` 留 `unsafe-inline` 省事」：不走，本路径严格 CSP 无例外。

@@ -377,6 +377,149 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 **回归测试（先红后绿）**：sandbox-test 从 `deploy/nginx/gz-intranet.conf` 提取每个 data location 的 deny 正则，断言敏感文件名命中、接口文件名不命中、四条 alias 行逐字一致；先在当前配置跑红。
 
+## 本 run 追加：演唱会行程页 2.0（S3，2026-12-18）
+
+> 上方为前序 run（gz-intranet-frontend）台账，原样保留；本节是本 run 的增量，不覆盖旧条目。
+> 本 run 并行预算 `MAX_PARALLEL=5`（覆盖旧台账顶部的 4，仅对本 run 生效）。
+> 每个 ticket 是 tracer bullet（垂直切片）：窄而完整、做完可演示或可验证；`阻塞于` 只写真正卡住它的 ticket；同批文件互斥（按目录边界），≤5。
+> 视觉以 `design-session/brief-concert-tracker.md`（用户拍板 C 深空炽光）为准；入口页 B 精密光栅与 1.0 目录不动。共享文件见 S3-arch.md §6 串行保留项 / 禁改区。
+
+### 决策摘要（本 run）
+
+- ADR 0006（vis-timeline esnext + 同源外链 CSS + uPlot，禁 standalone）沿用，不改构建变体。
+- ADR 0007（本页由新侧 `/var/www/base` 提供、移除 `/concert-tracker/` 的 CSP 例外、1.0 留备份、href 不变）为本 run 新增。
+- 标准 `base.scoped-page-theme` 为本 run 新增；`base.scoped-token-delta` 不适用（本次是完整视觉方向，不是微差）。
+- C 深空炽光为本子页唯一方向：辉光只限轨道与倒计时、正文不铺；A/B 候选不得回退。
+
+### 本 run 批次划分
+
+#### 批次 C1（frontier，两枚互斥并行）
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| T1 | 双轨时间轴页面端到端 | `src/pages/concert-tracker.astro`、`src/scripts/concert-tracker/adapter.mjs`、`src/scripts/concert-tracker/timeline.mjs`、`src/data/regions.json`、`scripts/concert-tracker-data.test.mjs`；并为 T2/T3 预留 `charts.mjs`/`effects.mjs`/`theme.css` 占位文件 | 无（依赖清单由主窗口串行先完成） | 打开本页：双轨共用刻度、12 字段卡片、未披露末尾独立列表、月份/地区分组（未映射归「其他」）、艺人/城市搜索、卡片↔列表、≤7 天高亮 + 倒计时、变更流水；status/history 一路失败保留上次结果；`npm ci && npm run build && npm run check:dist && npm test` 全绿 | todo |
+| T4 | 本页提供路径与 CSP 收敛 | `deploy/nginx/intranet-nav.conf`（仅此文件；四条 data alias 行逐字不动） | 无（配置独立） | 新增 `location ^~ /concert-tracker/ { root /var/www/base; … }`；移除 `~^/concert-tracker/` 的 `style-src 'unsafe-inline'` 例外；data alias 与 deny 名单逐字保留；`nginx -t` 通过；配置注明「先部署新侧再切配置」 | todo |
+
+#### 批次 C2（等 C1 合并后，两枚互斥并行）
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| T2 | 统计图表随筛选联动 | `src/scripts/concert-tracker/charts.mjs`、`scripts/concert-tracker-charts.test.mjs`（不改页面外壳） | T1 | 按月场次 / 按地区分布两张 uPlot bars 图随 T1 的筛选结果联动；只 `setData` 不重建实例；`npm test` 与 `check:dist` 绿 | todo |
+| T3 | C 深空炽光作用域视觉与降级 | `src/styles/concert-tracker/theme.css`、`src/scripts/concert-tracker/effects.mjs`（不改页面外壳、不改 `base-v2.css`） | T1 | 令牌覆盖只在 `.ct-page` 作用域，入口页 / 其余子页 / 1.0 git diff 为空；辉光只限双轨与倒计时、正文不铺；光带/星轨/呼吸 CSSOM 写入；`prefers-reduced-motion` 全降级；装饰层 `aria-hidden` + `pointer-events:none`；焦点环可见；`check:dist` 绿 | todo |
+
+#### 批次 C3（等 C2 合并后，单票）
+
+| ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
+|---|---|---|---|---|---|
+| T5 | 端到端验收与 C 专属复核 | `docs/visual-verification-concert-tracker.md`、`docs/screenshots/concert-tracker/`；必要时对 `src/pages/concert-tracker.astro` 作最小修补 | T2, T3, T4 | 375×812 与 1440×900 真实截图按 brief §8/C 核对；真实 tree-shaken `npm run build` gzip ≤200KB（超预算回退零依赖自绘并留证据）；Lighthouse 掉帧复核（blur 17px）、对比度计算（muted ≥4.5:1）、axe / reduced-motion 开关走查；严格 CSP 响应头 + DevTools 无内联 / 无外部主机（部署后由 S5/S7 实测，环境不足记 `blocked:`）；A/B 未回退 | todo |
+
+### 本 run Ticket 细则
+
+#### T1 双轨时间轴页面端到端
+
+**要交付的端到端行为**：内网同事打开 `/concert-tracker/`（本地预览即可），在一页上看到上轨开票 / 下轨演出共用刻度的双轨时间轴；按月份 / 地区分组、按艺人或城市搜索、卡片↔列表切换；临近开票（≤7 天）卡片高亮并显示倒计时；未披露场所在末尾独立列表；变更流水可读。读数据失败显示错误条并在 60 秒后重试，不清空上次结果。
+
+**阻塞于**：无（依赖清单由主窗口串行先完成；本票不改 `package.json`）。
+
+**验收**：
+
+- [ ] 同源 fetch `data/{status,history,artists}.json`，只读三个白名单；`cache:no-store` + `credentials:omit`；不发外网、不持久化。
+- [ ] 12 字段逐项展示于卡片；未披露（`timeRank=Infinity`）排末尾且不在轴上；`status`/`event_type` 只展示不解释。
+- [ ] 分组与搜索用 `regions.json` 静态映射，未命中归「其他」；不改采集器 12 字段、不新增 `region`。
+- [ ] status 与 history 并发读取：一路失败保留上次渲染，两路成功才清错误；错误条带 URL / 状态码 / JSON 非法 / 网络错误。
+- [ ] 临近开票 ≤7 天（含端点）高亮 + 倒计时数值由 adapter 派生，不写回数据。
+- [ ] `npm ci && npm run build && npm run check:dist && npm test` 全绿；产物零内联 / 零外链。
+- [ ] 为 T2（`charts.mjs`）与 T3（`effects.mjs`、`theme.css`）建立可替换的占位文件与页面容器 id，页面在其他票完成前仍可构建。
+
+**备注**：数据适配只认 12 字段与 `regions.json`，`timeline.mjs` 不直接读 JSON；沿用 `concert-tracker/app.js:24-95,129-165,202-232` 的 escapeHtml / formatTime / isHighlight / timeRank / 渲染与错误语义，薄封装 vis-timeline `groups`，不复制库逻辑。
+
+#### T4 本页提供路径与 CSP 收敛
+
+**要交付的端到端行为**：配置改好后，`/concert-tracker/` 由新侧提供、走严格 CSP；`/concert-tracker/data/{status,history,artists}.json` 仍按原 alias 返回，脚本 / 日志 / 配置仍 403；旧侧与入口页配置不变。
+
+**阻塞于**：无。
+
+**验收**：
+
+- [ ] `deploy/nginx/intranet-nav.conf` 增加 `location ^~ /concert-tracker/ { root /var/www/base; … }`，与 `/password-generator/` 同构。
+- [ ] 删除 `map $uri $csp` 中 `~^/concert-tracker/` 的 `style-src 'unsafe-inline'` 例外行，使该路径走默认严格策略。
+- [ ] 三条 data alias 与 deny 正则逐字保留（SEC-01 口径）；`nginx -t` 通过；无重复 server 块。
+- [ ] 配置注释写明「先部署 `/var/www/base` 新产物并验证响应头，再切换本配置」（ADR 0005）。
+
+**备注**：本票只改配置源、不部署；S7 执行切换。1.0 `concert-tracker/` 目录不删不改。
+
+#### T2 统计图表随筛选联动
+
+**要交付的端到端行为**：用户在 T1 的页面上切换月份 / 地区 / 搜索后，下方「按月场次」与「按地区分布」两张柱状图随当前结果集更新，不闪整页、不重建图表实例。
+
+**阻塞于**：T1。
+
+**验收**：
+
+- [ ] 两张 uPlot bars 图读取 T1 适配后的同一结果集；`setData` 更新，不 `destroy`/重建。
+- [ ] 空结果集与非数字 / 缺日期数据有确定表现（空图或 0），不抛错。
+- [ ] uPlot CSS 以同源外链提供；`npm test`、`npm run build`、`npm run check:dist` 绿。
+
+#### T3 C 深空炽光作用域视觉与降级
+
+**要交付的端到端行为**：本页呈现用户拍板的 C 深空炽光——近黑紫底、洋红→琥珀光带沿双轨流动、星轨弧线、临近开票强呼吸光晕、系统字体大字重；正文清晰可读、辉光不抢正文；开启「减少动态」后全部静态；从入口页进入其他工具仍是被精密光栅，毫无 C 痕迹。
+
+**阻塞于**：T1。
+
+**验收**：
+
+- [ ] 令牌与组件基调只在 `.ct-page`（或等效根作用域）定义；`git diff` 对 `index.astro`、`tools.ts`、`BaseLayout.astro`、`base-v2.css`、`base.css`、其余子页为空。
+- [ ] 辉光只出现在双轨与临近开票倒计时，正文区无辉光；A 星轨流光 / B 冷银克制未回退。
+- [ ] 光带 / 星轨 / 呼吸光晕由 CSS 实现、`aria-hidden` + `pointer-events:none`；无粒子雨 / 扫描线 / 彩虹渐变 / 外链字体。
+- [ ] `prefers-reduced-motion: reduce` 下 `animation:none`，信息完整；键盘 `:focus-visible` 环可见，无裸 `outline:none`。
+- [ ] 正文 / muted 对比 ≥4.5:1（S3 已算 `#c79ab8` on `#0a0410` = 8.42:1）；`check:dist` 绿。
+
+#### T5 端到端验收与 C 专属复核
+
+**要交付的端到端行为**：有一份可复核的报告与真实截图，证明本页在 375px 与桌面满足功能、C 视觉、可访问性、严格 CSP 与体积预算；环境不足时明确记 `blocked:` 而非谎报。
+
+**阻塞于**：T2, T3, T4。
+
+**验收**：
+
+- [ ] 先确认浏览器 / CDP 可用（S2 已验证 Chrome + CDP 可截真视口）；不可用记 `blocked:<需浏览器环境>`。
+- [ ] 375×812 与 1440×900 各一组真实截图，按 brief §0/§8 核对：双轨强光带 + 唯一强倒计时、辉光不铺正文、标题 375px 整词可见、触控目标 ≥44px、无横向滚动。
+- [ ] 真实 `npm run build` 产物 gzip 统计 ≤200KB；超预算按 S0 §6 回退零依赖自绘并留证据与依赖树 diff。
+- [ ] Lighthouse 移动端性能 / 可访问性 ≥90；`blur(17px)` 多层辉光掉帧复核；axe 无阻断、reduced-motion 开关走查、正文 / muted 对比 ≥4.5:1。
+- [ ] 严格 CSP：响应头无 `unsafe-inline`/`unsafe-eval`、无外部主机；DevTools Network 无内联样式 / 无外网请求（部署前记 `blocked:<需部署>` 交 S5/S7）。
+- [ ] `regions.json` 城市覆盖核对：若已能访问服务器真实 `artists.json`/`status.json`，补映射；否则记 `blocked:<服务器数据>` 交 S7。
+
+### 本 run 串行保留项（主窗口串行，不进并行批次）
+
+- [ ] 干净 BASE：提交 S0–S3 产物与本节 PLAN / CONTEXT / ADR / 标准 / brief（当前多为未跟踪 / 已修改），否则 S4 子代理看不到文件。
+- [ ] 依赖清单：`package.json` + `package-lock.json` 一次性加 `vis-timeline@8.6.0`、`uplot@1.6.32`、`vis-data`、`moment`；子代理不得自行装依赖。
+- [ ] 禁改区：`src/pages/index.astro`、`src/data/tools.ts`、`BaseLayout.astro`、`src/components/*`、`base-v2.css`、`assets/css/base.css`、1.0 `concert-tracker/`、四条 data alias 行。
+- [ ] `.gitignore` / `.env.example`：现状已符合，无需改；若引入需密钥的功能先开问题卡。
+
+### 本 run PLAN 自检（需求单元测试；打勾由评审者完成，生成者不预勾）
+
+- [ ] 每个 ticket 验收独立可测（命令或用户可见行为）。[Spec §5]
+- [ ] 成功标准「双轨共用刻度、12 字段、≤7 天高亮 + 倒计时」映射到 T1。[Spec grill#1]
+- [ ] 成功标准「月份 / 地区分组、未映射归其他、不改 12 字段」映射到 T1。[Spec grill#1/Q3]
+- [ ] 成功标准「搜索、卡片↔列表、变更流水」映射到 T1。[Spec grill#1]
+- [ ] 成功标准「统计图随筛选联动」映射到 T2。[Spec grill#2]
+- [ ] 成功标准「reduced-motion 全降级、装饰层 aria-hidden 不遮挡」映射到 T3 + T5。[Spec grill#2/Q4]
+- [ ] 成功标准「C 视觉由用户看真实截图确认」已由 S2 拍板，T3 落地、T5 复出截图。[Spec grill#4/Q4]
+- [ ] 成功标准「零内联 / 零外链 / 零遥测、严格 CSP 无例外」映射到 T1（构建门禁）+ T4（nginx）+ T5（响应头）。[Spec §6]
+- [ ] 成功标准「核心 gzip ≤200KB、库本地同源」映射到 T1/T2（构建）+ T5（体积统计 + 回退证据）。[Spec §6]
+- [ ] 成功标准「WCAG 2.1 AA、对比度 ≥4.5:1、焦点环、375px」映射到 T3 + T5。[Spec §6]
+- [ ] 成功标准「只读同源、不持久化、不发外网」映射到 T1 + T5（DevTools）。[Spec §6]
+- [ ] 成功标准「读取失败提示与 60s 重试」映射到 T1（一路失败保留上次结果）。[Spec §6]
+- [ ] 成功标准「入口 href 不变、1.0 与其余子页未改」映射到禁改区 + T3/T5（git diff）。[Spec §6]
+- [ ] 成功标准「nginx 静态、新侧提供、无常驻 Node / SSR」映射到 T4 + ADR 0007。[Spec §6]
+- [ ] 成功标准「无私网地址 / 主机名 / 密钥 / token」映射到 S3-arch §3（不适用）+ T5（密钥扫描）。[Spec §6]
+- [ ] 不可妥协项各有承接（安全 / 性能 / 可访问性 / 数据 / 技术栈 / 双轨视觉均见上列）。[Spec §6]
+- [ ] 删除 / 并发 / 部分失败 / 权限边界在受影响实体上有 ticket：删除与并发不适用（只读），部分失败 T1，权限 T4 + T1。[Spec §6]
+- [ ] 未披露末尾独立列表有 T1 验收 + S5 用例。[Spec §8]
+- [ ] 非目标未被偷偷扩大：无其余子页 / 1.0 改动、无采集器 12 字段变更、无写操作 / 登录 / 推送。[Spec §3]
+- [ ] 清单条目问需求质量、不以 Verify/Test/Confirm/Check 开头，带 `[Spec]` 标记且 ≥80% 可追溯（本清单 20 条均带标记）。[Spec §5]
+- [ ] 成文清单 20 条，在默认 15–25 区间内，未预勾。
+
 ## 状态标记
 
 `todo` → `doing` → `review` → `done`；异常用 `blocked:<原因>`。

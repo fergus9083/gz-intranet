@@ -2,14 +2,31 @@
 
 # Intranet Nav / 内网导航
 
-One home page for your self-hosted tools, a password generator that keeps every keystroke local, and a concert tracker that reads only local data. Deploys you can undo.
-给自托管工具一个统一入口页，一个输入不离本的密码生成器，再加一个只读取本地数据的演唱会行程页。部署还能回滚。
+One home page for your self-hosted tools. Generate passwords without your input leaving the browser, follow your concert schedule from local files, and undo a bad deploy with one command.
+给自托管工具一个统一入口页。密码生成时输入不离浏览器，演唱会行程只读本地文件，发错了用一条命令回滚。
 
-All three pages are prebuilt HTML served directly by nginx. There is no Node process, database or external service in production.
-三个页面都是预构建 HTML，由 nginx 直出。生产环境没有 Node 进程、数据库或外部服务。
+**Who it's for / 适合谁**：you run several tools behind a web server and want one shared shell, a local-only password generator, a concert tracker that never calls out, and deploys you can undo. 适合跑着多个工具、想要统一外壳、密码不离本、演唱会页不外联、部署可撤销的人。
 
-The entry page is **1,243 B gzipped**, ships behind a strict-CSP build gate, and rolls back with one command.
-入口页 gzip **1,243 B**，发布前有严格 CSP 构建门禁，一条命令即可回滚。
+**What you can do / 能做什么**
+
+- Open one page to reach every tool, with the same shell on all three pages. 打开一个入口页即可到达所有工具，三个页面共用同一外壳。
+- Generate a 4–32 character password locally with two verified algorithms; no network request, no storage, no cookie. 用两种已校验算法在本地生成 4–32 位密码；不联网、不写存储、不读 cookie。
+- See every city in your show data on a keyboard-scrollable chart; at 375px the chart scrolls inside itself, not the page. 演出数据里的每座城市都能在可键盘滚动的图上看到；375px 下只在图表内滚动，页面不动。
+- Undo a bad deploy with one command, backed by an automatic backup and a build gate. 一条命令撤销发错的部署，自动备份与构建门禁兜底。
+- Ship a **1,243 B gzipped** entry page with no Node process in production. 入口页 gzip **1,243 B**，生产环境没有 Node 进程。
+
+The three pages are prebuilt HTML served by a web server; there is no database or external service in production.
+三个页面都是预构建 HTML，由 web 服务直出；生产环境没有数据库或外部服务。
+
+**Quick start / 快速开始**
+
+```bash
+git clone https://github.com/fergus9083/intranet-nav.git
+cd intranet-nav
+npm ci && npm run build && npm run check:dist && npm test
+```
+
+Serve `dist/` from any static web server. Deployment and rollback steps are in [`docs/operations.md`](docs/operations.md). / 把 `dist/` 交给任意静态 web 服务即可；部署与回滚见 `docs/operations.md`。
 
 Screenshots show an example deployment under a neutral demo brand (`Homebase`). This is a starter template: the six tool cards are sample entries; use your own brand and tool data.
 截图展示的是采用中性演示品牌（`Homebase`）的示例部署。这是起始模板，六张工具卡是示例条目；换成你自己的品牌与工具数据即可。
@@ -21,14 +38,6 @@ Screenshots show an example deployment under a neutral demo brand (`Homebase`). 
 ![Password generator page: algorithm choice, master input and local generation / 密码生成器子页：算法选择、主记忆串输入与本地生成](docs/screenshots/pg-1440.png)
 
 ![Concert tracker page: dual-track timeline, show stats and a countdown under a deep-space glow / 演唱会行程页：双轨时间轴、演出统计与倒计时，深空炽光视觉](docs/screenshots/concert-tracker/ct-1440.png)
-
-**Who it's for / 适合谁**：you run several internal tools behind nginx and want one home page, one shared shell, deploys with a rollback button, and a password generator that never sends your input anywhere. 适合在 nginx 后面跑着多个内部工具、想要统一入口、共享外壳、可回滚部署，并希望密码生成全程不离本的人。
-
-**Why you'd want this / 为什么选它**
-
-- One build gives every tool the same shell, and a bad deploy has a one-command undo. 一次构建给所有工具共用外壳，发错了有一条命令的撤销。
-- The entry page is **1,243 B gzipped** and there is no Node process in production. 入口页 gzip **1,243 B**，生产环境没有 Node 进程。
-- Password generation and show data stay local; no page makes an outbound request. 密码生成与演出数据都不离本，所有页面都不外联。
 
 ---
 

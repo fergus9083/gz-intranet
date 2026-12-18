@@ -1,10 +1,11 @@
 /*
  * 统计图表（T2）：「按月场次」与「按地区分布」两张 uPlot bars 图。
  *
- * 读取 T1 适配后的同一结果集：页面脚本调用 updateCharts(filtered)，
- * 同时订阅 window.CT 的筛选变化；两条路径最终都走 apply()。
- * 首次 initCharts 创建两个 uPlot 实例，此后筛选变化只 setData，
- * 不 destroy、不重建实例；disposeCharts 才释放。
+ * 读取 T1 适配后的同一结果集：筛选变化只走页面 updateCharts(filtered)
+ * 单一路径（不在本模块订阅 window.CT，避免与页面 notify 重复更新）；
+ * initCharts 初次填充可读 window.CT.getFiltered()。
+ * 首次 initCharts 创建两个 uPlot 实例，此后每个筛选周期每图只 setData 一次，
+ * 不 destroy、不重建实例；disposeCharts 才释放并移除自建容器。
  *
  * 顶部 import 的 uPlot CSS 由 Vite 抽成同源外链 <link>（CSP style-src 'self'）。
  */
@@ -116,7 +117,7 @@ function createChart(host, def) {
 }
 
 let charts = null;
-let unsubscribe = null;
+let grid = null;
 
 function apply(filtered) {
   if (!charts) return;
@@ -127,10 +128,10 @@ function apply(filtered) {
   }
 }
 
-/* 幂等：重复调用不会重建实例或重复订阅。 */
+/* 幂等：重复调用不会重建实例。不订阅 window.CT，更新只经 updateCharts。 */
 export function initCharts(container) {
   if (!container || charts) return;
-  const grid = node('div', 'ct-charts-grid');
+  grid = node('div', 'ct-charts-grid');
   charts = CHART_DEFS.map((def) => {
     const figure = node('figure', 'ct-chart');
     figure.dataset.ctChart = def.id;
@@ -138,14 +139,11 @@ export function initCharts(container) {
     const host = node('div', 'ct-chart-canvas');
     figure.append(host);
     grid.append(figure);
-    return { ...createChart(host, def), figure };
+    return createChart(host, def);
   });
   container.append(grid);
 
   const CT = globalThis.window?.CT;
-  if (CT && typeof CT.subscribe === 'function') {
-    unsubscribe = CT.subscribe((filtered) => apply(filtered));
-  }
   apply(CT && typeof CT.getFiltered === 'function' ? CT.getFiltered() : []);
 }
 
@@ -154,14 +152,9 @@ export function updateCharts(filtered) {
 }
 
 export function disposeCharts() {
-  if (unsubscribe) {
-    unsubscribe();
-    unsubscribe = null;
-  }
   if (!charts) return;
-  for (const chart of charts) {
-    chart.uplot.destroy();
-    chart.figure.remove();
-  }
+  for (const chart of charts) chart.uplot.destroy();
+  grid?.remove();
+  grid = null;
   charts = null;
 }

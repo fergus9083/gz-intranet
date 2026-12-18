@@ -1,8 +1,10 @@
 // T2 统计图表回归：结果集→setData 入参形状、空集、脏数据容错，
-// 以及「筛选变化只 setData、不 destroy / 不重建实例」。
+// 以及「筛选变化只 setData、不 destroy / 不重建实例、initCharts 不订阅 window.CT」。
 //
 // charts.mjs 顶部静态导入 uPlot CSS 与 esm build；node 无 DOM 也无 CSS 加载器，
 // 这里注册 ESM loader hook 把两者替换成最小桩，只验证数据层与实例生命周期。
+// 桩测局限：uPlot 实例与 DOM 均为最小桩，无法覆盖真实 canvas 渲染 / bars path /
+// 严格 CSP 下的外链 CSS 行为；真实实例与 CSP 交 S5/S7 运行时复核。
 import { registerHooks } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -116,16 +118,16 @@ test('脏数据容错：非数字月份 / 缺日期跳过，地区缺失归其�
   assert.equal(JSON.stringify(dirty), snapshot);
 });
 
-test('同一实例：initCharts 只建两次，updateCharts 与订阅变化只 setData', () => {
+test('单一路径：initCharts 不订阅 window.CT，每个筛选周期每图只 setData 一次且不重建实例', () => {
   globalThis.__ctUplotInstances = [];
-  const subscribers = new Set();
+  let subscribeCalls = 0;
   globalThis.document = { createElement: makeElement };
   globalThis.window = {
     CT: {
       getFiltered: () => items(),
-      subscribe(callback) {
-        subscribers.add(callback);
-        return () => subscribers.delete(callback);
+      subscribe() {
+        subscribeCalls += 1;
+        throw new Error('charts.mjs 不应订阅 window.CT（页面 notify 会重复更新）');
       },
     },
   };
@@ -133,32 +135,41 @@ test('同一实例：initCharts 只建两次，updateCharts 与订阅变化只 s
   const container = makeElement();
   try {
     initCharts(container);
-    const created = globalThis.__ctUplotInstances;
+    const created = globalThis.__ctUplotInstances.slice();
+    assert.equal(subscribeCalls, 0);
     assert.equal(created.length, 2);
-    assert.equal(created[0].setDataCalls.length, 1);
-    assert.equal(created[1].setDataCalls.length, 1);
+    assert.deepEqual(created.map((chart) => chart.setDataCalls.length), [1, 1]);
+    const grid = container.children[0];
+    assert.equal(grid.className, 'ct-charts-grid');
 
+    // 一个筛选周期 = 页面调用一次 updateCharts；每图恰好一次 setData。
     updateCharts([items()[0]]);
     assert.equal(globalThis.__ctUplotInstances.length, 2);
-    assert.equal(created[0].setDataCalls.length, 2);
+    assert.deepEqual(created.map((chart) => chart.setDataCalls.length), [2, 2]);
     assert.deepEqual(created[0].setDataCalls.at(-1).data, [[0], [1]]);
     assert.deepEqual(created[1].setDataCalls.at(-1).data, [[0], [1]]);
-    assert.equal(created[0].destroyCalls, 0);
+    assert.deepEqual(created.map((chart) => chart.destroyCalls), [0, 0]);
 
-    for (const callback of subscribers) callback([]);
+    // 连续相同结果集：只 setData，不重建实例，也不触发订阅。
+    updateCharts([items()[0]]);
     assert.equal(globalThis.__ctUplotInstances.length, 2);
-    assert.deepEqual(created[0].setDataCalls.at(-1).data, [[], []]);
-    assert.equal(created[0].destroyCalls, 0);
+    assert.deepEqual(globalThis.__ctUplotInstances, created);
+    assert.deepEqual(created.map((chart) => chart.setDataCalls.length), [3, 3]);
+    assert.equal(subscribeCalls, 0);
+
+    updateCharts([]);
+    assert.deepEqual(created.map((chart) => chart.setDataCalls.at(-1).data), [[[], []], [[], []]]);
+    assert.deepEqual(created.map((chart) => chart.destroyCalls), [0, 0]);
 
     initCharts(container);
     assert.equal(globalThis.__ctUplotInstances.length, 2);
+    assert.equal(subscribeCalls, 0);
 
     disposeCharts();
-    assert.equal(created[0].destroyCalls, 1);
-    assert.equal(created[1].destroyCalls, 1);
-    assert.equal(subscribers.size, 0);
+    assert.deepEqual(created.map((chart) => chart.destroyCalls), [1, 1]);
+    assert.equal(grid.removed, true);
     disposeCharts();
-    assert.equal(created[0].destroyCalls, 1);
+    assert.deepEqual(created.map((chart) => chart.destroyCalls), [1, 1]);
   } finally {
     delete globalThis.document;
     delete globalThis.window;

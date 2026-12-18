@@ -2,7 +2,7 @@
 
 配套配置源：`deploy/nginx/intranet-nav.conf`。本文只给可照做的步骤，**不在本地执行**：本机没有 nginx、没有 sudo、也没有服务器访问权，全部服务器操作留到 S7 由发起人在场执行。
 
-> **状态（S8 同步，2026-12-18）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。S8 按权威计划 `S4-evidence/csp-acceptance-plan.md` 纠正 S5-F01：`/password-generator/` 的 `unsafe-inline` 例外已移除，该路径走严格 CSP（ADR 0005）。本文保留为下次变更的可执行流程。
+> **状态（S8 同步，2026-12-18）**：S7 已按本文完成上线、report-only 预演与回滚演练，现网配置已生效；§6 待验证表已回填实测结果。S8 按权威计划 `S4-evidence/csp-acceptance-plan.md` 纠正 S5-F01：`/password-generator/` 的 `unsafe-inline` 例外已移除，该路径走严格 CSP（ADR 0005）；`/concert-tracker/` 的历史豁免亦已按 S4/S7 收敛移除、现走严格 CSP（S9 同步）。本文保留为下次变更的可执行流程。
 
 范围：同一 nginx server 内新旧两侧拓扑 + `map $uri $csp` 分级 CSP + 安全头 + `/_astro/` 长缓存。配置只引用证书路径，不含证书内容或私钥。
 
@@ -15,7 +15,7 @@
 | 默认 root | `/var/www/html`（旧侧，六个工具、`assets/css/base.css`、birthday include、四个 data alias 不动） |
 | 新侧 root | `/var/www/base`，由 `location = /`、`location ^~ /_astro/` 与 `location ^~ /password-generator/` 提供 |
 | 基座 CSP | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'` |
-| 旧路径豁免 | 仅 `/concert-tracker/`、`/go-quota/` 的 `style-src 'unsafe-inline'`；`script-src` 一律不放宽。`/password-generator/` 的例外已按 ADR 0005 / S7 移除，走 default 严格策略（S8 纠正 F01） |
+| 旧路径豁免 | 仅 `/go-quota/` 保留 `style-src 'unsafe-inline'`；`script-src` 一律不放宽。`/concert-tracker/` 的历史豁免已按 S4/S7 收敛移除，`/password-generator/` 的例外已按 ADR 0005 / S7 移除，两路径均走 default 严格策略（S9/S8 同步） |
 | `/ai-radar/`、`/software-tracker/` | 不设例外，强制严格策略；上线前按第 2 节预演 |
 | `/birthday/` | 不新增豁免；`onsubmit` 是既有缺陷，只在 report-only 中记录 |
 | `/_astro/` | `Cache-Control: public, max-age=31536000, immutable`（该 location 内重复了全套安全头，避免 `add_header` 继承丢失） |
@@ -167,7 +167,7 @@ curl -sk https://<server-hostname>:8443/software-tracker/data/config.json -o /de
 curl -sI http://<server-ip>/ | head -5
 ```
 
-S7 实测（2026-12-16，`<host>`，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与两条 `style-src` 豁免（`/concert-tracker/`、`/go-quota/`）逐条符合；`/password-generator/` 为严格 CSP、无 `unsafe-inline`；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。
+S7 实测（2026-12-16，`<host>`，全部符合）：入口 200 且安全头齐全（CSP/X-Frame/X-Content/Referrer/HSTS/Cache-Control）；`/_astro/*.css` 为 `immutable`；旧侧 `assets/css/base.css` 200；CSP 严格路径与唯一 `style-src` 豁免（`/go-quota/`）逐条符合；`/concert-tracker/` 与 `/password-generator/` 均为严格 CSP、无 `unsafe-inline`；`software-tracker/data/status.json` 200、`config.json` 403；HTTP:80 直接 200、**不跳转** HTTPS。
 
 ---
 
@@ -224,7 +224,7 @@ ls -l /etc/nginx/sites-enabled/   # 不应有 .bak
 - 恰好一个 `server` 块、一个 `map $uri $csp`；块栈无未闭合 / 多余 `}`；
 - 指令均在已知 nginx 指令白名单内（`map`/`server`/`listen`/`root`/`location`/`add_header`/`alias`/`try_files`/`deny`/`allow`/`include`/`return`/`ssl_*`/`charset`/`index`/`server_tokens`）；
 - 现网基线逐字保留：三条 `listen`、`root /var/www/html`、birthday 的 301 与 `include`、`location /`、隐藏文件 deny、四个 data alias（含各自 deny 规则）；
-- CSP 审计：无 `unsafe-eval`、无外部主机；`unsafe-inline` 只出现在两条豁免路径（`/concert-tracker/`、`/go-quota/`）；`/ai-radar/`、`/software-tracker/`、`/birthday/`、`/`、`/_astro/` 均映射到严格策略；
+- CSP 审计：无 `unsafe-eval`、无外部主机；`unsafe-inline` 只出现在一条豁免路径（`/go-quota/`）；`/ai-radar/`、`/software-tracker/`、`/birthday/`、`/`、`/_astro/` 均映射到严格策略；
 - `server` 级与 `/_astro/` 内各自具备全套安全头，同一块内无重复 `add_header`；
 - 只有一条 `listen ...:80`，无 `return 30x https://` / HTTPS `rewrite`（不新增盲跳）；
 - `root /var/www/base;` 恰好出现三次（`location = /`、`location ^~ /_astro/`、新增 `location ^~ /password-generator/`）。

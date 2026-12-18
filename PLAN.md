@@ -397,7 +397,7 @@ env BASE_ROOT="$SB/base" BACKUP_ROOT="$SB/backup" LEGACY_ROOT="$SB/legacy" NGINX
 
 | ID | 标题 | 涉及文件/目录（互斥声明） | 阻塞于 | 验收标准 | 状态 |
 |---|---|---|---|---|---|
-| T1 | 双轨时间轴页面端到端 | `src/pages/concert-tracker.astro`、`src/scripts/concert-tracker/adapter.mjs`、`src/scripts/concert-tracker/timeline.mjs`、`src/data/regions.json`、`scripts/concert-tracker-data.test.mjs`；并为 T2/T3 预留 `charts.mjs`/`effects.mjs`/`theme.css` 占位文件 | 无（依赖清单由主窗口串行先完成） | 打开本页：双轨共用刻度、12 字段卡片、未披露末尾独立列表、月份/地区分组（未映射归「其他」）、艺人/城市搜索、卡片↔列表、≤7 天高亮 + 倒计时、变更流水；status/history 一路失败保留上次结果；`npm ci && npm run build && npm run check:dist && npm test` 全绿 | blocked:check-dist 零外链门禁与 vis-timeline 打包 http(s):// 字面量冲突，待用户裁决（C1 GATE） |
+| T1 | 双轨时间轴页面端到端 | `src/pages/concert-tracker.astro`、`src/scripts/concert-tracker/adapter.mjs`、`src/scripts/concert-tracker/timeline.mjs`、`src/data/regions.json`、`scripts/concert-tracker-data.test.mjs`；并为 T2/T3 预留 `charts.mjs`/`effects.mjs`/`theme.css` 占位文件 | 无（依赖清单由主窗口串行先完成） | 打开本页：双轨共用刻度、12 字段卡片、未披露末尾独立列表、月份/地区分组（未映射归「其他」）、艺人/城市搜索、卡片↔列表、≤7 天高亮 + 倒计时、变更流水；status/history 一路失败保留上次结果；`npm ci && npm run build && npm run check:dist && npm test` 全绿 | done（s4/T1 提交 9016d09，merge 3d0f0dc；门禁按用户裁决 A 精修后重做，审查 1C/3I/3M 全修；53 测绿、check:dist 132.3KB） |
 | T4 | 本页提供路径与 CSP 收敛 | `deploy/nginx/intranet-nav.conf`（仅此文件；四条 data alias 行逐字不动） | 无（配置独立） | 新增 `location ^~ /concert-tracker/ { root /var/www/base; … }`；移除 `~^/concert-tracker/` 的 `style-src 'unsafe-inline'` 例外；data alias 与 deny 名单逐字保留；`nginx -t` 通过；配置注明「先部署新侧再切配置」 | done（s4/T4 提交 f40a791，merge f4282b2；环境无 nginx，未跑 nginx -t，按现有写法逐字对齐） |
 
 #### 批次 C2（等 C1 合并后，两枚互斥并行）

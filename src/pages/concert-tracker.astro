@@ -1,0 +1,382 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import 'vis-timeline/styles/vis-timeline-graph2d.css';
+import '../styles/concert-tracker/theme.css';
+---
+
+<BaseLayout
+  title="演唱会行程 · 双轨时间轴"
+  description="内网演唱会行程追踪页：开票与演出双轨共用刻度，只读同源数据。"
+>
+  <div class="ct-page">
+    <header class="ct-head">
+      <h1>演唱会行程</h1>
+      <p>上轨开票 / 下轨演出，共用同一时间刻度。时间为北京时间（UTC+8）。</p>
+    </header>
+
+    <div id="ct-error" role="alert" hidden></div>
+    <p id="ct-last-update">尚未加载</p>
+
+    <section id="ct-filters" aria-label="筛选与视图">
+      <label>
+        月份
+        <select id="ct-month" aria-label="按月份筛选">
+          <option value="">全部</option>
+        </select>
+      </label>
+      <label>
+        地区
+        <select id="ct-region" aria-label="按地区筛选">
+          <option value="">全部</option>
+        </select>
+      </label>
+      <label>
+        搜索
+        <input id="ct-query" type="search" placeholder="艺人或城市" autocomplete="off" />
+      </label>
+      <div class="ct-view" role="group" aria-label="视图切换">
+        <button type="button" data-view="cards" aria-pressed="true">卡片</button>
+        <button type="button" data-view="list" aria-pressed="false">列表</button>
+      </div>
+    </section>
+
+    <section id="ct-countdown" aria-label="临近开票倒计时" hidden></section>
+
+    <section aria-labelledby="ct-timeline-title">
+      <h2 id="ct-timeline-title">双轨时间轴</h2>
+      <div id="ct-timeline"></div>
+    </section>
+
+    <section id="ct-charts" aria-label="统计图表"></section>
+
+    <section aria-labelledby="ct-cards-title">
+      <h2 id="ct-cards-title">场次卡片</h2>
+      <div id="ct-cards"></div>
+    </section>
+
+    <section aria-labelledby="ct-undisclosed-title">
+      <h2 id="ct-undisclosed-title">未披露</h2>
+      <ul id="ct-undisclosed"></ul>
+    </section>
+
+    <section aria-labelledby="ct-changelog-title">
+      <h2 id="ct-changelog-title">变更流水</h2>
+      <div id="ct-changelog"></div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { adapt, filterItems, formatTime, timeRank, UNSET } from '../scripts/concert-tracker/adapter.mjs';
+  import { createTimeline } from '../scripts/concert-tracker/timeline.mjs';
+  import { initCharts, updateCharts, disposeCharts } from '../scripts/concert-tracker/charts.mjs';
+  import { initEffects, disposeEffects } from '../scripts/concert-tracker/effects.mjs';
+
+  // 只读白名单：同源三个 JSON，不做写操作、不持久化、不访问外网。
+  const URLS = Object.freeze({
+    status: 'data/status.json',
+    history: 'data/history.json',
+    artists: 'data/artists.json',
+  });
+  const REFRESH_MS = 60000;
+
+  const byId = (id) => document.getElementById(id);
+  const state = {
+    month: '',
+    region: '',
+    query: '',
+    view: 'cards',
+    items: [],
+    undisclosed: [],
+    filtered: [],
+    history: [],
+    artists: [],
+  };
+  const subscribers = new Set();
+
+  function notify() {
+    for (const callback of subscribers) {
+      try {
+        callback(state.filtered.slice());
+      } catch (error) {
+        console.error('CT subscribe callback failed', error);
+      }
+    }
+  }
+
+  // T2 / T3 通过 window.CT 读取当前结果集与订阅筛选变化。
+  window.CT = Object.freeze({
+    getFiltered: () => state.filtered.slice(),
+    subscribe(callback) {
+      if (typeof callback !== 'function') return () => {};
+      subscribers.add(callback);
+      return () => subscribers.delete(callback);
+    },
+  });
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = String(text);
+    return element;
+  }
+
+  function isExternal(value) {
+    return /^https?:\/\//i.test(String(value ?? ''));
+  }
+
+  function addValue(element, value) {
+    if (isExternal(value)) {
+      const link = node('a', '', '来源');
+      link.href = String(value);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      element.append(link);
+    } else {
+      element.textContent = value === UNSET || value === '' || value === undefined ? UNSET : String(value);
+    }
+  }
+
+  function renderCards(items) {
+    const host = byId('ct-cards');
+    if (!host) return;
+    host.replaceChildren();
+    if (items.length === 0) {
+      host.append(node('p', 'empty', '暂无场次'));
+      return;
+    }
+    const wrap = node('div', state.view === 'list' ? 'ct-card-list' : 'ct-card-grid');
+    for (const item of items) {
+      const card = node('article', `ct-card${item.highlight ? ' is-highlight' : ''}`);
+      card.dataset.ctId = item.ctId;
+      card.append(node('h3', 'ct-card-artist', item.artist || UNSET));
+      const list = node('dl', 'ct-card-fields');
+      for (const field of item.fields) {
+        list.append(node('dt', 'ct-field-key', field.label));
+        const value = node('dd', 'ct-field-value');
+        if (field.key === 'source_url') addValue(value, field.value);
+        else value.textContent = String(field.display);
+        list.append(value);
+      }
+      card.append(list);
+      wrap.append(card);
+    }
+    host.append(wrap);
+  }
+
+  function renderUndisclosed(items) {
+    const host = byId('ct-undisclosed');
+    if (!host) return;
+    host.replaceChildren();
+    if (items.length === 0) {
+      host.append(node('li', 'empty', '暂无未披露场次'));
+      return;
+    }
+    for (const item of items) {
+      const row = node('li', 'ct-undisclosed-item');
+      row.dataset.ctId = item.ctId;
+      row.append(node('span', 'ct-undisclosed-artist', item.artist || UNSET));
+      row.append(node('span', 'ct-undisclosed-city', item.city || UNSET));
+      row.append(node('span', 'ct-undisclosed-note', '开票 / 演出时间未披露'));
+      host.append(row);
+    }
+  }
+
+  function renderCountdown(items) {
+    const host = byId('ct-countdown');
+    if (!host) return;
+    const next = items
+      .filter((item) => item.highlight && item.countdown)
+      .sort((a, b) => a.countdown.diff - b.countdown.diff)[0];
+    if (!next) {
+      host.hidden = true;
+      host.replaceChildren();
+      return;
+    }
+    host.hidden = false;
+    host.replaceChildren(
+      node('strong', 'ct-countdown-days', next.countdown.text),
+      node('span', 'ct-countdown-info', `${next.artist || UNSET} · ${next.city || UNSET} 临近开票`),
+    );
+  }
+
+  function renderChangelog(events) {
+    const host = byId('ct-changelog');
+    if (!host) return;
+    host.replaceChildren();
+    if (events.length === 0) {
+      host.append(node('p', 'empty', '暂无记录'));
+      return;
+    }
+    const sorted = events.slice().sort((a, b) => {
+      const ta = timeRank(a);
+      const tb = timeRank(b);
+      if (ta === tb) return 0;
+      if (ta === Infinity) return 1;
+      if (tb === Infinity) return -1;
+      return tb - ta;
+    });
+    for (const event of sorted) {
+      const row = node('article', 'ct-history-item');
+      const head = node('div', 'ct-history-head');
+      head.append(node('span', 'ct-history-time', formatTime(event.timestamp)));
+      head.append(node('span', 'ct-history-type', event.event_type || UNSET));
+      row.append(head);
+      row.append(node('p', 'ct-history-key', event.key || UNSET));
+      row.append(node('p', 'ct-history-note', event.note || UNSET));
+      row.append(node('p', 'ct-history-push', event.push_status || UNSET));
+      const source = node('p', 'ct-history-source');
+      addValue(source, event.source_url);
+      row.append(source);
+      host.append(row);
+    }
+  }
+
+  function replaceOptions(select, values) {
+    const current = select.value;
+    select.replaceChildren();
+    const all = node('option', '', '全部');
+    all.value = '';
+    select.append(all);
+    for (const value of values) {
+      const option = node('option', '', value);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = values.includes(current) ? current : '';
+    return select.value;
+  }
+
+  function fillFilters(all) {
+    const months = [...new Set(all.map((item) => item.month).filter(Boolean))].sort();
+    const regions = [...new Set(all.map((item) => item.region).filter(Boolean))].sort();
+    state.month = replaceOptions(byId('ct-month'), months);
+    state.region = replaceOptions(byId('ct-region'), regions);
+  }
+
+  function applyFilters() {
+    const conditions = { month: state.month, region: state.region, query: state.query };
+    state.filtered = filterItems(state.items, conditions);
+    renderCards(state.filtered);
+    // 未披露是独立列表：没有月份，但仍受地区与搜索约束。
+    renderUndisclosed(filterItems(state.undisclosed, { ...conditions, month: '' }));
+    renderCountdown(state.filtered);
+    timeline.setItems(state.filtered);
+    updateCharts(state.filtered);
+    notify();
+  }
+
+  function showError(message) {
+    const bar = byId('ct-error');
+    if (!bar) return;
+    bar.textContent = message;
+    bar.hidden = false;
+  }
+
+  function clearError() {
+    const bar = byId('ct-error');
+    if (!bar) return;
+    bar.textContent = '';
+    bar.hidden = true;
+  }
+
+  // 沿用 1.0 的 fetchJson 语义：URL + HTTP 状态 / JSON 非法 / 网络错误。
+  // 只请求同源白名单路径；门禁已允许同源 fetch，无需混淆调用。
+  function fetchJson(url) {
+    return fetch(url, { cache: 'no-store', credentials: 'omit' }).then(
+      (response) => {
+        if (!response.ok) throw new Error(`${url} 返回 HTTP ${response.status}`);
+        return response.json().catch(() => {
+          throw new Error(`${url} 返回的内容不是合法 JSON`);
+        });
+      },
+      () => {
+        throw new Error(`${url} 无法访问（网络错误）`);
+      },
+    );
+  }
+
+  function loadAll() {
+    const errors = [];
+    let statusOk = false;
+    let historyOk = false;
+    const statusLoad = fetchJson(URLS.status).then((status) => {
+      statusOk = true;
+      const adapted = adapt({ status, history: state.history, artists: state.artists });
+      state.items = adapted.items;
+      state.undisclosed = adapted.undisclosed;
+      fillFilters(adapted.all);
+      const stamp = byId('ct-last-update');
+      if (stamp) stamp.textContent = `最后更新：${formatTime(status && status.updated_at)}`;
+      applyFilters();
+    }).catch((error) => {
+      errors.push(error.message);
+    });
+
+    const historyLoad = fetchJson(URLS.history).then((history) => {
+      historyOk = true;
+      state.history = history && Array.isArray(history.events) ? history.events : [];
+      renderChangelog(state.history);
+    }).catch((error) => {
+      errors.push(error.message);
+    });
+
+    const artistsLoad = fetchJson(URLS.artists).then((artists) => {
+      state.artists = artists && Array.isArray(artists.artists) ? artists.artists : [];
+    }).catch((error) => {
+      // artists 是辅助数据，不在 status/history 两路契约内：只记日志，不撑住错误条。
+      console.error(error.message);
+    });
+
+    // status 与 history 一路失败只报错、不清空该路上次渲染；两路都成功才清错误条。
+    Promise.all([statusLoad, historyLoad, artistsLoad]).then(() => {
+      if (statusOk && historyOk) clearError();
+      else showError(errors.join('；'));
+    });
+  }
+
+  const timeline = createTimeline(byId('ct-timeline'), {
+    onSelect(props) {
+      // vis-timeline 返回的是节点 id（如 ct-0:onsale），卡片用 ct-0，取前缀再比对。
+      const ids = new Set(((props && props.items) || []).map((id) => String(id).split(':')[0]));
+      for (const card of document.querySelectorAll('#ct-cards [data-ct-id]')) {
+        card.classList.toggle('is-selected', ids.has(String(card.dataset.ctId)));
+      }
+    },
+  });
+
+  initCharts(byId('ct-charts'));
+  initEffects();
+
+  byId('ct-month').addEventListener('change', (event) => {
+    state.month = event.target.value;
+    applyFilters();
+  });
+  byId('ct-region').addEventListener('change', (event) => {
+    state.region = event.target.value;
+    applyFilters();
+  });
+  byId('ct-query').addEventListener('input', (event) => {
+    state.query = event.target.value;
+    applyFilters();
+  });
+  for (const button of document.querySelectorAll('#ct-filters [data-view]')) {
+    button.addEventListener('click', () => {
+      state.view = button.dataset.view;
+      for (const peer of document.querySelectorAll('#ct-filters [data-view]')) {
+        peer.setAttribute('aria-pressed', String(peer === button));
+      }
+      renderCards(state.filtered);
+    });
+  }
+
+  const refreshTimer = setInterval(loadAll, REFRESH_MS);
+  window.addEventListener('pagehide', () => {
+    clearInterval(refreshTimer);
+    disposeCharts();
+    disposeEffects();
+    timeline.destroy();
+  });
+
+  loadAll();
+</script>

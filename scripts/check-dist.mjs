@@ -2,8 +2,9 @@
 // 构建产物门禁：零内联、零外链。
 // 用法：node scripts/check-dist.mjs [目录，默认 dist]
 // 退出码：0 干净；1 有违规；2 目录不存在。
-import { readdirSync, readFileSync, statSync, lstatSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, lstatSync, existsSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const root = process.argv[2] ?? 'dist';
 
@@ -202,7 +203,51 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
+// 设计规范机器可判定项（README §Design constraints 第 3/7/9 条）。
+// 与产物检查同属一条门禁：人不读 README 也会被这里拦下。
+const designViolations = [];
+
+// 第 3 条：tools.ts 是工具卡唯一数据源，六个 id/href 不得增删或改名。
+const EXPECTED_TOOLS = [
+  ['password-generator', '/password-generator/'],
+  ['software-tracker', '/software-tracker/'],
+  ['birthday', '/birthday/'],
+  ['concert-tracker', '/concert-tracker/'],
+  ['go-quota', '/go-quota/'],
+  ['ai-radar', '/ai-radar/'],
+];
+const toolsFile = 'src/data/tools.ts';
+if (!existsSync(toolsFile)) {
+  designViolations.push(`${toolsFile}: 缺失（工具卡唯一数据源）`);
+} else {
+  const src = readFileSync(toolsFile, 'utf8');
+  const pairs = [...src.matchAll(/id:\s*'([^']+)'[\s\S]*?href:\s*'([^']+)'/g)].map((m) => [m[1], m[2]]);
+  if (pairs.length !== EXPECTED_TOOLS.length ||
+      EXPECTED_TOOLS.some(([id, href], i) => pairs[i]?.[0] !== id || pairs[i]?.[1] !== href)) {
+    designViolations.push(`${toolsFile}: 六个工具卡 id/href 与 README §Design constraints 第 3 条不一致`);
+  }
+}
+
+// 第 9 条：software-tracker 保持旧侧现状，不迁移到新侧。
+for (const p of ['src/pages/software-tracker.astro', 'dist/software-tracker']) {
+  if (existsSync(p)) designViolations.push(`${p}: software-tracker 不重构/不迁移，禁止新增新侧页面`);
+}
+
+// 第 7 条：核心资源 gzip 合计 ≤ 200KB（vendor 目录不计入核心）。
+const coreBytes = files
+  .filter((f) => !relative(root, f).split(/[\\/]/).includes('vendor'))
+  .reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
+if (coreBytes > 200 * 1024) {
+  designViolations.push(`核心资源 gzip 合计 ${coreBytes}B > 200KB`);
+}
+
+if (designViolations.length > 0) {
+  console.error(`check-dist: 设计规范违规 ${designViolations.length} 处`);
+  for (const v of designViolations) console.error(`  - ${v}`);
+  process.exit(1);
+}
+
 const html = files.filter((f) => extname(f).toLowerCase() === '.html').length;
 const css = files.filter((f) => extname(f).toLowerCase() === '.css').length;
 const js = files.filter((f) => JS_EXTS.has(extname(f).toLowerCase())).length;
-console.log(`check-dist: 干净（${files.length} 个文件，其中 ${html} 个 HTML、${css} 个 CSS、${js} 个 JS；无内联、无外链、JS 无网络）`);
+console.log(`check-dist: 干净（${files.length} 个文件，其中 ${html} 个 HTML、${css} 个 CSS、${js} 个 JS；无内联、无外链、JS 无网络；核心 gzip ${(coreBytes / 1024).toFixed(1)}KB ≤ 200KB；六 href 与 software-tracker 范围符合 README 规范）`);

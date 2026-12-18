@@ -17,6 +17,10 @@ Node ≥ 22.23.4。使用 npm；仓库提交了 `package-lock.json`。
 
 ## Before opening a PR / 提交 PR 前
 
+先读 [`README.md` 的「Design constraints / 设计规范」](README.md#design-constraints--设计规范任何改动都必须遵守)：那是本仓库设计规范的唯一权威入口，适用于所有人和所有 AI，不限于 `/gohead` 流水线。改样式/视觉/导航前尤其要读。
+
+本地提交前门禁已启用：`.githooks/pre-commit` 会在 commit 时跑 build + `check:dist` + test + 密钥扫描，不依赖是否读过本节。临时关闭用 `git config --unset core.hooksPath`，恢复用 `git config core.hooksPath .githooks`。
+
 ```bash
 npm run build
 npm run check:dist

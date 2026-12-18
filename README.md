@@ -24,6 +24,26 @@ Screenshots show an example deployment under a neutral demo brand (`Homebase`). 
 
 ---
 
+## Design constraints / 设计规范（任何改动都必须遵守）
+
+**这一节是本仓库设计规范的唯一权威入口**，适用于所有人、所有 AI、所有会话——无论是否走 `/gohead` 流水线。动手前先读它；细则是链接出去的标准文件。
+
+**English.** This is the single authoritative entry point for the site's design rules. It applies to every change, by anyone or any AI, whether or not the gohead pipeline is used. Read it before editing; linked files hold the details.
+
+1. **技术栈**：Astro 静态 MPA + 原生 CSS/TS；系统字体栈、零字体文件；不引入 UI 库、Tailwind、Preact、CDN、遥测。
+2. **样式与 CSP**：同源外链 CSS；零内联 `<style>` / `style=` / `on*=`；严格 CSP，不放宽 `unsafe-inline` / `unsafe-eval`。`npm run check:dist` 门禁检查构建产物。
+3. **导航数据**：`src/data/tools.ts` 是工具卡的唯一数据源，`href` 为同源绝对路径，六个条目保持不变；改卡片先改这里。见 [`docs/standards/base/tool-metadata.md`](docs/standards/base/tool-metadata.md)。
+4. **数据处理**：输入不持久化、不发外部网络请求；密钥、token、真实主机名、个人路径不入库。
+5. **视觉基线**：入口页「精密光栅」是基线（近黑点阵网格、硬边仪器面板、等宽标签、单一柠檬绿强调）。子页只做**作用域内令牌微差**——不改全局 `:root`、不削弱对比度/CSP/gzip、不新增依赖或外链；改色须截图确认。见 [`docs/standards/base/scoped-token-delta.md`](docs/standards/base/scoped-token-delta.md) 与 [`docs/standards/base/pointer-effects.md`](docs/standards/base/pointer-effects.md)。
+6. **可访问性**：WCAG 2.1 AA；正文与 muted ≥ 4.5:1，焦点环可见；375px 单列、无横向滚动、触控目标 ≥44px；`prefers-reduced-motion` 与触屏下降级为静态网格。
+7. **性能**：核心资源 gzip ≤ 200KB；Lighthouse 移动性能 ≥ 90。
+8. **部署**：新旧两侧物理分离；旧 `assets/css/base.css` 与旧 1.0 目录不动；新增页面需自己的 nginx `location`，走严格 CSP。见 [`deploy/DEPLOY.md`](deploy/DEPLOY.md)。
+9. **范围**：`software-tracker`（软件追踪）保持现状、**不重构、不迁移**——opencode 官方客户端已出 Rust 版覆盖该功能，准备下线。
+
+机器可查的部分（第 2、3、4、7 条）由 `npm run check:dist`、`npm test`、`bash scripts/check-secrets.sh` 与 CI 强制执行；人不读本节也会被门禁拦住。本地提交前门禁已启用（`git config core.hooksPath .githooks`）：每次 commit 自动跑 build + check:dist + test + 密钥扫描；要关闭用 `git config --unset core.hooksPath`。`CONTRIBUTING.md` 的提交前清单会再次指向本节。
+
+---
+
 ## Why this exists / 为什么做它
 
 **English.** Maintaining a hand-written HTML home page means copying the same header and footer for every new tool, with no undo button after a bad publish. Here the shell is one build: add a tool with one metadata entry, ship behind a strict-CSP gate, and roll back a bad deploy with one command. The entry page is **1,231 B gzipped**, both pages are static, and there is no Node process in production. The table below shows the difference from a hand-written page.

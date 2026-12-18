@@ -5,7 +5,7 @@
 - 日期：2026-12-18
 - 验收对象：`src/pages/concert-tracker.astro` 渲染的本子页
 - 视觉唯一依据：`design-session/brief-concert-tracker.md` §0 / §8（用户 2026-12-18 拍板 **C 深空炽光**；A 星轨流光 / B 冷银克制已否决，不得回退；入口页仍用 `design-session/brief.md` 的 B 精密光栅）
-- 结论：**C 视觉、标题、辉光作用域、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁均通过；375px 横向滚动与触控目标 38px 两项实测不通过（根因在 T2/T3 文件，超出 T5 声明可改路径，已交主窗口）；CSP 响应头、独立 axe CLI、真机开关与服务器真实数据四项记 `blocked:`。**
+- 结论（最终复核）：**C 视觉、响应式、触控、辉光作用域、标题整词、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁全部通过。** 此前 §4 两处 375px 实测失败已由主窗口归口修复并合并（`6fd7c21`，merge `6d5cc6e`），本轮按修复后构建重测并覆盖截图。仅以下四项记 `blocked:` 交 S5/S7：严格 CSP 响应头 / DevTools 部署后实测、服务器真实数据下 `regions.json` 城市覆盖、独立 axe CLI 环境、真机系统开关与 GPU 帧率。
 
 > 本报告与全部截图只使用脱敏演示数据（示例域名 `example.test`、虚构艺人名、公开城市名）。真实 `status/history/artists.json` 在服务器且被 `.gitignore` 排除，仓库内没有；演示 JSON 写在未跟踪且被忽略的 `dist/concert-tracker/data/`，不入库。报告与截图不含真实私有 IP / 主机名 / 账号 / 路径 / token。
 
@@ -18,11 +18,12 @@
 | 双轨强光带 + 唯一强倒计时 | 通过 | §3，光带 `--band` 洋红→琥珀、`::before` 呼吸，卡片仅描边 |
 | 辉光只限轨道与倒计时、正文不铺 | 通过 | §3，CSSOM 全量扫描：仅 2 条带 blur/shadow 的规则 |
 | 标题 375px 整词可见 | 通过 | §3，`h1` 24px/800、343×25、`scrollWidth=clientWidth=343` |
-| 触控目标 ≥44px | **不通过** | §4，实测 38px（筛选控件）、24×15px（来源链接）；修复点在 `theme.css`，超出 T5 路径 |
-| 375px 无横向滚动 | **不通过** | §4，`scrollWidth 553 > clientWidth 375`；全页截图 553px 宽；修复点在 `charts.mjs`，超出 T5 路径 |
+| 触控目标 ≥44px | 通过 | §4，修复后实测筛选 44px、来源链接 24×44px（`6fd7c21`） |
+| 375px 无横向滚动 | 通过 | §4，修复后 `scrollWidth = clientWidth = 375`、canvas 229px、全页截图 375px 宽（`6fd7c21`） |
+| 图表随视口响应且实例不重建 | 通过 | §4，375→1440→375 图宽 229→902→229、uPlot 实例恒 2（`6fd7c21`） |
 | 1440px 无横向滚动 | 通过 | §4，`scrollWidth = clientWidth = 1425`（仅滚动条） |
 | A / B 未回退 | 通过 | §3，`git diff c836157` 对禁改区为空、C 令牌在位、A/B 色值为 0 |
-| 真实 tree-shaken 产物 gzip ≤200KB | 通过 | §7，核心 gzip **157.9KB**（与基线一致），无需回退自绘 |
+| 真实 tree-shaken 产物 gzip ≤200KB | 通过 | §7，核心 gzip **158.1KB**（修复后，≤200KB），无需回退自绘 |
 | Lighthouse 移动端性能 / 可访问性 ≥90 | 通过 | §7，**94 / 100**，原始 JSON 落盘 |
 | axe 无阻断 | 部分通过 / `blocked:<需独立 axe CLI 环境>` | §7，Lighthouse accessibility 分类（axe-core 规则）100，关键审计全绿；独立 axe CLI 本机未装 |
 | reduced-motion 开关走查 | 通过（CDP）/ `blocked:<需真机系统开关>` | §5，`animation:none`、定格值、档位属性、截图 |
@@ -39,17 +40,17 @@
 | Node / npm | v24.24.0 / 11.21.3（满足 `>=22.23.4`） |
 | 浏览器 | Google Chrome 159.0.8154.110，`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` |
 | Lighthouse | 13.8.0（本机 npx 缓存 `~/.npm/_npx/d948d6dfb71d6947/node_modules/.bin/lighthouse`，未写入 `package.json` / `package-lock.json`） |
-| 预览 | `npm run preview -- --port 4321 --host 127.0.0.1`；4321 被无关进程占用，astro 自动改到 **4322**，本轮截图全部基于 `http://127.0.0.1:4322/concert-tracker/` |
+| 预览 | `npm run preview -- --port 4355 --host 127.0.0.1`（指定冷门端口避开占用）；本轮最终复核截图基于 `http://127.0.0.1:4355/concert-tracker/` |
 | 演示数据 | 采集时写入 `dist/concert-tracker/data/{status,history,artists}.json`（未跟踪 / 被 `.gitignore` 排除，不提交）；截图完成后已移除，重跑按 §10 再生成 |
 
-构建与自检门禁（基线绿，T5 未改产品代码）：
+构建与自检门禁（修复后 HEAD `6d5cc6e`，全绿；T5 未改产品代码）：
 
 ```text
 $ npm ci                 # added 203 packages, 0 vulnerabilities
 $ npm run build          # 3 page(s) built，含 /concert-tracker/index.html
 $ npm run check:dist
-check-dist: 干净（10 个文件，其中 3 个 HTML、3 个 CSS、4 个 JS；无内联、无外链、JS 无网络；核心 gzip 157.9KB ≤ 200KB；六 href 与 software-tracker 范围符合 README 规范）
-$ npm test               # tests 60 / pass 60 / fail 0
+check-dist: 干净（10 个文件，其中 3 个 HTML、3 个 CSS、4 个 JS；无内联、无外链、JS 无网络；核心 gzip 158.1KB ≤ 200KB；六 href 与 software-tracker 范围符合 README 规范）
+$ npm test               # tests 61 / pass 61 / fail 0
 ```
 
 ## 2. 截图
@@ -58,21 +59,20 @@ $ npm test               # tests 60 / pass 60 / fail 0
 
 | 文件 | 像素 | 视口 / 全页 | 说明 |
 |---|---|---|---|
-| `ct-375.png` | 375×812 | 视口 | 触屏模拟；静态 C 视觉首屏 |
-| `ct-375-full.png` | **553×4034** | 全页 | 完整内容；宽度 553 而非 375 即 §4 横向滚动的直接证据 |
-| `ct-1440.png` | 1440×900 | 视口 | 桌面三栏卡片 + 双轨 |
-| `ct-375-reduced.png` | 375×812 | 视口 | `prefers-reduced-motion: reduce` |
-| `ct-1440-reduced.png` | 1440×900 | 视口 | 同上，桌面 |
+| `ct-375.png` | 375×812 | 视口 | 触屏模拟；静态 C 视觉首屏（修复后重截） |
+| `ct-375-full.png` | **375×4226** | 全页 | 完整内容；全页宽度恢复为 **375**（修复前为 553，是横向滚动的直接证据，见 §4）（修复后重截） |
+| `ct-1440.png` | 1440×900 | 视口 | 桌面三栏卡片 + 双轨（未受两处修复影响，保留原图） |
+| `ct-375-reduced.png` | 375×812 | 视口 | `prefers-reduced-motion: reduce`（修复后重截） |
+| `ct-1440-reduced.png` | 1440×900 | 视口 | 同上，桌面（未受影响，保留原图） |
 | `ct-lighthouse-mobile.json` | — | — | Lighthouse 13.8.0 原始 JSON（已扫描：仅 `127.0.0.1` 与文档站链接，无私有地址 / 路径） |
 
-截图命令：
+截图命令（本轮最终复核，端口 4355）：
 
 ```text
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375.png --width 375 --height 812 --touch --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-full.png --width 375 --height 812 --full-page --touch --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-1440.png --width 1440 --height 900 --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-reduced.png --width 375 --height 812 --reduced-motion --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-1440-reduced.png --width 1440 --height 900 --reduced-motion --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375.png --width 375 --height 812 --touch --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-full.png --width 375 --height 812 --full-page --touch --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-reduced.png --width 375 --height 812 --reduced-motion --public-demo --wait 2000
+# 1440 两张未受影响、保留原图；如需重跑把 --url 换成 4355 即可
 ```
 
 ## 3. C 视觉核对（brief §0 / §8）
@@ -110,41 +110,51 @@ node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out doc
 
 **A / B 未回退**
 
-- `git diff --exit-code c836157 -- src/pages/index.astro src/data/tools.ts src/layouts/BaseLayout.astro src/components src/styles/base-v2.css assets/css/base.css concert-tracker/ index.html astro.config.mjs package.json package-lock.json scripts/` → 退出码 0（输出为空）。
+- `git diff --exit-code c836157 -- src/pages/index.astro src/data/tools.ts src/layouts/BaseLayout.astro src/components src/styles/base-v2.css assets/css/base.css concert-tracker/ index.html astro.config.mjs package.json package-lock.json` → 退出码 0（输出为空）。
+- 修复提交 `6fd7c21` 只碰 `src/scripts/concert-tracker/charts.mjs`、`src/styles/concert-tracker/theme.css` 与其回归测试 `scripts/concert-tracker-charts.test.mjs`；门禁脚本 `scripts/check-dist.mjs` / `scripts/check-dist.test.mjs`、`package.json` / `package-lock.json`、`astro.config.mjs` 对基线均为空 diff。
 - `theme.css` 中 C 令牌在位：`--bg #0a0410`、`--a1 #ff5fa2`、`--a2 #ffb457`、`--muted #c79ab8`、`--band` 洋红→琥珀；A 青紫 / B 银蓝 / 入口页柠檬绿 `#d6ff4b` 等色值计数为 **0**。
 - 截图无准星 / 坐标读数 / 柠檬绿 / CRT 扫描线 / 粒子雨 / 彩虹渐变；作用域 `html:has(.ct-page)` 仅本子页生效。
 
-## 4. 布局、响应式与触控
+## 4. 布局、响应式与触控（两处失败项已归口修复）
+
+首次验收记录的两处失败（`charts.mjs` 固定 480px 图表宽度导致 375px 横向滚动；`theme.css` 筛选控件 38px / 来源链接 24×15px 触控目标）已由主窗口归口修复并合并：**修复提交 `6fd7c21`，merge 提交 `6d5cc6e`**。本轮基于修复后 HEAD `6d5cc6e` 重新构建、重跑门禁、重截 375px 截图并复测，两处均判**通过**。
+
+修复内容（归口方，非 T5 改动）：
+
+- `src/scripts/concert-tracker/charts.mjs`：不再固定 `Math.max(320, host.clientWidth || 480)`；改为挂载后量真实容器宽度，并用 `ResizeObserver` + `uplot.setSize()` 响应视口变化；数据更新仍只走 `setData`，不重建实例。
+- `src/styles/concert-tracker/theme.css`：筛选控件 `min-height` 从 38px 提到 **44px**；`来源` 链接加 24×44px 命中区（`inline-flex`，不破坏 `dt/dd` 两列布局）。
+
+**修复后 CDP 实测（375×812 触屏模拟 / 1440×900）：**
 
 | 指标 | 375px（触屏模拟） | 1440px |
 |---|---|---|
 | `documentElement.clientWidth` | 375 | 1425 |
-| `documentElement.scrollWidth` | **553** | 1425 |
-| 横向滚动 | **有**（超出 178px） | 无（仅 15px 滚动条） |
-| 全页截图宽度 | **553px** | — |
+| `documentElement.scrollWidth` | **375**（修复前 553） | 1425 |
+| 横向滚动 | **无**（修复前超出 178px） | 无（仅 15px 滚动条） |
+| 全页截图宽度 | **375×4226**（修复前 553×4034） | — |
+| `#ct-charts` 容器宽 / `.uplot` 与 canvas 宽 | 343 / **229**（修复前 480） | 1016 / **902** |
+| uPlot 实例数 | 2 | 2 |
 | `h1` 数量 | 1 | 1 |
 | 卡片数量 / 图表数量 | 5 / 2 | 5 / 2 |
 
-**不通过①：375px 横向滚动。** 溢出元素经 CDP 定位为两张 uPlot 图：
-
 ```text
-DIV.uplot.u-hz   right=553  scrollWidth=480  clientWidth=480
-DIV.u-wrap       right=553  scrollWidth=480  clientWidth=480
-CANVAS           right=553  scrollWidth=480  clientWidth=480
+# 375px 关键量取（CDP Runtime.evaluate）
+documentElement.scrollWidth = 375 = clientWidth
+#ct-charts holderW=343  uplotW=229  canvasW=229
 ```
 
-根因在 `src/scripts/concert-tracker/charts.mjs`：`createChart()` 里 `width: Math.max(320, host.clientWidth || 480)`，而 `host` 在 `createChart` 调用时尚未挂入 DOM（`grid` 在 `map` 之后才 append），`clientWidth` 恒为 0 → 固定取 480px；`#ct-charts:empty { display:none }` 也使初始化时拿不到容器宽度。480px > 375px 内容区 343px，产生横向滚动。修复点在 `charts.mjs`（先挂载再量宽 / 用容器宽度 / `ResizeObserver`+`setSize`），**不在 T5 声明可改路径内**，未擅自修改；交主窗口 / T2 归口处理。截图 `ct-375-full.png` 的 553px 宽度即证据。
+视口变化 375 → 1440 → 375 时图宽 **229 → 902 → 229**，uPlot 实例恒为 2（只 `setSize`，未重建）。视觉关键节点（如 `vis-item`、`.ct-stars`）虽有个别 `right` 超过 375，但都位于 `#ct-timeline` / `.ct-tl-decor` 的 `overflow:hidden` 容器内，不构成文档级横向滚动。
 
-**不通过②：触控目标 <44px。** 实测（375px，CSS px）：
+触控目标实测（375px，CSS px）：
 
-| 元素 | 尺寸 |
-|---|---|
-| `#ct-month` / `#ct-region` select | 150×**38** |
-| `#ct-query` input | 172×**38** |
-| 「卡片」/「列表」button | 55.1×**38** |
-| 卡片「来源」链接 | 24×**15** |
+| 元素 | 修复前 | 修复后 |
+|---|---|---|
+| `#ct-month` / `#ct-region` select | 150×38 | 150×**44** |
+| `#ct-query` input | 172×38 | 172×**44** |
+| 「卡片」/「列表」button | 55.1×38 | 55.1×**44** |
+| 卡片「来源」链接 | 24×15 | 24×**44** |
 
-根因在 `src/styles/concert-tracker/theme.css` 的 `min-height: 38px`（筛选控件）与链接无最小命中区。修复点在 `theme.css`，**不在 T5 声明可改路径内**，未擅自修改；交主窗口 / T3 归口处理。注：WCAG 2.1 AA 的 Target Size 为 2.5.8 的 24px 级，44px 属 AAA / 本票明确要求，故按 ≥44px 判不通过。
+全部 ≥44px，满足本票要求（WCAG 2.5.8 的 AAA 档 / 本票明确阈值）。证据截图：`ct-375.png`、`ct-375-full.png`、`ct-375-reduced.png`（均为修复后重截）。T5 自身仍未改任何产品代码。
 
 ## 5. reduced-motion 走查
 
@@ -193,23 +203,23 @@ for(const[a,b]of[["#fff0fb","#0a0410"],["#c79ab8","#0a0410"],["#c79ab8","#170a1d
 
 ### 7.1 gzip（真实 `npm run build` 产物）
 
-`check:dist` 输出「核心 gzip 157.9KB ≤ 200KB」，与合并前基线一致；逐文件 gzip：
+修复后 HEAD `6d5cc6e` 的 `check:dist` 输出「核心 gzip **158.1KB** ≤ 200KB」；逐文件 gzip：
 
 | 文件 | 原始 | gzip（`node:zlib`，与 `check-dist` 同工具） |
 |---|---|---|
-| `dist/_astro/concert-tracker.<hash>.js`（vis-timeline esnext + uPlot，tree-shaken） | 483,967 B | **140,656 B** |
-| `dist/_astro/concert-tracker.<hash>.css`（含 vis-timeline / uPlot 同源外链 CSS） | 29,274 B | **5,609 B** |
+| `dist/_astro/concert-tracker.<hash>.js`（vis-timeline esnext + uPlot，tree-shaken，含 `ResizeObserver`） | 484,402 B | **140,816 B** |
+| `dist/_astro/concert-tracker.<hash>.css`（含 vis-timeline / uPlot 同源外链 CSS） | 29,386 B | **5,628 B** |
 | `dist/_astro/BaseLayout.<hash>.css` | 9,959 B | 2,573 B |
 | `dist/_astro/PointerOverlay.<hash>.js` | 1,975 B | 865 B |
 | `dist/_astro/concert-tracker.<hash>.css`（theme 拆包） | 1,619 B | 685 B |
-| `dist/concert-tracker/index.html` | 2,678 B | 1,248 B |
+| `dist/concert-tracker/index.html` | 2,678 B | 1,249 B |
 | `dist/index.html` | 3,696 B | 1,243 B |
 | `dist/password-generator/app.js` | 7,343 B | 2,429 B |
 | `dist/password-generator/crypto.js` | 12,683 B | 4,724 B |
 | `dist/password-generator/index.html` | 4,172 B | 1,649 B |
-| **核心合计（check:dist，vendor 不计）** | — | **157.9KB ≤ 200KB**（上表 10 项合计 161,681 B = 157.9KB） |
+| **核心合计（check:dist，vendor 不计）** | — | **158.1KB ≤ 200KB**（上表 10 项合计 161,861 B = 158.1KB） |
 
-> 上表为**不含演示 JSON** 的干净构建产物。若把脱敏演示数据放进 `dist/concert-tracker/data/` 后重跑，`check-dist` 核心 gzip 为 158.9KB，仍 ≤200KB；演示数据不入库。
+> 上表为**不含演示 JSON** 的干净构建产物。修复使 gzip 从 157.9KB 增至 158.1KB（+0.2KB：`ResizeObserver` 逻辑与 CSS 命中区），仍远低于 200KB 预算。若把脱敏演示数据放进 `dist/concert-tracker/data/` 后重跑，仍 ≤200KB；演示数据不入库。
 
 tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB 回退零依赖自绘」，无需依赖树 diff。
 
@@ -221,11 +231,12 @@ tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB �
 - FCP / LCP / Speed Index 均 **1.9 s**，TBT **0 ms**，CLS **0.127**；FCP/LCP 得分 0.88/0.98、CLS 0.82 拉低了性能分，但总分仍达标。CLS 来源为数据到达后卡片 / 图表的重排（本地预览、演示数据）。
 - 关键 a11y 审计全绿：`color-contrast`、`aria-hidden-focus`、`link-name`、`document-title`、`html-has-lang`、`button-name`、`label`、`aria-allowed-attr` 均为 1。
 - `blocked:<需独立 axe CLI 环境>`：本机无 `axe` CLI；但 Lighthouse accessibility 分类即基于 axe-core 规则集并已 100，结论可覆盖「axe 无阻断」。
+- 该 JSON 为修复前同一视觉基线（端口 4322）采集的原始证据，按任务要求保留不变；`6fd7c21` 只改图表宽度测量与触控尺寸，不涉及 Lighthouse 的标题 / 语义 / 配色 / 资源加载结构，分类分数不受影响。
 
 ### 7.3 `blur(17px)` 多层辉光掉帧复核
 
 - 静态审计：动画只作用于 `background-position`（`.ct-band`）与 `opacity/transform`（倒计时 `::before`）；`filter: drop-shadow(0 0 17px)` 与 `filter: blur(17px)` 本身**不参与动画**，不逐帧重算滤镜。辉光源仅 §3 所列 2 处。
-- CDP `requestAnimationFrame` 采样 2 秒（1440×900、两处辉光动画同时运行）：约 120 帧，平均间隔 **16.67 ms**、最大 **16.8 ms**，`>32ms` 帧 **0**、`>50ms` 帧 **0**；Lighthouse TBT **0 ms**。
+- CDP `requestAnimationFrame` 采样 2 秒（修复后 375×812 与 1440×900、两处辉光动画同时运行）：375px 采到 **119 帧**，平均间隔 **16.67 ms**、最大 **16.8 ms**，`>32ms` 帧 **0**、`>50ms` 帧 **0**；Lighthouse TBT **0 ms**。
 - 说明：headless `--disable-gpu` 环境未见掉帧；真机 GPU 合成下的帧率仍属 `blocked:<需真机性能实测>`，交 S5。未改动主题动画。
 
 ## 8. 严格 CSP / 零内联 / 零外链
@@ -233,7 +244,7 @@ tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB �
 **已覆盖（静态 + 本地运行时）**
 
 - `npm run check:dist` 通过：构建 HTML 中 `<style>` / 无 `src` 的 `<script>` / `on*=` / `style=` / `http(s)://` 全部为 0；产物 JS 无 `fetch` 外链 / XHR / WebSocket / EventSource / sendBeacon / 动态 import 外链。
-- 本地 CDP `Network.requestWillBeSent` 全量请求：仅 9 条，全部同源 `http://127.0.0.1:4322/...`（页面、3 份 CSS、1 份 JS、3 份 `data/*.json`、`favicon.ico`），`externalRequests = []`。
+- 本地 CDP `Network.requestWillBeSent` 全量请求：仅 9 条，全部同源 `http://127.0.0.1:4355/...`（页面、3 份 CSS、1 份 JS、3 份 `data/*.json`、`favicon.ico`），`externalRequests = []`（修复后重测；修复前基于 4322 的同构结果一致）。
 - 运行时 `[style]` 属性 88 个：均由 vis-timeline / uPlot 通过 CSSOM（`element.style.*`）写入，非服务端 HTML 内联；CSP 不拦截脚本对 CSSOM 的写入。打包 JS 中无 `createElement('style')` / `insertRule` / `<style` 注入模式（即未回退 vis-timeline standalone 的运行时样式注入）。构建 HTML 的 `style=` 计数为 0。
 - 产物 CSS 无 `url()` 外链、无 `@import` 外链（check-dist 严格判定）。
 - 未发现 `unsafe-inline` / `unsafe-eval` 出现在产物中。
@@ -250,22 +261,23 @@ tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB �
 2. `blocked:<服务器数据，交 S7>` — `regions.json` 城市覆盖核对需服务器真实 `artists.json` / `status.json`；本地只有脱敏演示数据，未对真实城市分布下结论。
 3. `blocked:<需独立 axe CLI 环境>` — 独立 axe CLI 未安装；Lighthouse accessibility（axe-core 规则）100 已覆盖无阻断结论（§7.2）。
 4. `blocked:<需真机系统开关>` / `blocked:<需真机性能实测>` — 真机 iOS/Android reduced-motion 系统开关与 GPU 合成下帧率交 S5（§5 / §7.3）。
-5. **不通过项交主窗口**：375px 横向滚动（根因 `src/scripts/concert-tracker/charts.mjs`，§4）与触控目标 <44px（根因 `src/styles/concert-tracker/theme.css`，§4）。两处均超出 T5 声明可改路径，未擅自修改；T5 未改任何产品代码。
+5. **已闭环（原不通过项）**：375px 横向滚动与触控目标 <44px 已由主窗口归口修复并合并（`6fd7c21` / `6d5cc6e`），本轮修复后重测全部通过（§4）。T5 仍未改任何产品代码。
 6. 观察项（非失败）：375px 下倒计时文案「3 天后开票」会折成两行（「票」换行），但渐变非透明端保证整词可见，brief §0 的「标题整词可见」指 `h1`，实测通过。
 
 ## 10. 可复核命令清单
 
 ```text
 npm ci && npm run build && npm run check:dist && npm test
-npm run preview -- --port 4321 --host 127.0.0.1       # 4321 被占用时自动改 4322
+npm run preview -- --port 4355 --host 127.0.0.1       # 指定冷门端口，避开占用
 # 演示数据（脱敏）写入 dist/concert-tracker/data/{status,history,artists}.json，未跟踪、不提交
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375.png --width 375 --height 812 --touch --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-1440.png --width 1440 --height 900 --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-full.png --width 375 --height 812 --full-page --touch --public-demo --wait 2000
-node scripts/cdp-shot.mjs --url http://127.0.0.1:4322/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-reduced.png --width 375 --height 812 --reduced-motion --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375.png --width 375 --height 812 --touch --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-full.png --width 375 --height 812 --full-page --touch --public-demo --wait 2000
+node scripts/cdp-shot.mjs --url http://127.0.0.1:4355/concert-tracker/ --out docs/screenshots/concert-tracker/ct-375-reduced.png --width 375 --height 812 --reduced-motion --public-demo --wait 2000
+# 1440 两张未受影响可保留；如需重跑把 --url 换成 4355
+# Lighthouse JSON 为修复前 4322 采集的原始证据，按任务要求保留：
 CHROME_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
   ~/.npm/_npx/d948d6dfb71d6947/node_modules/.bin/lighthouse http://127.0.0.1:4322/concert-tracker/ \
   --only-categories=performance,accessibility --chrome-flags='--headless=new --disable-gpu' \
   --output=json --output-path=docs/screenshots/concert-tracker/ct-lighthouse-mobile.json
-git diff --exit-code c836157 -- src/pages/index.astro src/data/tools.ts src/layouts/BaseLayout.astro src/components src/styles/base-v2.css assets/css/base.css concert-tracker/   # A/B 未回退
+git diff --exit-code c836157 -- src/pages/index.astro src/data/tools.ts src/layouts/BaseLayout.astro src/components src/styles/base-v2.css assets/css/base.css concert-tracker/   # A/B 未回退（禁改区为空）
 ```

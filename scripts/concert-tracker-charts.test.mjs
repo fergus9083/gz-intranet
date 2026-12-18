@@ -1,5 +1,7 @@
 // T2 统计图表回归：结果集→setData 入参形状、空集、脏数据容错，
 // 以及「筛选变化只 setData、不 destroy / 不重建实例、initCharts 不订阅 window.CT」。
+// 本轮新增：uPlot 宽度取真实容器宽度（挂载后量）、回退按视口收敛不使用固定 480px，
+// 视口变化经 ResizeObserver 只 setSize、dispose 断开 observer。
 //
 // charts.mjs 顶部静态导入 uPlot CSS 与 esm build；node 无 DOM 也无 CSS 加载器，
 // 这里注册 ESM loader hook 把两者替换成最小桩，只验证数据层与实例生命周期。
@@ -17,9 +19,11 @@ class uPlot {
     this.data = data;
     this.host = host;
     this.setDataCalls = [];
+    this.sizeCalls = [];
     this.destroyCalls = 0;
   }
   setData(data, reset) { this.setDataCalls.push({ data, reset }); }
+  setSize(size) { this.sizeCalls.push(size); }
   destroy() { this.destroyCalls += 1; }
 }
 uPlot.paths = { bars: () => () => {} };
@@ -56,16 +60,27 @@ function items() {
   ];
 }
 
-function makeElement() {
+function makeElement(clientWidth = 343) {
   return {
     className: '',
     textContent: '',
     dataset: {},
-    clientWidth: 480,
+    clientWidth,
     children: [],
     append(...children) { this.children.push(...children); },
     remove() { this.removed = true; },
   };
+}
+
+class ResizeObserverStub {
+  constructor(callback) {
+    this.callback = callback;
+    this.disconnected = 0;
+    globalThis.__ctResizeObservers.push(this);
+  }
+  observe(target) { this.target = target; }
+  disconnect() { this.disconnected += 1; }
+  fire() { this.callback(); }
 }
 
 test('按月场次：x 为类别下标，y 为计数', () => {
@@ -118,11 +133,13 @@ test('脏数据容错：非数字月份 / 缺日期跳过，地区缺失归其�
   assert.equal(JSON.stringify(dirty), snapshot);
 });
 
-test('单一路径：initCharts 不订阅 window.CT，每个筛选周期每图只 setData 一次且不重建实例', () => {
+test('单一路径 + 响应式：宽度取容器实测值，视口变化只 setSize 不重建，update 只 setData，dispose 断开 observer', () => {
   globalThis.__ctUplotInstances = [];
+  globalThis.__ctResizeObservers = [];
   let subscribeCalls = 0;
-  globalThis.document = { createElement: makeElement };
+  globalThis.document = { createElement: () => makeElement() };
   globalThis.window = {
+    innerWidth: 375,
     CT: {
       getFiltered: () => items(),
       subscribe() {
@@ -131,6 +148,7 @@ test('单一路径：initCharts 不订阅 window.CT，每个筛选周期每图�
       },
     },
   };
+  globalThis.ResizeObserver = ResizeObserverStub;
 
   const container = makeElement();
   try {
@@ -138,14 +156,39 @@ test('单一路径：initCharts 不订阅 window.CT，每个筛选周期每图�
     const created = globalThis.__ctUplotInstances.slice();
     assert.equal(subscribeCalls, 0);
     assert.equal(created.length, 2);
+    // 宽度 = 挂载后的真实容器宽度，不是固定 480px。
+    assert.deepEqual(created.map((chart) => chart.opts.width), [343, 343]);
+    assert.ok(created.every((chart) => chart.opts.width <= 375));
+    assert.deepEqual(created.map((chart) => chart.sizeCalls.length), [0, 0]);
     assert.deepEqual(created.map((chart) => chart.setDataCalls.length), [1, 1]);
     const grid = container.children[0];
     assert.equal(grid.className, 'ct-charts-grid');
 
-    // 一个筛选周期 = 页面调用一次 updateCharts；每图恰好一次 setData。
+    // 先挂载再创建：grid 已在 container 内，uPlot host 也在 figure 内。
+    assert.equal(grid.children.length, 2);
+    const hosts = grid.children.map((figure) => figure.children[1]);
+    assert.equal(hosts[0].className, 'ct-chart-canvas');
+
+    // ResizeObserver 监听容器，视口变化只对每张图 setSize 一次，不重建实例。
+    const observer = globalThis.__ctResizeObservers[0];
+    assert.equal(globalThis.__ctResizeObservers.length, 1);
+    assert.equal(observer.target, container);
+    for (const host of hosts) host.clientWidth = 309;
+    observer.fire();
+    assert.equal(globalThis.__ctUplotInstances.length, 2);
+    assert.deepEqual(created.map((chart) => chart.sizeCalls.at(-1)), [
+      { width: 309, height: 240 },
+      { width: 309, height: 240 },
+    ]);
+    // 同宽度重复触发不再 setSize（避免 ResizeObserver 反馈环）。
+    observer.fire();
+    assert.deepEqual(created.map((chart) => chart.sizeCalls.length), [1, 1]);
+
+    // 一个筛选周期 = 页面调用一次 updateCharts；每图恰好一次 setData，不 setSize。
     updateCharts([items()[0]]);
     assert.equal(globalThis.__ctUplotInstances.length, 2);
     assert.deepEqual(created.map((chart) => chart.setDataCalls.length), [2, 2]);
+    assert.deepEqual(created.map((chart) => chart.sizeCalls.length), [1, 1]);
     assert.deepEqual(created[0].setDataCalls.at(-1).data, [[0], [1]]);
     assert.deepEqual(created[1].setDataCalls.at(-1).data, [[0], [1]]);
     assert.deepEqual(created.map((chart) => chart.destroyCalls), [0, 0]);
@@ -168,12 +211,41 @@ test('单一路径：initCharts 不订阅 window.CT，每个筛选周期每图�
     disposeCharts();
     assert.deepEqual(created.map((chart) => chart.destroyCalls), [1, 1]);
     assert.equal(grid.removed, true);
+    assert.equal(observer.disconnected, 1);
     disposeCharts();
     assert.deepEqual(created.map((chart) => chart.destroyCalls), [1, 1]);
+    assert.equal(observer.disconnected, 1);
   } finally {
     delete globalThis.document;
     delete globalThis.window;
+    delete globalThis.ResizeObserver;
     delete globalThis.__ctUplotInstances;
+    delete globalThis.__ctResizeObservers;
+  }
+});
+
+test('量不到宽度时回退按视口收敛，绝不使用固定 480px', () => {
+  globalThis.__ctUplotInstances = [];
+  globalThis.__ctResizeObservers = [];
+  globalThis.document = { createElement: () => makeElement(0) };
+  globalThis.window = { innerWidth: 375, CT: { getFiltered: () => [] } };
+  globalThis.ResizeObserver = ResizeObserverStub;
+
+  const container = makeElement(0);
+  try {
+    initCharts(container);
+    const created = globalThis.__ctUplotInstances.slice();
+    assert.equal(created.length, 2);
+    assert.deepEqual(created.map((chart) => chart.opts.width), [311, 311]);
+    assert.ok(created.every((chart) => chart.opts.width <= 375));
+    assert.ok(created.every((chart) => chart.opts.width !== 480));
+    disposeCharts();
+  } finally {
+    delete globalThis.document;
+    delete globalThis.window;
+    delete globalThis.ResizeObserver;
+    delete globalThis.__ctUplotInstances;
+    delete globalThis.__ctResizeObservers;
   }
 });
 

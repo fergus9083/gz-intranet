@@ -14,6 +14,18 @@ import uPlot from 'uplot/dist/uPlot.esm.js';
 
 const FALLBACK_REGION = '其他';
 const MONTH_RE = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+const CHART_HEIGHT = 240;
+
+/*
+ * uPlot 宽度：优先用真实容器宽度（挂载后再量），回退按视口收敛并留保守边距，
+ * 绝不使用固定 480px——那会在 375px 视口溢出内容区造成横向滚动。
+ */
+function chartWidth(host, container) {
+  const measured = host?.clientWidth || container?.clientWidth || 0;
+  if (measured > 0) return measured;
+  const viewport = Number(globalThis.window?.innerWidth) || 0;
+  return viewport > 0 ? Math.max(1, viewport - 64) : 280;
+}
 
 // 两张图共用的最终 setData 入参构造：x 为类别下标，y 为计数。
 // 空结果集返回空数组，uPlot 以 null 范围渲染空图，不抛错。
@@ -71,11 +83,11 @@ function node(tag, className, text) {
  * 创建单个 uPlot 实例。x 用数字下标 + time:false，轴标签由 holder.labels
  * 提供；这样筛选后类别数变化时，只更新 holder 与 setData，实例保持不变。
  */
-function createChart(host, def) {
+function createChart(host, def, width) {
   const holder = { labels: [] };
   const uplot = new uPlot({
-    width: Math.max(320, host.clientWidth || 480),
-    height: 240,
+    width,
+    height: CHART_HEIGHT,
     padding: [12, 12, 0, 0],
     scales: {
       x: {
@@ -113,11 +125,12 @@ function createChart(host, def) {
     legend: { show: false },
     cursor: { drag: { x: false, y: false, setScale: false }, points: { show: false } },
   }, [[], []], host);
-  return { def, holder, uplot };
+  return { def, holder, uplot, host, width };
 }
 
 let charts = null;
 let grid = null;
+let resizeObserver = null;
 
 function apply(filtered) {
   if (!charts) return;
@@ -132,16 +145,34 @@ function apply(filtered) {
 export function initCharts(container) {
   if (!container || charts) return;
   grid = node('div', 'ct-charts-grid');
-  charts = CHART_DEFS.map((def) => {
+  const pending = CHART_DEFS.map((def) => {
     const figure = node('figure', 'ct-chart');
     figure.dataset.ctChart = def.id;
     figure.append(node('figcaption', 'ct-chart-title', def.title));
     const host = node('div', 'ct-chart-canvas');
     figure.append(host);
     grid.append(figure);
-    return createChart(host, def);
+    return { def, host };
   });
+  // 先把 grid 挂入 #ct-charts：:empty 伪类失效、容器可量宽，再创建 uPlot。
   container.append(grid);
+
+  const width = chartWidth(pending[0].host, container);
+  charts = pending.map(({ def, host }) => createChart(host, def, width));
+
+  // 视口变化时只 setSize，不重建实例；disposeCharts 负责断开。
+  if (typeof ResizeObserver === 'function') {
+    resizeObserver = new ResizeObserver(() => {
+      for (const chart of charts ?? []) {
+        const next = chartWidth(chart.host, container);
+        if (next > 0 && next !== chart.width) {
+          chart.width = next;
+          chart.uplot.setSize({ width: next, height: CHART_HEIGHT });
+        }
+      }
+    });
+    resizeObserver.observe(container);
+  }
 
   const CT = globalThis.window?.CT;
   apply(CT && typeof CT.getFiltered === 'function' ? CT.getFiltered() : []);
@@ -153,6 +184,8 @@ export function updateCharts(filtered) {
 
 export function disposeCharts() {
   if (!charts) return;
+  resizeObserver?.disconnect();
+  resizeObserver = null;
   for (const chart of charts) chart.uplot.destroy();
   grid?.remove();
   grid = null;

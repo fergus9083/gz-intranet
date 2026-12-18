@@ -5,7 +5,7 @@
 - 日期：2026-12-18
 - 验收对象：`src/pages/concert-tracker.astro` 渲染的本子页
 - 视觉唯一依据：`design-session/brief-concert-tracker.md` §0 / §8（用户 2026-12-18 拍板 **C 深空炽光**；A 星轨流光 / B 冷银克制已否决，不得回退；入口页仍用 `design-session/brief.md` 的 B 精密光栅）
-- 结论（最终复核）：**C 视觉、响应式、触控、辉光作用域、标题整词、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁全部通过。** 此前 §4 两处 375px 实测失败已由主窗口归口修复并合并（`6fd7c21`，merge `6d5cc6e`），本轮按修复后构建重测并覆盖截图。仅以下四项记 `blocked:` 交 S5/S7：严格 CSP 响应头 / DevTools 部署后实测、服务器真实数据下 `regions.json` 城市覆盖、独立 axe CLI 环境、真机系统开关与 GPU 帧率。
+- 结论（最终复核）：**C 视觉、响应式、触控、辉光作用域、标题整词、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁全部通过。** 此前 §4 两处 375px 实测失败已由主窗口归口修复并合并（`6fd7c21`，merge `6d5cc6e`），本轮按修复后构建重测并覆盖截图。严格 CSP 响应头与 `regions.json` 城市覆盖已由 S7（2026-12-18）收口，见 §8/§9；仍记 `blocked:` 的为独立 axe CLI 环境、真机系统开关与 GPU 帧率（交 S9）。
 
 > 本报告与全部截图只使用脱敏演示数据（示例域名 `example.test`、虚构艺人名、公开城市名）。真实 `status/history/artists.json` 在服务器且被 `.gitignore` 排除，仓库内没有；演示 JSON 写在未跟踪且被忽略的 `dist/concert-tracker/data/`，不入库。报告与截图不含真实私有 IP / 主机名 / 账号 / 路径 / token。
 
@@ -29,8 +29,8 @@
 | reduced-motion 开关走查 | 通过（CDP）/ `blocked:<需真机系统开关>` | §5，`animation:none`、定格值、档位属性、截图 |
 | 正文 / muted 对比 ≥4.5:1 | 通过 | §6，正文 18.41、muted 8.42（背景）/ 7.97（面板） |
 | `blur(17px)` 多层辉光掉帧复核 | 通过（本环境） | §7，2 秒 rAF：均 16.67ms、最大 16.8ms、>32ms 帧 0；Lighthouse TBT 0ms |
-| 严格 CSP 响应头 / DevTools 无内联无外网 | `blocked:<需部署，交 S5/S7>` | §8，静态门禁 + 本地 CDP 网络已覆盖，响应头须新侧切换后实测 |
-| `regions.json` 城市覆盖核对 | `blocked:<服务器数据，交 S7>` | §9，本地无真实 `artists/status.json` |
+| 严格 CSP 响应头 / DevTools 无内联无外网 | 响应头：已闭环（S7，2026-12-18）；DevTools 复测：`blocked:<交 S9>` | §8，响应头实测严格、无 unsafe-inline；仅 go-quota 历史豁免 |
+| `regions.json` 城市覆盖核对 | 已核对（S7，2026-12-18） | §9，29 城、3 命中、26 fallback；海外/中山/江门交 S9 复盘 |
 
 ## 1. 环境与构建
 
@@ -249,16 +249,16 @@ tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB �
 - 产物 CSS 无 `url()` 外链、无 `@import` 外链（check-dist 严格判定）。
 - 未发现 `unsafe-inline` / `unsafe-eval` 出现在产物中。
 
-**`blocked:<需部署，交 S5/S7>`：严格 CSP 响应头 + DevTools 实测**
+**严格 CSP 响应头 + DevTools 实测（S7 已收口，2026-12-18）**
 
-- 响应头 `Content-Security-Policy` 是否严格（`style-src 'self'`、无 `unsafe-inline`/`unsafe-eval`、无外部主机）只能在**新侧 `/var/www/base` + 配置切换后**实测。
-- 现状提示：`deploy/nginx/intranet-nav.conf` 仍把旧路径 `/concert-tracker/` 映射到 `style-src 'unsafe-inline'` 豁免（第 24 行附近），而新侧 default 策略为严格。新页必须在切换后确认继承严格策略、无豁免。S5/S7 复核命令见 `deploy/nginx/csp-report-only.md`。
-- 本轮只用 `check:dist` 静态门禁作替代证据，不冒充部署后响应头实测。
+- 响应头 `Content-Security-Policy` 已于 2026-12-18 在新侧产物上线并切换配置后实测：`/concert-tracker/` 为 `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'`，无 `unsafe-inline` / `unsafe-eval`、无外部主机；全站仅 `/go-quota/` 保留历史 `style-src 'unsafe-inline'` 豁免。证据见 S7 部署记录与 wizard 日志（run 记录，不随公开仓库发布）。
+- 本报告保留部署前的 `check:dist` 静态证据作为当时基线；部署后的响应头以 S7 实测为准。旧 `map $uri $csp` 中 `/concert-tracker/` 的 `unsafe-inline` 例外行已删除（ADR 0007），配置源与现网一致。
+- DevTools Network「无内联 / 无外网请求」仍为本地 CDP 结论；部署后未单独复跑该 DevTools 检查，交 S9 按需复核。
 
 ## 9. 未决 / 移交项
 
-1. `blocked:<需部署，交 S5/S7>` — 严格 CSP 响应头、DevTools Network 无内联 / 无外网请求的部署后实测（§8）。
-2. `blocked:<服务器数据，交 S7>` — `regions.json` 城市覆盖核对需服务器真实 `artists.json` / `status.json`；本地只有脱敏演示数据，未对真实城市分布下结论。
+1. **已闭环（S7，2026-12-18）**：严格 CSP 响应头已部署后实测通过（§8）；DevTools Network 无内联 / 无外网请求仍为本地 CDP 结论，部署后未单独复测，交 S9 按需复核。
+2. **已核对（S7，2026-12-18）**：服务器真实数据 29 城，3 命中、26 走 fallback `其他`；海外与中山/江门未列入 `regions.json` 属既有设计，交 S9 复盘必议（连续多阶段无变化项）。
 3. `blocked:<需独立 axe CLI 环境>` — 独立 axe CLI 未安装；Lighthouse accessibility（axe-core 规则）100 已覆盖无阻断结论（§7.2）。
 4. `blocked:<需真机系统开关>` / `blocked:<需真机性能实测>` — 真机 iOS/Android reduced-motion 系统开关与 GPU 合成下帧率交 S5（§5 / §7.3）。
 5. **已闭环（原不通过项）**：375px 横向滚动与触控目标 <44px 已由主窗口归口修复并合并（`6fd7c21` / `6d5cc6e`），本轮修复后重测全部通过（§4）。T5 仍未改任何产品代码。

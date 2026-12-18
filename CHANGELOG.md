@@ -6,6 +6,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
+## [Unreleased]
+
+### Added / 新增
+- Concert tracker subpage at `/concert-tracker/`: a dual-track show timeline, statistics and countdown on one page. It reads only local JSON files and uses a scoped deep-space glow theme (C). 演唱会行程页 `/concert-tracker/`：双轨演出时间轴、统计与倒计时同页呈现；只读本地 JSON，使用作用域内的深空炽光（C）主题。
+
+### Changed / 变更
+- The concert tracker path now serves strict CSP with no `unsafe-inline` exception; its legacy exception was removed. `/go-quota/` keeps its documented style exception. 演唱会行程页路径改为严格 CSP、无 `unsafe-inline` 豁免，已删除历史例外；`/go-quota/` 保留既有 style 豁免。
+
+### Fixed / 修复
+- README and the operations runbook now match the three-page build and the verified command outputs (`npm test` 61/61, `check:dist` 13 files). README 与运维手册已与三页面构建及实测命令输出对齐（`npm test` 61/61、`check:dist` 13 个文件）。
+- Stale docs claiming `/concert-tracker/` still had an `unsafe-inline` exemption were corrected to match the live config. 已纠正仍称 `/concert-tracker/` 带 `unsafe-inline` 豁免的陈旧文档，使其与现网配置一致。
+
 ## [0.3.0] - 2026-12-18
 
 ### Added / 新增

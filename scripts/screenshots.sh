@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 重新生成入口页与密码生成器子页的视觉验收截图（B 精密光栅 + 子页 A 青柠微差）。
+# 重新生成入口页、密码生成器子页与演唱会行程页的视觉验收截图（B 精密光栅 + 子页 A 青柠微差 + CT C 深空炽光）。
 # 依赖：已 npm ci；本机有 Chrome（macOS 默认路径，其他平台用 CHROME=... 覆盖）。
 # 指针特效 / reduced-motion / 触屏证据由 scripts/cdp-shot.mjs 的 CDP 模拟生成。
 # 页面使用脱敏演示数据（例如 example.site / 常用账号）；截图不含真实账号、路径或调试信息。
@@ -11,6 +11,7 @@ CHROME=${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}
 export CHROME
 URL="http://127.0.0.1:$PORT/"
 PGURL="${URL}password-generator/"
+CTURL="${URL}concert-tracker/"
 
 if [ ! -x "$CHROME" ] && ! command -v google-chrome >/dev/null 2>&1; then
   echo "找不到 Chrome：$CHROME（用 CHROME=/path/to/chrome 指定）" >&2
@@ -65,4 +66,12 @@ shot --url "$PGURL" --width 1440 --height 900 --out docs/screenshots/pg-1440.png
 shot --url "$PGURL" --width 1440 --height 900 --reduced-motion --out docs/screenshots/pg-1440-reduced.png
 shot --url "$PGURL" --width 375  --height 812 --touch --out docs/screenshots/pg-375-touch.png
 
-echo "已更新 docs/screenshots/entry-*.png 与 docs/screenshots/pg-*.png"
+# 演唱会行程页子页：C 深空炽光（脱敏演示数据，虚构艺人 / 示例域名），桌面 + 375 + reduced-motion。
+mkdir -p docs/screenshots/concert-tracker
+shot --url "$CTURL" --width 1440 --height 900 --wait 2000 --out docs/screenshots/concert-tracker/ct-1440.png
+shot --url "$CTURL" --width 1440 --height 900 --reduced-motion --wait 2000 --out docs/screenshots/concert-tracker/ct-1440-reduced.png
+shot --url "$CTURL" --width 375  --height 812 --touch --wait 2000 --out docs/screenshots/concert-tracker/ct-375.png
+shot --url "$CTURL" --width 375  --height 812 --full-page --touch --wait 2000 --out docs/screenshots/concert-tracker/ct-375-full.png
+shot --url "$CTURL" --width 375  --height 812 --reduced-motion --wait 2000 --out docs/screenshots/concert-tracker/ct-375-reduced.png
+
+echo "已更新 docs/screenshots/entry-*.png、docs/screenshots/pg-*.png 与 docs/screenshots/concert-tracker/ct-*.png"

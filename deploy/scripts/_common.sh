@@ -48,7 +48,7 @@ dir_is_empty() { ! dir_has_entries "$1"; }
 # 按 POSIX 语义逐段解析：符号链接先展开，再处理 ..，所以 `link/..` 与字面父目录一致；
 # 不存在的尾段按字面归一（只做 . / .. / 重复斜杠折叠）。
 canonical_path() {
-  local p=$1 resolved= rest comp candidate target hops=0
+  local p=$1 resolved='' rest comp candidate target hops=0
   case "$p" in
   /*) rest=${p#/} ;;
   *)
@@ -223,25 +223,42 @@ LOCK_DIR=
 LOCK_HELD=0
 
 acquire_lock() {
-  local lock_dir=$1 pid= waited=0 stale= got=
+  local lock_dir=$1 pid='' waited=0 stale='' got='' tmp
   mkdir -p "${lock_dir%/*}"
-  while ! mkdir "$lock_dir" 2>/dev/null; do
-    pid=$(cat "$lock_dir/pid" 2>/dev/null || true)
-    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-      # 失效锁：用 mv 原子抢占，只有抢到的人能清理；抢到后再核对 pid，
-      # 防止把「刚好在这期间新建的锁」当失效锁删掉。
-      stale="${lock_dir}.stale.$$"
-      if mv "$lock_dir" "$stale" 2>/dev/null; then
-        got=$(cat "$stale/pid" 2>/dev/null || true)
-        if [ "$got" = "$pid" ]; then
-          log "清理失效锁：${lock_dir}（持有者 pid $pid 已不在）"
-          rm -rf "$stale"
-          continue
-        fi
-        if [ ! -e "$lock_dir" ] && [ ! -L "$lock_dir" ]; then
-          mv "$stale" "$lock_dir" 2>/dev/null || log "警告：无法放回锁 ${stale}，请人工清理"
-        else
-          log "警告：失效锁抢占撞上新锁，保留 ${stale} 待人工清理"
+  # 单一循环同时覆盖「等待占用锁」与「pid 落地失败后重新排队」两条重试路径；
+  # 两者共用 waited 超时计数，既保证失败后真正从抢锁重新开始，又避免无限忙等。
+  while :; do
+    if mkdir "$lock_dir" 2>/dev/null; then
+      # pid 与锁原子落地：先写临时文件再 mv，消除「锁目录已建、pid 仍为空」窗口。
+      # 若期间锁被移走/抢占导致写入或校验失败，撤回自己的空锁并重新排队，
+      # 不带着半状态继续部署（并发首跑偶发非 0 退出的竞态窗口）。
+      pid=''
+      tmp="$lock_dir/pid.$$.tmp"
+      if printf '%s\n' "$$" >"$tmp" 2>/dev/null &&
+         mv "$tmp" "$lock_dir/pid" 2>/dev/null &&
+         [ "$(cat "$lock_dir/pid" 2>/dev/null || true)" = "$$" ]; then
+        break
+      fi
+      rm -f "$tmp" 2>/dev/null || true
+      rmdir "$lock_dir" 2>/dev/null || true
+    else
+      pid=$(cat "$lock_dir/pid" 2>/dev/null || true)
+      if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+        # 失效锁：用 mv 原子抢占，只有抢到的人能清理；抢到后再核对 pid，
+        # 防止把「刚好在这期间新建的锁」当失效锁删掉。
+        stale="${lock_dir}.stale.$$"
+        if mv "$lock_dir" "$stale" 2>/dev/null; then
+          got=$(cat "$stale/pid" 2>/dev/null || true)
+          if [ "$got" = "$pid" ]; then
+            log "清理失效锁：${lock_dir}（持有者 pid $pid 已不在）"
+            rm -rf "$stale"
+            continue
+          fi
+          if [ ! -e "$lock_dir" ] && [ ! -L "$lock_dir" ]; then
+            mv "$stale" "$lock_dir" 2>/dev/null || log "警告：无法放回锁 ${stale}，请人工清理"
+          else
+            log "警告：失效锁抢占撞上新锁，保留 ${stale} 待人工清理"
+          fi
         fi
       fi
     fi
@@ -251,7 +268,6 @@ acquire_lock() {
     fi
     sleep 0.2 2>/dev/null || sleep 1
   done
-  printf '%s\n' "$$" >"$lock_dir/pid"
   LOCK_DIR=$lock_dir
   LOCK_HELD=1
   trap 'release_lock' EXIT
@@ -259,7 +275,10 @@ acquire_lock() {
 
 release_lock() {
   if [ "$LOCK_HELD" = 1 ] && [ -n "$LOCK_DIR" ]; then
-    rm -rf "$LOCK_DIR"
+    # 只在锁仍属于自己时释放：若期间被失效锁逻辑移动/重建，绝不删别人的锁。
+    if [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$$" ]; then
+      rm -rf "$LOCK_DIR"
+    fi
     LOCK_HELD=0
   fi
 }

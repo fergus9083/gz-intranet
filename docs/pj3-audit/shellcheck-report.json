@@ -1,0 +1,1 @@
+[{"file":"deploy/scripts/_common.sh","line":263,"endLine":263,"column":5,"endColumn":13,"level":"error","code":2104,"message":"In functions, use return instead of continue.","fix":null}]

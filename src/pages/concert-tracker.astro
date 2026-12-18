@@ -25,8 +25,8 @@ import '../styles/concert-tracker/theme.css';
         </select>
       </label>
       <label>
-        地区
-        <select id="ct-region" aria-label="按地区筛选">
+        城市
+        <select id="ct-region" aria-label="按城市筛选">
           <option value="">全部</option>
         </select>
       </label>
@@ -83,6 +83,7 @@ import '../styles/concert-tracker/theme.css';
   const byId = (id) => document.getElementById(id);
   const state = {
     month: '',
+    // region 是派生字段，现等于 city 原值（PJ1 方案 C）：下拉值即城市名。
     region: '',
     query: '',
     view: 'cards',
@@ -249,16 +250,17 @@ import '../styles/concert-tracker/theme.css';
 
   function fillFilters(all) {
     const months = [...new Set(all.map((item) => item.month).filter(Boolean))].sort();
-    const regions = [...new Set(all.map((item) => item.region).filter(Boolean))].sort();
+    // 城市下拉直接取 city 原值：adapter 的 region 现等于城市名，不再是大区桶。
+    const cities = [...new Set(all.map((item) => item.region).filter(Boolean))].sort();
     state.month = replaceOptions(byId('ct-month'), months);
-    state.region = replaceOptions(byId('ct-region'), regions);
+    state.region = replaceOptions(byId('ct-region'), cities);
   }
 
   function applyFilters() {
     const conditions = { month: state.month, region: state.region, query: state.query };
     state.filtered = filterItems(state.items, conditions);
     renderCards(state.filtered);
-    // 未披露是独立列表：没有月份，但仍受地区与搜索约束。
+    // 未披露是独立列表：没有月份，但仍受城市（原值）与搜索约束。
     renderUndisclosed(filterItems(state.undisclosed, { ...conditions, month: '' }));
     renderCountdown(state.filtered);
     timeline.setItems(state.filtered);

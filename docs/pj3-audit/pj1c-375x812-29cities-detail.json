@@ -1,0 +1,782 @@
+{
+  "viewport": 375,
+  "documentScrollWidth": 375,
+  "overflow": [
+    {
+      "sel": "div.vis-current-time",
+      "left": -17.9,
+      "right": -16.9,
+      "ariaHidden": null,
+      "pointerEvents": "none",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-background.vis-vertical",
+          "overflowX": "hidden",
+          "clientWidth": 283,
+          "scrollWidth": 283,
+          "rectRight": 349
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 274.4,
+      "right": 382.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 278.4,
+      "right": 382.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 279.5,
+      "right": 387.3,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 283.5,
+      "right": 387.3,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 284.7,
+      "right": 394.6,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 288.7,
+      "right": 394.6,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 289.8,
+      "right": 397.1,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 293.8,
+      "right": 397.1,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 295,
+      "right": 404.5,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 299,
+      "right": 404.5,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 300.1,
+      "right": 410,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 304.1,
+      "right": 410,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 305.3,
+      "right": 415.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 309.3,
+      "right": 415.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 310.4,
+      "right": 420.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 314.4,
+      "right": 420.2,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 315.6,
+      "right": 425.6,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 319.6,
+      "right": 425.6,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 320.7,
+      "right": 429.7,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 324.7,
+      "right": 429.7,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 325.9,
+      "right": 435.9,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 329.9,
+      "right": 435.9,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 331,
+      "right": 441,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 335,
+      "right": 441,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 375,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.ct-stars",
+      "left": -17.1,
+      "right": 392.1,
+      "ariaHidden": "true",
+      "pointerEvents": "none",
+      "clippingAncestors": [
+        {
+          "el": "div.ct-tl-decor",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 375,
+          "rectRight": 358
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    }
+  ],
+  "links": [],
+  "url": "http://127.0.0.1:4360/concert-tracker/",
+  "timestamp": "2026-12-18T05:44:29.355Z"
+}

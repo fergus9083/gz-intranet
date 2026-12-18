@@ -1,0 +1,231 @@
+{
+  "innerWidth": 375,
+  "clientWidth": 375,
+  "deScrollWidth": 375,
+  "bodyScrollWidth": 375,
+  "docOverflowPx": 0,
+  "overflowOutsideCharts": [
+    {
+      "sel": "div.vis-current-time",
+      "left": -17.9,
+      "right": -16.9,
+      "width": 1
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 274.4,
+      "right": 382.2,
+      "width": 107.8
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 278.4,
+      "right": 382.2,
+      "width": 103.8
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 279.5,
+      "right": 387.3,
+      "width": 107.8
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 283.5,
+      "right": 387.3,
+      "width": 103.8
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 284.7,
+      "right": 394.6,
+      "width": 109.9
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 288.7,
+      "right": 394.6,
+      "width": 105.9
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 289.8,
+      "right": 397.1,
+      "width": 107.3
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 293.8,
+      "right": 397.1,
+      "width": 103.3
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 295,
+      "right": 404.5,
+      "width": 109.5
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 299,
+      "right": 404.5,
+      "width": 105.5
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 300.1,
+      "right": 410,
+      "width": 109.9
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 304.1,
+      "right": 410,
+      "width": 105.9
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 305.3,
+      "right": 415.2,
+      "width": 109.9
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 309.3,
+      "right": 415.2,
+      "width": 105.9
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 310.4,
+      "right": 420.2,
+      "width": 109.7
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 314.4,
+      "right": 420.2,
+      "width": 105.7
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 315.6,
+      "right": 425.6,
+      "width": 110
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 319.6,
+      "right": 425.6,
+      "width": 106
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 320.7,
+      "right": 429.7,
+      "width": 109
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 324.7,
+      "right": 429.7,
+      "width": 105
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 325.9,
+      "right": 435.9,
+      "width": 110.1
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 329.9,
+      "right": 435.9,
+      "width": 106.1
+    },
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 331,
+      "right": 441,
+      "width": 110
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 335,
+      "right": 441,
+      "width": 106
+    },
+    {
+      "sel": "div.ct-stars",
+      "left": -17.1,
+      "right": 392.1,
+      "width": 409.2
+    }
+  ],
+  "touchTargets": [
+    {
+      "sel": "select#ct-month[aria-label=按月份筛选]",
+      "hidden": false,
+      "width": 150,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "select#ct-region[aria-label=按城市筛选]",
+      "hidden": false,
+      "width": 150,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "input#ct-query[type=search]",
+      "hidden": false,
+      "width": 172,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "button[data-view=cards][type=button]",
+      "hidden": false,
+      "width": 55.1,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "button[data-view=list][type=button]",
+      "hidden": false,
+      "width": 55.1,
+      "height": 44,
+      "pass": true
+    }
+  ],
+  "charts": [
+    {
+      "figure": "month",
+      "title": "按月场次",
+      "clientWidth": 229,
+      "scrollWidth": 229,
+      "overflowX": "auto",
+      "internalScroll": false
+    },
+    {
+      "figure": "region",
+      "title": "按城市分布",
+      "clientWidth": 229,
+      "scrollWidth": 1044,
+      "overflowX": "auto",
+      "internalScroll": true
+    }
+  ],
+  "lastUpdate": "最后更新：2026-12-18 09:00",
+  "cards": 29,
+  "chartCount": 2,
+  "viewportOverride": {
+    "width": 375,
+    "height": 812,
+    "mobile": true,
+    "touch": true
+  },
+  "url": "http://127.0.0.1:4360/concert-tracker/",
+  "timestamp": "2026-12-18T05:44:04.439Z"
+}

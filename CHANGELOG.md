@@ -6,6 +6,24 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 Version numbers are confirmed at release time (S9).
 版本号在发布时（S9）确认。
 
+## [0.5.0] - 2026-12-18
+
+### Changed / 变更
+- Concert tracker grouping is now **by raw city value** (PJ1 product decision, option C, superseding the recommended mapping option B): `adapter.regionOf` returns `city` as-is, so the server's 29 cities form 29 buckets and no `其他` fallback bucket remains for known cities. The filter label reads 「城市」 and its options are city values; `regions.json` is kept in the repo but is no longer the grouping source. 演唱会行程页「地区分组」改为**按城市原值分组**（PJ1 产品决策方案 C，覆盖推荐的补全映射方案 B）：`adapter.regionOf` 返回 `city` 原值，29 城各成一桶、已知城市不再落「其他」；筛选文案改为「城市」、下拉为城市原值；`regions.json` 保留但不再作为分组依据。
+- The statistics chart 「按地区分布」 is now 「按城市分布」. At 375px the city canvas expands to a 36px-per-bucket minimum (29 buckets = 1044px) and scrolls **inside the chart container** via `.ct-chart-canvas { overflow-x: auto }`, so document-level horizontal scrolling is unchanged; the month chart keeps its container width and instances are never rebuilt. 「按地区分布」图改为「按城市分布」；375px 下城市图画布按每桶最小 36px 展开（29 桶 = 1044px），溢出只在图表容器内滚动，不产生文档级横向滚动；月图宽度不变、不重建实例。
+
+### Rationale / 原因
+- `regions.json` mapped only 3 of the 29 server cities; the other 26 collapsed into `其他`, making the region view useless. Raw city values remove the guesswork and the static mapping dependency. Reason recorded in `docs/visual-verification-concert-tracker.md` §0.1. `regions.json` 仅命中 29 城中的 3 城、26 城落「其他」，地区视图形同虚设；按城市原值不再猜值、也不再依赖静态映射，理由见验收报告 §0.1。
+
+### Fixed / 修复
+- Chart scroll containers are keyboard-reachable: both `.ct-chart-canvas` hosts now carry `tabindex="0"`, `role="region"` and a titled Chinese `aria-label` explaining arrow-key / touch scrolling; `theme.css` adds a `:focus-visible` accent ring. Fixes axe `scrollable-region-focusable` (WCAG 2.1 A, serious) at 29-city scale. 图表滚动容器键盘可达：两图 `.ct-chart-canvas` 统一加 `tabindex="0"`、`role="region"` 与带标题的中文 `aria-label`（说明方向键 / 触摸滚动），`theme.css` 补 `:focus-visible` 焦点环；修复 29 城规模下 axe `scrollable-region-focusable`（WCAG 2.1 A，serious）违规。
+- Deploy locking is race-free: the lock's pid is now written to a temp file and `mv`-ed into place atomically before the lock is visible; `release_lock` only removes a lock still owned by the calling process; a single retry loop covers both contention and stale-lock takeover. Removes the intermittent non-zero exit of concurrent deploy sandbox runs (CI run `50227954221`, TOCTOU race). 部署加锁消除竞态：pid 先写临时文件再原子 `mv` 落入锁目录，`release_lock` 只删仍属于本进程的锁，单一重试循环统一覆盖占用与失效锁抢占；修复并发部署沙箱偶发非 0 退出（CI run `50227954221`，TOCTOU 竞态）。
+- shellcheck 0.10.0 now reports 0 findings across all 8 shell scripts (the SC2104 `continue`-in-function error and earlier SC1007/SC2016 findings are resolved). shellcheck 0.10.0 对 8 个脚本复扫 0 findings（SC2104 函数内 `continue` 与既有 SC1007/SC2016 均已修复）。
+
+### Verification / 验证
+- `npm ci && npm run build && npm run check:dist && npm test` all green — 64/64 tests, `check:dist` core gzip **157.8KB ≤ 200KB**, 29-city assertion confirms no `其他` bucket; `bash -n` clean on all scripts, `sandbox-test.sh` 123/123 assertions, shellcheck 0.10.0 0 findings on 8 scripts. Published as v0.5.0 on 2026-12-18; the v0.4.0 tag is unchanged. 四项全绿（64/64 测试、核心 gzip 157.8KB ≤ 200KB、29 城无「其他」桶断言）；脚本 `bash -n` 通过、sandbox-test 123/123、shellcheck 8 脚本 0 findings。v0.5.0 于 2026-12-18 发布，v0.4.0 tag 不变。
+- axe-core 4.10.3 re-scan of the rebuilt dist with 29-city stress data: **0 violations** for `wcag2a,wcag2aa,wcag21a,wcag21aa`; evidence in temp dir (not committed). axe-core 4.10.3 对重建产物 + 29 城压力数据重扫 WCAG 2.1 A/AA：**0 violations**；证据在临时目录、不入库。
+
 ## [0.4.0] - 2026-12-18
 
 ### Added / 新增

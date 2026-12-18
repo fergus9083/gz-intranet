@@ -318,6 +318,20 @@ html:has(.ct-page) body::before {
   fill: var(--muted);
 }
 
+/* PJ1 方案 C：城市桶最多约 29 个，画布按桶数展开，溢出只在图表容器内滚动，
+   不产生文档级横向滚动（375px 仍 scrollWidth = clientWidth）。 */
+.ct-page #ct-charts .ct-chart-canvas {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* 可滚动图表容器键盘可达：沿用 C 主色焦点环，内缩描边在面板上始终可见，
+   不参与布局、不用内联样式 / 动画，不影响 reduced-motion 降级。 */
+.ct-page #ct-charts .ct-chart-canvas:focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: -2px;
+}
+
 /* 场次卡片：hover/focus 只加强描边，不位移、不带光晕 */
 .ct-page .ct-card-grid,
 .ct-page .ct-card-list {

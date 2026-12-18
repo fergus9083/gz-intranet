@@ -4,18 +4,17 @@
  * 导出形状：
  *   adapt({status, history, artists}) -> {items, undisclosed, groups, all}
  *   filterItems(items, {month, region, query}) -> 过滤后的 items（不改入参）
- *   regionOf(city) -> regions.json 的大区名，未命中 -> fallback「其他」
+ *   regionOf(city) -> city 原值（仅去首尾空白），空 / 缺失 -> fallback「其他」
  *   isHighlight(time, now) -> 临近开票时间距今 0–7 天（含端点）为 true
  *   timeRank(item) -> 最早可知时间戳；未披露/非法 -> Infinity
  *   formatTime(iso) -> 「YYYY-MM-DD HH:mm」（Asia/Shanghai）
  *
- * 只认采集器的 12 字段与 regions.json：不改数据、不新增数据字段；
- * region / month / highlight / countdown 均为适配期派生值，不写回源数据。
+ * 只认采集器的 12 字段：不改数据、不新增数据字段；
+ * region（现等于城市原值，PJ1 方案 C）/ month / highlight / countdown 均为适配期派生值，
+ * 不写回源数据。regions.json 保留在仓库内但不再作为分组依据。
  */
-import regions from '../../data/regions.json' with { type: 'json' };
-
 export const UNSET = '未披露';
-export const FALLBACK = regions.fallback ?? '其他';
+export const FALLBACK = '其他';
 export const HIGHLIGHT_MS = 7 * 86400000;
 
 const TIME_FIELDS = new Set([
@@ -75,16 +74,14 @@ function formatMonth(time) {
   return `${map.year}-${map.month}`;
 }
 
-/* 城市 → 大区：未命中（含空值）归 fallback「其他」。 */
+/*
+ * 城市原值即分组桶（PJ1 产品决策，方案 C）：不再做 city → 大区映射，不猜值。
+ * 只对首尾空白做 trim，避免「上海」与「 上海」裂成两桶；其余字符原样保留。
+ * 空值 / 缺失沿用既有兜底 fallback「其他」，不伪造城市名。
+ */
 export function regionOf(city) {
   const key = String(city ?? '').trim();
-  const table = regions.regions ?? {};
-  if (key && Object.prototype.hasOwnProperty.call(table, key)) return table[key];
-  const lower = key.toLowerCase();
-  for (const [name, region] of Object.entries(table)) {
-    if (name.toLowerCase() === lower) return region;
-  }
-  return FALLBACK;
+  return key || FALLBACK;
 }
 
 /* 临近开票：给定开票时间距今 0–7 天（含端点）为 true；过期/非法/未披露为 false。 */
@@ -197,7 +194,7 @@ function normalize(value) {
     .replace(/[\s\-_·・.,/\\\u2010-\u2015\u2212]+/g, '');
 }
 
-/* 月份 / 地区 / 艺人城市搜索；空条件视为不过滤，返回新数组。 */
+/* 月份 / 城市（region 派生值现等于 city 原值）/ 艺人城市搜索；空条件视为不过滤，返回新数组。 */
 export function filterItems(items, { month, region, query } = {}) {
   const list = Array.isArray(items) ? items : [];
   const wantMonth = month ? String(month) : '';

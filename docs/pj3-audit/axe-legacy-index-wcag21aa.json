@@ -1,0 +1,4492 @@
+[
+  {
+    "testEngine": {
+      "name": "axe-core",
+      "version": "4.10.3"
+    },
+    "testRunner": {
+      "name": "axe"
+    },
+    "testEnvironment": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "windowWidth": 756,
+      "windowHeight": 413,
+      "orientationAngle": 0,
+      "orientationType": "landscape-primary"
+    },
+    "timestamp": "2026-12-18T05:35:29.511Z",
+    "url": "http://127.0.0.1:4358/concert-tracker/index.html",
+    "toolOptions": {
+      "runOnly": {
+        "type": "tag",
+        "values": [
+          "wcag2a",
+          "wcag2aa",
+          "wcag21a",
+          "wcag21aa"
+        ]
+      },
+      "reporter": "v1"
+    },
+    "inapplicable": [
+      {
+        "id": "area-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure <area> elements of image maps have alternative text",
+        "help": "Active <area> elements must have alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/area-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-allowed-attr",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure an element's role supports its ARIA attributes",
+        "help": "Elements must only use supported ARIA attributes",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-allowed-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-braille-equivalent",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure aria-braillelabel and aria-brailleroledescription have a non-braille equivalent",
+        "help": "aria-braille attributes must have a non-braille equivalent",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-braille-equivalent?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-command-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure every ARIA button, link and menuitem has an accessible name",
+        "help": "ARIA commands must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-command-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-conditional-attr",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure ARIA attributes are used as described in the specification of the element's role",
+        "help": "ARIA attributes must be used as specified for the element's role",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-conditional-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-deprecated-role",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure elements do not use deprecated roles",
+        "help": "Deprecated ARIA roles must not be used",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-deprecated-role?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-hidden-focus",
+        "impact": null,
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure aria-hidden elements are not focusable nor contain focusable elements",
+        "help": "ARIA hidden element must not be focusable or contain focusable elements",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-hidden-focus?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-input-field-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure every ARIA input field has an accessible name",
+        "help": "ARIA input fields must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-input-field-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-meter-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag111",
+          "EN-301-549",
+          "EN-9.1.1.1"
+        ],
+        "description": "Ensure every ARIA meter node has an accessible name",
+        "help": "ARIA meter nodes must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-meter-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-progressbar-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag111",
+          "EN-301-549",
+          "EN-9.1.1.1"
+        ],
+        "description": "Ensure every ARIA progressbar node has an accessible name",
+        "help": "ARIA progressbar nodes must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-progressbar-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-prohibited-attr",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure ARIA attributes are not prohibited for an element's role",
+        "help": "Elements must only use permitted ARIA attributes",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-prohibited-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-required-attr",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure elements with ARIA roles have all required ARIA attributes",
+        "help": "Required ARIA attributes must be provided",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-required-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-required-children",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure elements with an ARIA role that require child roles contain them",
+        "help": "Certain ARIA roles must contain particular children",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-required-children?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-required-parent",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure elements with an ARIA role that require parent roles are contained by them",
+        "help": "Certain ARIA roles must be contained by particular parents",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-required-parent?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-roles",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure all elements with a role attribute use a valid value",
+        "help": "ARIA roles used must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-roles?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-toggle-field-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure every ARIA toggle field has an accessible name",
+        "help": "ARIA toggle fields must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-toggle-field-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-tooltip-name",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure every ARIA tooltip node has an accessible name",
+        "help": "ARIA tooltip nodes must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-tooltip-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-valid-attr-value",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure all ARIA attributes have valid values",
+        "help": "ARIA attributes must conform to valid values",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-valid-attr-value?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "aria-valid-attr",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure attributes that begin with aria- are valid ARIA attributes",
+        "help": "ARIA attributes must conform to valid names",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-valid-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "autocomplete-valid",
+        "impact": null,
+        "tags": [
+          "cat.forms",
+          "wcag21aa",
+          "wcag135",
+          "EN-301-549",
+          "EN-9.1.3.5",
+          "ACT"
+        ],
+        "description": "Ensure the autocomplete attribute is correct and suitable for the form field",
+        "help": "autocomplete attribute must be used correctly",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/autocomplete-valid?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "avoid-inline-spacing",
+        "impact": null,
+        "tags": [
+          "cat.structure",
+          "wcag21aa",
+          "wcag1412",
+          "EN-301-549",
+          "EN-9.1.4.12",
+          "ACT"
+        ],
+        "description": "Ensure that text spacing set through style attributes can be adjusted with custom stylesheets",
+        "help": "Inline text spacing must be adjustable with custom stylesheets",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/avoid-inline-spacing?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "blink",
+        "impact": null,
+        "tags": [
+          "cat.time-and-media",
+          "wcag2a",
+          "wcag222",
+          "section508",
+          "section508.22.j",
+          "TTv5",
+          "TT2.b",
+          "EN-301-549",
+          "EN-9.2.2.2"
+        ],
+        "description": "Ensure <blink> elements are not used",
+        "help": "<blink> elements are deprecated and must not be used",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/blink?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "button-name",
+        "impact": null,
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure buttons have discernible text",
+        "help": "Buttons must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "definition-list",
+        "impact": null,
+        "tags": [
+          "cat.structure",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure <dl> elements are structured correctly",
+        "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/definition-list?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "dlitem",
+        "impact": null,
+        "tags": [
+          "cat.structure",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure <dt> and <dd> elements are contained by a <dl>",
+        "help": "<dt> and <dd> elements must be contained by a <dl>",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/dlitem?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "duplicate-id-aria",
+        "impact": null,
+        "tags": [
+          "cat.parsing",
+          "wcag2a",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure every id attribute value used in ARIA and in labels is unique",
+        "help": "IDs used in ARIA and labels must be unique",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/duplicate-id-aria?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "form-field-multiple-labels",
+        "impact": null,
+        "tags": [
+          "cat.forms",
+          "wcag2a",
+          "wcag332",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.3.3.2"
+        ],
+        "description": "Ensure form field does not have multiple label elements",
+        "help": "Form field must not have multiple label elements",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/form-field-multiple-labels?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "frame-focusable-content",
+        "impact": null,
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag211",
+          "TTv5",
+          "TT4.a",
+          "EN-301-549",
+          "EN-9.2.1.1"
+        ],
+        "description": "Ensure <frame> and <iframe> elements with focusable content do not have tabindex=-1",
+        "help": "Frames with focusable content must not have tabindex=-1",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/frame-focusable-content?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "frame-title-unique",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT12.d",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure <iframe> and <frame> elements contain a unique title attribute",
+        "help": "Frames must have a unique title attribute",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/frame-title-unique?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "frame-title",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.i",
+          "TTv5",
+          "TT12.d",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure <iframe> and <frame> elements have an accessible name",
+        "help": "Frames must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/frame-title?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "html-xml-lang-mismatch",
+        "impact": null,
+        "tags": [
+          "cat.language",
+          "wcag2a",
+          "wcag311",
+          "EN-301-549",
+          "EN-9.3.1.1",
+          "ACT"
+        ],
+        "description": "Ensure that HTML elements with both valid lang and xml:lang attributes agree on the base language of the page",
+        "help": "HTML elements with lang and xml:lang must have the same base language",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/html-xml-lang-mismatch?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "image-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag111",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT7.a",
+          "TT7.b",
+          "EN-301-549",
+          "EN-9.1.1.1",
+          "ACT"
+        ],
+        "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+        "help": "Images must have alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/image-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "input-button-name",
+        "impact": null,
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure input buttons have discernible text",
+        "help": "Input buttons must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/input-button-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "input-image-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag111",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT7.a",
+          "EN-301-549",
+          "EN-9.1.1.1",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure <input type=\"image\"> elements have alternative text",
+        "help": "Image buttons must have alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/input-image-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "label",
+        "impact": null,
+        "tags": [
+          "cat.forms",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.n",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure every form element has a label",
+        "help": "Form elements must have labels",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/label?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "link-in-text-block",
+        "impact": null,
+        "tags": [
+          "cat.color",
+          "wcag2a",
+          "wcag141",
+          "TTv5",
+          "TT13.a",
+          "EN-301-549",
+          "EN-9.1.4.1"
+        ],
+        "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+        "help": "Links must be distinguishable without relying on color",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-in-text-block?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "list",
+        "impact": null,
+        "tags": [
+          "cat.structure",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure that lists are structured correctly",
+        "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/list?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "listitem",
+        "impact": null,
+        "tags": [
+          "cat.structure",
+          "wcag2a",
+          "wcag131",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure <li> elements are used semantically",
+        "help": "<li> elements must be contained in a <ul> or <ol>",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/listitem?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "marquee",
+        "impact": null,
+        "tags": [
+          "cat.parsing",
+          "wcag2a",
+          "wcag222",
+          "TTv5",
+          "TT2.b",
+          "EN-301-549",
+          "EN-9.2.2.2"
+        ],
+        "description": "Ensure <marquee> elements are not used",
+        "help": "<marquee> elements are deprecated and must not be used",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/marquee?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "meta-refresh",
+        "impact": null,
+        "tags": [
+          "cat.time-and-media",
+          "wcag2a",
+          "wcag221",
+          "TTv5",
+          "TT8.a",
+          "EN-301-549",
+          "EN-9.2.2.1"
+        ],
+        "description": "Ensure <meta http-equiv=\"refresh\"> is not used for delayed refresh",
+        "help": "Delayed refresh under 20 hours must not be used",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/meta-refresh?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "nested-interactive",
+        "impact": null,
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag412",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure interactive controls are not nested as they are not always announced by screen readers or can cause focus problems for assistive technologies",
+        "help": "Interactive controls must not be nested",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/nested-interactive?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "object-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag111",
+          "section508",
+          "section508.22.a",
+          "EN-301-549",
+          "EN-9.1.1.1"
+        ],
+        "description": "Ensure <object> elements have alternative text",
+        "help": "<object> elements must have alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/object-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "role-img-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag111",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT7.a",
+          "EN-301-549",
+          "EN-9.1.1.1",
+          "ACT"
+        ],
+        "description": "Ensure [role=\"img\"] elements have alternative text",
+        "help": "[role=\"img\"] elements must have an alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/role-img-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "scrollable-region-focusable",
+        "impact": null,
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag211",
+          "wcag213",
+          "TTv5",
+          "TT4.a",
+          "EN-301-549",
+          "EN-9.2.1.1",
+          "EN-9.2.1.3"
+        ],
+        "description": "Ensure elements that have scrollable content are accessible by keyboard",
+        "help": "Scrollable region must have keyboard access",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "select-name",
+        "impact": null,
+        "tags": [
+          "cat.forms",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.n",
+          "TTv5",
+          "TT5.c",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure select element has an accessible name",
+        "help": "Select element must have an accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/select-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "server-side-image-map",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag211",
+          "section508",
+          "section508.22.f",
+          "TTv5",
+          "TT4.a",
+          "EN-301-549",
+          "EN-9.2.1.1"
+        ],
+        "description": "Ensure that server-side image maps are not used",
+        "help": "Server-side image maps must not be used",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/server-side-image-map?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "summary-name",
+        "impact": null,
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure summary elements have discernible text",
+        "help": "Summary elements must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/summary-name?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "svg-img-alt",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag111",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT7.a",
+          "EN-301-549",
+          "EN-9.1.1.1",
+          "ACT"
+        ],
+        "description": "Ensure <svg> elements with an img, graphics-document or graphics-symbol role have an accessible text",
+        "help": "<svg> elements with an img role must have an alternative text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/svg-img-alt?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "td-headers-attr",
+        "impact": null,
+        "tags": [
+          "cat.tables",
+          "wcag2a",
+          "wcag131",
+          "section508",
+          "section508.22.g",
+          "TTv5",
+          "TT14.b",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure that each cell in a table that uses the headers attribute refers only to other cells in that table",
+        "help": "Table cells that use the headers attribute must only refer to cells in the same table",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/td-headers-attr?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "th-has-data-cells",
+        "impact": null,
+        "tags": [
+          "cat.tables",
+          "wcag2a",
+          "wcag131",
+          "section508",
+          "section508.22.g",
+          "TTv5",
+          "TT14.b",
+          "EN-301-549",
+          "EN-9.1.3.1"
+        ],
+        "description": "Ensure that <th> elements and elements with role=columnheader/rowheader have data cells they describe",
+        "help": "Table headers in a data table must refer to data cells",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/th-has-data-cells?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "valid-lang",
+        "impact": null,
+        "tags": [
+          "cat.language",
+          "wcag2aa",
+          "wcag312",
+          "TTv5",
+          "TT11.b",
+          "EN-301-549",
+          "EN-9.3.1.2",
+          "ACT"
+        ],
+        "description": "Ensure lang attributes have valid values",
+        "help": "lang attribute must have a valid value",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/valid-lang?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "video-caption",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag122",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT17.a",
+          "EN-301-549",
+          "EN-9.1.2.2"
+        ],
+        "description": "Ensure <video> elements have captions",
+        "help": "<video> elements must have captions",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/video-caption?application=webdriverjs",
+        "nodes": []
+      },
+      {
+        "id": "no-autoplay-audio",
+        "impact": null,
+        "tags": [
+          "cat.time-and-media",
+          "wcag2a",
+          "wcag142",
+          "TTv5",
+          "TT2.a",
+          "EN-301-549",
+          "EN-9.1.4.2",
+          "ACT"
+        ],
+        "description": "Ensure <video> or <audio> elements do not autoplay audio for more than 3 seconds without a control mechanism to stop or mute the audio",
+        "help": "<video> or <audio> elements must not play automatically",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/no-autoplay-audio?application=webdriverjs",
+        "nodes": []
+      }
+    ],
+    "passes": [
+      {
+        "id": "aria-hidden-body",
+        "impact": null,
+        "tags": [
+          "cat.aria",
+          "wcag2a",
+          "wcag131",
+          "wcag412",
+          "EN-301-549",
+          "EN-9.1.3.1",
+          "EN-9.4.1.2"
+        ],
+        "description": "Ensure aria-hidden=\"true\" is not present on the document body.",
+        "help": "aria-hidden=\"true\" must not be present on the document body",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-hidden-body?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "aria-hidden-body",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "No aria-hidden attribute is present on document body"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<body>",
+            "target": [
+              "body"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bypass",
+        "impact": null,
+        "tags": [
+          "cat.keyboard",
+          "wcag2a",
+          "wcag241",
+          "section508",
+          "section508.22.o",
+          "TTv5",
+          "TT9.a",
+          "EN-301-549",
+          "EN-9.2.4.1"
+        ],
+        "description": "Ensure each page has at least one mechanism for a user to bypass navigation and jump straight to the content",
+        "help": "Page must have means to bypass repeated blocks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/bypass?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "header-present",
+                "data": null,
+                "relatedNodes": [
+                  {
+                    "html": "<h1>演唱会行程</h1>",
+                    "target": [
+                      "h1"
+                    ]
+                  },
+                  {
+                    "html": "<h2>开售时间轴</h2>",
+                    "target": [
+                      "section:nth-child(6) > h2"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">Dear Jane</h3>",
+                    "target": [
+                      "#onsale-timeline > .highlight.concert-card:nth-child(1) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">BIGBANG</h3>",
+                    "target": [
+                      "#onsale-timeline > .highlight.concert-card:nth-child(2) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">未披露艺人</h3>",
+                    "target": [
+                      "#onsale-timeline > .concert-card:nth-child(3) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h2>演出时间轴</h2>",
+                    "target": [
+                      "section:nth-child(7) > h2"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">BIGBANG</h3>",
+                    "target": [
+                      "#performance-timeline > .highlight.concert-card:nth-child(1) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">Dear Jane</h3>",
+                    "target": [
+                      "#performance-timeline > .highlight.concert-card:nth-child(2) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h3 class=\"concert-artist\">未披露艺人</h3>",
+                    "target": [
+                      "#performance-timeline > .concert-card:nth-child(3) > h3"
+                    ]
+                  },
+                  {
+                    "html": "<h2>变更流水</h2>",
+                    "target": [
+                      "section:nth-child(8) > h2"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Page has a heading"
+              },
+              {
+                "id": "landmark",
+                "data": null,
+                "relatedNodes": [
+                  {
+                    "html": "<main class=\"page\">",
+                    "target": [
+                      "main"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Page has a landmark region"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<html lang=\"zh-Hans\">",
+            "target": [
+              "html"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": null,
+        "tags": [
+          "cat.color",
+          "wcag2aa",
+          "wcag143",
+          "TTv5",
+          "TT13.c",
+          "EN-301-549",
+          "EN-9.1.4.3",
+          "ACT"
+        ],
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 15.42,
+                  "fontSize": "24.0pt (32px)",
+                  "fontWeight": "bold",
+                  "expectedContrastRatio": "3:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 15.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h1>演唱会行程</h1>",
+            "target": [
+              "h1"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 7.42,
+                  "fontSize": "11.4pt (15.2px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 7.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p id=\"last-update\">最后更新：2026-12-18 09:00</p>",
+            "target": [
+              "#last-update"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 7.42,
+                  "fontSize": "10.2pt (13.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 7.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p class=\"timezone-note\">时间为北京时间（UTC+8）。</p>",
+            "target": [
+              ".timezone-note"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 6.93,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.93"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<a href=\"following.html\">关注列表 →</a>",
+            "target": [
+              "a[href$=\"following.html\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 15.42,
+                  "fontSize": "18.0pt (24px)",
+                  "fontWeight": "bold",
+                  "expectedContrastRatio": "3:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 15.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h2>开售时间轴</h2>",
+            "target": [
+              "section:nth-child(6) > h2"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">Dear Jane</h3>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">广州</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">示例场馆</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">大麦</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">已官宣</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">380-880</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-20 10:00</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2027-03-20 20:00</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".highlight.concert-card:nth-child(1) > .concert-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">BIGBANG</h3>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">上海</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">示例场馆二</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">已官宣</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-25 12:00</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2027-01-15 19:30</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p class=\"concert-source\">未披露</p>",
+            "target": [
+              "#onsale-timeline > .highlight.concert-card:nth-child(2) > .concert-source"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">未披露艺人</h3>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">深圳</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">传闻</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p class=\"concert-source\">未披露</p>",
+            "target": [
+              "#onsale-timeline > .concert-card:nth-child(3) > .concert-source"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 15.42,
+                  "fontSize": "18.0pt (24px)",
+                  "fontWeight": "bold",
+                  "expectedContrastRatio": "3:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 15.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h2>演出时间轴</h2>",
+            "target": [
+              "section:nth-child(7) > h2"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">BIGBANG</h3>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">上海</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">示例场馆二</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">已官宣</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-25 12:00</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2027-01-15 19:30</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p class=\"concert-source\">未披露</p>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(1) > .concert-source"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">Dear Jane</h3>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">广州</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">示例场馆</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">大麦</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">已官宣</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">380-880</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-20 10:00</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2027-03-20 20:00</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#performance-timeline > .highlight.concert-card:nth-child(2) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".highlight.concert-card:nth-child(2) > .concert-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "13.2pt (17.6px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h3 class=\"concert-artist\">未披露艺人</h3>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > h3"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">城市</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(1) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">深圳</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(1) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">场地</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">平台</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">状态</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">传闻</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">票价</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(5) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(5) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">开售</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(6) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(6) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">演出</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(7) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">未披露</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(7) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">更新</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(8) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">2026-12-18 09:00</span>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-fields > .kv:nth-child(8) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<p class=\"concert-source\">未披露</p>",
+            "target": [
+              "#performance-timeline > .concert-card:nth-child(3) > .concert-source"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#0f1115",
+                  "contrastRatio": 15.42,
+                  "fontSize": "18.0pt (24px)",
+                  "fontWeight": "bold",
+                  "expectedContrastRatio": "3:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 15.42"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<h2>变更流水</h2>",
+            "target": [
+              "section:nth-child(8) > h2"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"history-time\">2026-12-18 09:00</span>",
+            "target": [
+              ".history-time"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "11.4pt (15.2px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"history-type\">新增</span>",
+            "target": [
+              ".history-type"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">键</span>",
+            "target": [
+              ".history-item > .kv:nth-child(2) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">Dear Jane · 广州</span>",
+            "target": [
+              ".history-item > .kv:nth-child(2) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">说明</span>",
+            "target": [
+              ".history-item > .kv:nth-child(3) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">新增场次（演示数据）</span>",
+            "target": [
+              ".history-item > .kv:nth-child(3) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#9aa3b2",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.84,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.84"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"k\">推送</span>",
+            "target": [
+              ".history-item > .kv:nth-child(4) > .k"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#e6e8ee",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 14.21,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 14.21"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<span class=\"v\">sent</span>",
+            "target": [
+              ".history-item > .kv:nth-child(4) > .v"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#5b9dff",
+                  "bgColor": "#171a21",
+                  "contrastRatio": 6.39,
+                  "fontSize": "10.8pt (14.4px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 6.39"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".history-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "document-title",
+        "impact": null,
+        "tags": [
+          "cat.text-alternatives",
+          "wcag2a",
+          "wcag242",
+          "TTv5",
+          "TT12.a",
+          "EN-301-549",
+          "EN-9.2.4.2",
+          "ACT"
+        ],
+        "description": "Ensure each HTML document contains a non-empty <title> element",
+        "help": "Documents must have <title> element to aid in navigation",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/document-title?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "doc-has-title",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Document has a non-empty <title> element"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<html lang=\"zh-Hans\">",
+            "target": [
+              "html"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "html-has-lang",
+        "impact": null,
+        "tags": [
+          "cat.language",
+          "wcag2a",
+          "wcag311",
+          "TTv5",
+          "TT11.a",
+          "EN-301-549",
+          "EN-9.3.1.1",
+          "ACT"
+        ],
+        "description": "Ensure every HTML document has a lang attribute",
+        "help": "<html> element must have a lang attribute",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/html-has-lang?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "has-lang",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "The <html> element has a lang attribute"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<html lang=\"zh-Hans\">",
+            "target": [
+              "html"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "html-lang-valid",
+        "impact": null,
+        "tags": [
+          "cat.language",
+          "wcag2a",
+          "wcag311",
+          "TTv5",
+          "TT11.a",
+          "EN-301-549",
+          "EN-9.3.1.1",
+          "ACT"
+        ],
+        "description": "Ensure the lang attribute of the <html> element has a valid value",
+        "help": "<html> element must have a valid value for the lang attribute",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/html-lang-valid?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [],
+            "all": [],
+            "none": [
+              {
+                "id": "valid-lang",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Value of lang attribute is included in the list of valid languages"
+              }
+            ],
+            "impact": null,
+            "html": "<html lang=\"zh-Hans\">",
+            "target": [
+              "html"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "link-name",
+        "impact": null,
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag244",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.2.4.4",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "description": "Ensure links have discernible text",
+        "help": "Links must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-name?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has text that is visible to screen readers"
+              }
+            ],
+            "all": [],
+            "none": [
+              {
+                "id": "focusable-no-name",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element is not in tab order or has accessible text"
+              }
+            ],
+            "impact": null,
+            "html": "<a href=\"following.html\">关注列表 →</a>",
+            "target": [
+              "a[href$=\"following.html\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has text that is visible to screen readers"
+              }
+            ],
+            "all": [],
+            "none": [
+              {
+                "id": "focusable-no-name",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element is not in tab order or has accessible text"
+              }
+            ],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".highlight.concert-card:nth-child(1) > .concert-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has text that is visible to screen readers"
+              }
+            ],
+            "all": [],
+            "none": [
+              {
+                "id": "focusable-no-name",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element is not in tab order or has accessible text"
+              }
+            ],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".highlight.concert-card:nth-child(2) > .concert-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          },
+          {
+            "any": [
+              {
+                "id": "has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has text that is visible to screen readers"
+              }
+            ],
+            "all": [],
+            "none": [
+              {
+                "id": "focusable-no-name",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element is not in tab order or has accessible text"
+              }
+            ],
+            "impact": null,
+            "html": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>",
+            "target": [
+              ".history-source > a[target=\"_blank\"][rel=\"noopener\"]"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "meta-viewport",
+        "impact": null,
+        "tags": [
+          "cat.sensory-and-visual-cues",
+          "wcag2aa",
+          "wcag144",
+          "EN-301-549",
+          "EN-9.1.4.4",
+          "ACT"
+        ],
+        "description": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+        "help": "Zooming and scaling must not be disabled",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/meta-viewport?application=webdriverjs",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "meta-viewport",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "<meta> tag does not disable zooming on mobile devices"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": null,
+            "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+            "target": [
+              "meta[name=\"viewport\"]"
+            ]
+          }
+        ]
+      }
+    ],
+    "incomplete": [],
+    "violations": []
+  }
+]

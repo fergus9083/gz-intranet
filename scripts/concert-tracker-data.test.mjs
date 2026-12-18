@@ -1,4 +1,4 @@
-// T1 数据适配层回归：未披露、地区映射、≤7 天端点、12 字段、搜索归一化与错误路径。
+// T1 数据适配层回归：未披露、城市原值分组（PJ1 方案 C）、≤7 天端点、12 字段、搜索归一化与错误路径。
 // 页面级 fetch 错误条（URL / 404 / 非法 JSON / 网络错误、一路失败保留上次渲染、
 // status+history 两路成功才清错误）是 DOM 行为，无法在 node 纯函数单测内覆盖；
 // 交 S5 用真实浏览器运行时复核，本文件不为它留空断言。
@@ -12,6 +12,7 @@ import {
   timeRank,
   formatTime,
   UNSET,
+  FALLBACK,
 } from '../src/scripts/concert-tracker/adapter.mjs';
 
 const DAY = 86400000;
@@ -61,15 +62,33 @@ test('未披露 timeRank=Infinity，排在末尾且不在轴上', () => {
   assert.deepEqual(result.groups.map((group) => group.id), ['onsale', 'performance']);
 });
 
-test('未映射城市 / 空值归「其他」，映射城市取 regions.json 大区', () => {
-  assert.equal(regionOf('上海'), '华东');
-  assert.equal(regionOf('深圳'), '华南');
-  assert.equal(regionOf('火星'), '其他');
-  assert.equal(regionOf(''), '其他');
-  assert.equal(regionOf(null), '其他');
-  assert.equal(regionOf(undefined), '其他');
-  assert.equal(load([event({ id: 'x', city: '火星' })]).all[0].region, '其他');
-  assert.equal(load([event({ id: 'y', city: '深圳' })]).all[0].region, '华南');
+test('regionOf 返回城市原值：未知城市也不猜大区，空 / 缺失才归「其他」', () => {
+  assert.equal(regionOf('上海'), '上海');
+  assert.equal(regionOf('深圳'), '深圳');
+  assert.equal(regionOf('火星'), '火星'); // 未知城市按原值成桶，不再是「其他」
+  assert.equal(regionOf(' 上海 '), '上海'); // 仅去首尾空白，避免同一城市裂成两桶
+  assert.equal(regionOf(''), FALLBACK);
+  assert.equal(regionOf(null), FALLBACK);
+  assert.equal(regionOf(undefined), FALLBACK);
+  assert.equal(load([event({ id: 'x', city: '火星' })]).all[0].region, '火星');
+  assert.equal(load([event({ id: 'y', city: '深圳' })]).all[0].region, '深圳');
+});
+
+// S7-deploy.md §3.1 核对的服务器真实 29 城（3 命中 + 26 原 fallback）。
+const REAL_CITIES = [
+  '广州', '佛山', '澳门',
+  '东京', '京都', '大阪', '福冈', '冲绳', '北海道', '兵库', '埼玉', '宫城',
+  '岐阜', '广岛', '熊本', '爱媛', '爱知', '石川', '神奈川', '福井', '群马',
+  '台北', '高雄', '吉隆坡', '雅加达', '马尼拉', '洛杉矶', '中山', '江门',
+];
+
+test('服务器 29 城按原值分组：29 桶、无「其他」，且不猜大区', () => {
+  const adapted = load(REAL_CITIES.map((city, i) => event({ id: `c-${i}`, city })));
+  const buckets = new Set(adapted.all.map((item) => item.region));
+  assert.equal(REAL_CITIES.length, 29);
+  assert.equal(buckets.size, 29);
+  assert.equal(buckets.has(FALLBACK), false);
+  for (const city of REAL_CITIES) assert.ok(buckets.has(city), `缺少城市桶 ${city}`);
 });
 
 test('临近开票 ≤7 天含端点；过期 / 边界外 / 非法 / 未披露均为 false', () => {
@@ -127,7 +146,7 @@ test('搜索归一化：忽略大小写 / 空白 / 连接符 / 全角', () => {
   assert.equal(filterItems([adapted], { query: '北京' }).length, 0);
 });
 
-test('filterItems 空条件全部通过；多条件组合与月份/地区派生值一致，且不改入参', () => {
+test('filterItems 空条件全部通过；多条件组合与月份/城市（原值）派生值一致，且不改入参', () => {
   const items = load([
     event({ id: 'a' }),
     event({ id: 'b', city: '北京' }),
@@ -142,14 +161,15 @@ test('filterItems 空条件全部通过；多条件组合与月份/地区派生�
 
   assert.equal(filterItems(items, { month: '2026-12' }).length, 3);
   assert.equal(filterItems(items, { month: '2027-01' }).length, 0);
-  assert.equal(filterItems(items, { region: '华东' }).length, 1);
-  assert.equal(filterItems(items, { region: '其他' }).length, 1);
+  assert.equal(filterItems(items, { region: '上海' }).length, 1);
+  assert.equal(filterItems(items, { region: '火星' }).length, 1);
+  assert.equal(filterItems(items, { region: FALLBACK }).length, 0); // 已知城市不落「其他」
   assert.deepEqual(
-    filterItems(items, { month: '2026-12', region: '华北', query: '林澈' }).map((item) => item.ctId),
+    filterItems(items, { month: '2026-12', region: '北京', query: '林澈' }).map((item) => item.ctId),
     ['ct-1'],
   );
   assert.deepEqual(
-    filterItems(items, { month: '2026-12', region: '华东', query: '北京' }).map((item) => item.ctId),
+    filterItems(items, { month: '2026-12', region: '上海', query: '北京' }).map((item) => item.ctId),
     [],
   );
   assert.deepEqual(items.map((item) => item.ctId), snapshot);

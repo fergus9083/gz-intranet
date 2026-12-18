@@ -1,0 +1,3 @@
+BEFORE FIX: {"violations":[{"id":"scrollable-region-focusable","impact":"serious","nodes":["figure[data-ct-chart=\"region\"] > .ct-chart-canvas"]}],"passes":0,"incomplete":0}
+patched elements: 2
+AFTER FIX: {"violations":[],"passes":1,"incomplete":0}

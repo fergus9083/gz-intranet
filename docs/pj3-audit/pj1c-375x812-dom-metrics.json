@@ -1,0 +1,107 @@
+{
+  "innerWidth": 375,
+  "clientWidth": 375,
+  "deScrollWidth": 375,
+  "bodyScrollWidth": 375,
+  "docOverflowPx": 0,
+  "overflowOutsideCharts": [
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 331,
+      "right": 463.1,
+      "width": 132.1
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 335,
+      "right": 463.1,
+      "width": 128.1
+    },
+    {
+      "sel": "div.ct-stars",
+      "left": -17.1,
+      "right": 392.1,
+      "width": 409.2
+    }
+  ],
+  "touchTargets": [
+    {
+      "sel": "select#ct-month[aria-label=按月份筛选]",
+      "hidden": false,
+      "width": 150,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "select#ct-region[aria-label=按城市筛选]",
+      "hidden": false,
+      "width": 150,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "input#ct-query[type=search]",
+      "hidden": false,
+      "width": 172,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "button[data-view=cards][type=button]",
+      "hidden": false,
+      "width": 55.1,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "button[data-view=list][type=button]",
+      "hidden": false,
+      "width": 55.1,
+      "height": 44,
+      "pass": true
+    },
+    {
+      "sel": "a",
+      "hidden": false,
+      "width": 24,
+      "height": 44,
+      "pass": false
+    },
+    {
+      "sel": "a",
+      "hidden": false,
+      "width": 24,
+      "height": 44,
+      "pass": false
+    }
+  ],
+  "charts": [
+    {
+      "figure": "month",
+      "title": "按月场次",
+      "clientWidth": 229,
+      "scrollWidth": 229,
+      "overflowX": "auto",
+      "internalScroll": false
+    },
+    {
+      "figure": "region",
+      "title": "按城市分布",
+      "clientWidth": 229,
+      "scrollWidth": 229,
+      "overflowX": "auto",
+      "internalScroll": false
+    }
+  ],
+  "lastUpdate": "最后更新：2026-12-18 09:00",
+  "cards": 2,
+  "chartCount": 2,
+  "viewportOverride": {
+    "width": 375,
+    "height": 812,
+    "mobile": true,
+    "touch": true
+  },
+  "url": "http://127.0.0.1:4359/concert-tracker/",
+  "timestamp": "2026-12-18T05:42:56.853Z"
+}

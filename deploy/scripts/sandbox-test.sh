@@ -310,18 +310,27 @@ MOCK
 chmod +x "$CC/bin/rsync"
 (
   env PATH="$CC/bin:$PATH" BASE_ROOT="$CC/base" BACKUP_ROOT="$CC/backup" LEGACY_ROOT="$OLD_ROOT" \
-    DIST_DIR="$CC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+    DIST_DIR="$CC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >"$CC/deployA.log" 2>&1
 ) &
 pidA=$!
 (
   env PATH="$CC/bin:$PATH" BASE_ROOT="$CC/base" BACKUP_ROOT="$CC/backup" LEGACY_ROOT="$OLD_ROOT" \
-    DIST_DIR="$CC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+    DIST_DIR="$CC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >"$CC/deployB.log" 2>&1
 ) &
 pidB=$!
 rcA=0
 rcB=0
 wait "$pidA" || rcA=$?
 wait "$pidB" || rcB=$?
+if [ "$rcA" -ne 0 ] || [ "$rcB" -ne 0 ]; then
+  printf '并发 deploy 日志（rcA=%s rcB=%s）：\n' "$rcA" "$rcB" >&2
+  for logf in "$CC/deployA.log" "$CC/deployB.log"; do
+    printf '%s\n' "--- $logf ---" >&2
+    cat "$logf" >&2 || true
+  done
+  printf '%s\n' "--- 锁目录状态 ---" >&2
+  ls -la "$CC/backup" >&2 || true
+fi
 check_eq "0 0" "$rcA $rcB" "两个并发部署都成功（被串行化）"
 idx=$(cat "$CC/base/index.html")
 variants=$(cat "$CC"/base/f*.txt | sort -u | tr -d '\n')
@@ -351,18 +360,27 @@ MOCK
 chmod +x "$SC/bin/rsync"
 (
   env PATH="$SC/bin:$PATH" BASE_ROOT="$SC/base" BACKUP_ROOT="$SC/backup" LEGACY_ROOT="$OLD_ROOT" \
-    DIST_DIR="$SC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+    DIST_DIR="$SC/distA" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >"$SC/deployA.log" 2>&1
 ) &
 scA=$!
 (
   env PATH="$SC/bin:$PATH" BASE_ROOT="$SC/base" BACKUP_ROOT="$SC/backup" LEGACY_ROOT="$OLD_ROOT" \
-    DIST_DIR="$SC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >/dev/null 2>&1
+    DIST_DIR="$SC/distB" NGINX_BIN="skip" bash "$SCRIPT_DIR/deploy.sh" >"$SC/deployB.log" 2>&1
 ) &
 scB=$!
 sc_rcA=0
 sc_rcB=0
 wait "$scA" || sc_rcA=$?
 wait "$scB" || sc_rcB=$?
+if [ "$sc_rcA" -ne 0 ] || [ "$sc_rcB" -ne 0 ]; then
+  printf '失效锁并发 deploy 日志（rcA=%s rcB=%s）：\n' "$sc_rcA" "$sc_rcB" >&2
+  for logf in "$SC/deployA.log" "$SC/deployB.log"; do
+    printf '%s\n' "--- $logf ---" >&2
+    cat "$logf" >&2 || true
+  done
+  printf '%s\n' "--- 锁目录状态 ---" >&2
+  ls -la "$SC/backup" >&2 || true
+fi
 check_eq "0 0" "$sc_rcA $sc_rcB" "两个等待者遇到失效锁后都成功"
 sc_idx=$(cat "$SC/base/index.html")
 sc_variants=$(cat "$SC"/base/f*.txt | sort -u | tr -d '\n')
@@ -400,6 +418,7 @@ ok "deploy.sh 无 sudo DIST_DIR= 形式"
 
 echo "== 14. /bin/bash 3.2：失效锁（pid 已死）被清理并继续部署 =="
 BASH32=/bin/bash
+# shellcheck disable=SC2016  # 故意用单引号：让 /bin/bash 3.2 子进程展开 BASH_VERSION 变量（父 shell 展开会拿到父版本，测试失效）
 BASH32_VERSION=$("$BASH32" -c 'printf %s "$BASH_VERSION"' 2>/dev/null || true)
 if [ "${BASH32_VERSION%%.*}" != "3" ]; then
   echo "SKIP 14/14b：$BASH32 是 bash ${BASH32_VERSION:-未知}，不是 3.x（CI 上属预期；多字节变量名问题只在 3.x 复现）"

@@ -1,0 +1,7 @@
+
+In deploy/scripts/_common.sh line 263:
+    continue
+    ^------^ SC2104 (error): In functions, use return instead of continue.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2104 -- In functions, use return instead ...

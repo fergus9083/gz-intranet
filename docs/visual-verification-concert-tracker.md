@@ -5,7 +5,7 @@
 - 日期：2026-12-18
 - 验收对象：`src/pages/concert-tracker.astro` 渲染的本子页
 - 视觉唯一依据：`design-session/brief-concert-tracker.md` §0 / §8（用户 2026-12-18 拍板 **C 深空炽光**；A 星轨流光 / B 冷银克制已否决，不得回退；入口页仍用 `design-session/brief.md` 的 B 精密光栅）
-- 结论（最终复核）：**C 视觉、响应式、触控、辉光作用域、标题整词、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁全部通过。** 此前 §4 两处 375px 实测失败已由主窗口归口修复并合并（`6fd7c21`，merge `6d5cc6e`），本轮按修复后构建重测并覆盖截图。严格 CSP 响应头与 `regions.json` 城市覆盖已由 S7（2026-12-18）收口，见 §8/§9；仍记 `blocked:` 的为独立 axe CLI 环境、真机系统开关与 GPU 帧率（交 S9）。
+- 结论（最终复核）：**C 视觉、响应式、触控、辉光作用域、标题整词、对比度、reduced-motion、体积预算、Lighthouse（94 / 100）与零内联 / 零外链静态门禁全部通过。** 此前 §4 两处 375px 实测失败已由主窗口归口修复并合并（`6fd7c21`，merge `6d5cc6e`），本轮按修复后构建重测并覆盖截图。严格 CSP 响应头已由 S7（2026-12-18）收口，见 §8。**产品语义变更（PJ1 方案 C，2026-12-18）：地区分组改为按城市原值，29 桶、无「其他」；图表在 375px 改为图表容器内横向滚动，详见 §0.1。** 该变更为本地代码级验证（未重新截图 / 未部署，v0.4.0 tag 不动）；仍记 `blocked:` 的为独立 axe CLI 环境、真机系统开关与 GPU 帧率（交 S9）。
 
 > 本报告与全部截图只使用脱敏演示数据（示例域名 `example.test`、虚构艺人名、公开城市名）。真实 `status/history/artists.json` 在服务器且被 `.gitignore` 排除，仓库内没有；演示 JSON 写在未跟踪且被忽略的 `dist/concert-tracker/data/`，不入库。报告与截图不含真实私有 IP / 主机名 / 账号 / 路径 / token。
 
@@ -30,7 +30,16 @@
 | 正文 / muted 对比 ≥4.5:1 | 通过 | §6，正文 18.41、muted 8.42（背景）/ 7.97（面板） |
 | `blur(17px)` 多层辉光掉帧复核 | 通过（本环境） | §7，2 秒 rAF：均 16.67ms、最大 16.8ms、>32ms 帧 0；Lighthouse TBT 0ms |
 | 严格 CSP 响应头 / DevTools 无内联无外网 | 响应头：已闭环（S7，2026-12-18）；DevTools 复测：`blocked:<交 S9>` | §8，响应头实测严格、无 unsafe-inline；仅 go-quota 历史豁免 |
-| `regions.json` 城市覆盖核对 | 已核对（S7，2026-12-18） | §9，29 城、3 命中、26 fallback；海外/中山/江门交 S9 复盘 |
+| 城市分组口径（PJ1 方案 C） | 已变更并本地复核（2026-12-18） | §0.1，地区=城市原值，29 桶、无「其他」；`regions.json` 保留但不再作为分组依据 |
+
+## 0.1 产品语义变更（PJ1 方案 C，2026-12-18）
+
+- **决策**：PJ1（`q-c77c1316aa41`）用户拍板方案 C——演唱会行程页「地区分组」改为**按城市原值分组**（覆盖子代理推荐的方案 B：补全 `regions.json` 映射）。
+- **原因**：`regions.json` 37 键仅命中服务器真实 29 城中的 3 城，26 城落 fallback「其他」，大区视图失去区分度；按城市原值可让每城自成桶，不再需要静态映射、也不猜值。
+- **范围**：`adapter.regionOf` 返回 `city` 原值（仅 trim 首尾空白；空 / 缺失仍归「其他」）；页面筛选标签「地区」→「城市」、下拉改为城市原值；图表标题「按地区分布」→「按城市分布」；两份回归测试与本文档、CHANGELOG 同步。`regions.json` 文件保留在仓库内，但不再作为分组依据。
+- **375px 拥挤处理（选择：容器内横向滚动）**：城市图画布按每桶最小 **36px** 展开（29 桶 = 1044px），溢出由 `.ct-chart-canvas { overflow-x: auto; overscroll-behavior-x: contain; }` 限制在图表容器内，不产生文档级横向滚动；桶数变化时才 `setSize`，每筛选周期仍只 `setData` 一次、不重建实例。月图桶数少，宽度不受影响。截断会撞名（福冈 / 福井、爱媛 / 爱知首字相同），合并展示又会重新引入「其他」桶，故不取。
+- **验证**：见 §1 门禁命令与 §9；29 城逐城断言无「其他」桶。未 push、未打 tag、未发 Release、未部署；v0.4.0 tag 不动，新版本待用户授权。
+- **键盘可达补强（axe WCAG 2.1 A 复验回归）**：29 城真实规模下城市画布成为横向滚动区（`scrollWidth 1044 > clientWidth 229`），触发 `scrollable-region-focusable` serious 违规。两张图的 `.ct-chart-canvas` 统一加 `tabindex="0"`、`role="region"` 与带标题的中文 `aria-label`（含方向键 / 触摸滚动提示），并在 `theme.css` 补 `:focus-visible` C 主色内缩焦点环（不写内联、不参与布局、不引入动画，reduced-motion 降级不变）。单测断言属性与 29 城滚动场景；axe-core 4.10.3 对 29 城数据重扫 0 violations。
 
 ## 1. 环境与构建
 
@@ -51,6 +60,14 @@ $ npm run build          # 3 page(s) built，含 /concert-tracker/index.html
 $ npm run check:dist
 check-dist: 干净（10 个文件，其中 3 个 HTML、3 个 CSS、4 个 JS；无内联、无外链、JS 无网络；核心 gzip 158.1KB ≤ 200KB；六 href 与 software-tracker 范围符合 README 规范）
 $ npm test               # tests 61 / pass 61 / fail 0
+```
+
+PJ1 方案 C 落地后在同一工作区本地重跑（2026-12-18，未提交 / 未部署 / v0.4.0 tag 不动）：
+
+```text
+$ npm ci && npm run build && npm run check:dist && npm test
+check-dist: 干净（10 个文件，其中 3 个 HTML、3 个 CSS、4 个 JS；无内联、无外链、JS 无网络；核心 gzip 157.8KB ≤ 200KB；六 href 与 software-tracker 范围符合 README 规范）
+tests 64 / pass 64 / fail 0
 ```
 
 ## 2. 截图
@@ -220,6 +237,8 @@ for(const[a,b]of[["#fff0fb","#0a0410"],["#c79ab8","#0a0410"],["#c79ab8","#170a1d
 | **核心合计（check:dist，vendor 不计）** | — | **158.1KB ≤ 200KB**（上表 10 项合计 161,861 B = 158.1KB） |
 
 > 上表为**不含演示 JSON** 的干净构建产物。修复使 gzip 从 157.9KB 增至 158.1KB（+0.2KB：`ResizeObserver` 逻辑与 CSS 命中区），仍远低于 200KB 预算。若把脱敏演示数据放进 `dist/concert-tracker/data/` 后重跑，仍 ≤200KB；演示数据不入库。
+>
+> **PJ1 方案 C 后**：本地重跑 `check:dist` 核心 gzip **157.8KB ≤ 200KB**（较 158.1KB 降 0.3KB——移除 `regions.json` 的构建期 import 与映射逻辑；新增的桶宽计算、滚动容器焦点属性与 CSS 焦点环几乎抵消）。仍远低于 200KB，不触发 S0 §6 的回退自绘。
 
 tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB 回退零依赖自绘」，无需依赖树 diff。
 
@@ -258,7 +277,7 @@ tree-shaken 后核心 gzip 远低于预算，**不触发** S0 §6 的「>200KB �
 ## 9. 未决 / 移交项
 
 1. **已闭环（S7，2026-12-18）**：严格 CSP 响应头已部署后实测通过（§8）；DevTools Network 无内联 / 无外网请求仍为本地 CDP 结论，部署后未单独复测，交 S9 按需复核。
-2. **已核对（S7，2026-12-18）**：服务器真实数据 29 城，3 命中、26 走 fallback `其他`；海外与中山/江门未列入 `regions.json` 属既有设计，交 S9 复盘必议（连续多阶段无变化项）。
+2. **已闭环（PJ1 方案 C，2026-12-18）**：原 `regions.json` 仅命中 29 城中的 3 城、26 城落 `其他`，大区视图无区分度；产品决策改为**按城市原值分组**（29 桶、无「其他」），海外与中山/江门以原值呈现，不再是覆盖缺口。`regions.json` 保留但不再作为分组依据。仅本地验证、未部署、未移动 v0.4.0 tag，详见 §0.1。
 3. `blocked:<需独立 axe CLI 环境>` — 独立 axe CLI 未安装；Lighthouse accessibility（axe-core 规则）100 已覆盖无阻断结论（§7.2）。
 4. `blocked:<需真机系统开关>` / `blocked:<需真机性能实测>` — 真机 iOS/Android reduced-motion 系统开关与 GPU 合成下帧率交 S5（§5 / §7.3）。
 5. **已闭环（原不通过项）**：375px 横向滚动与触控目标 <44px 已由主窗口归口修复并合并（`6fd7c21` / `6d5cc6e`），本轮修复后重测全部通过（§4）。T5 仍未改任何产品代码。

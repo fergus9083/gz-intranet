@@ -1,0 +1,137 @@
+{
+  "viewport": 375,
+  "documentScrollWidth": 375,
+  "overflow": [
+    {
+      "sel": "div.vis-item.vis-point.vis-readonly",
+      "left": 331,
+      "right": 463.1,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 397,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.vis-item-content",
+      "left": 335,
+      "right": 463.1,
+      "ariaHidden": null,
+      "pointerEvents": "auto",
+      "clippingAncestors": [
+        {
+          "el": "div.vis-panel.vis-center",
+          "overflowX": "hidden",
+          "clientWidth": 281,
+          "scrollWidth": 397,
+          "rectRight": 348
+        },
+        {
+          "el": "div.vis-timeline.vis-bottom.vis-ltr",
+          "overflowX": "hidden",
+          "clientWidth": 315,
+          "scrollWidth": 319,
+          "rectRight": 346
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    },
+    {
+      "sel": "div.ct-stars",
+      "left": -17.1,
+      "right": 392.1,
+      "ariaHidden": "true",
+      "pointerEvents": "none",
+      "clippingAncestors": [
+        {
+          "el": "div.ct-tl-decor",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 375,
+          "rectRight": 358
+        },
+        {
+          "el": "div#ct-timeline",
+          "overflowX": "hidden",
+          "clientWidth": 341,
+          "scrollWidth": 341,
+          "rectRight": 359
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "text": "来源",
+      "href": "https://example.com/fixture/dear-jane",
+      "target": "_blank",
+      "rel": "noopener",
+      "rect": {
+        "left": 141.5,
+        "top": 1833.2,
+        "width": 24,
+        "height": 44
+      },
+      "padding": "0px",
+      "margin": "0px",
+      "display": "inline-flex",
+      "fontSize": "12px",
+      "parent": "dd.ct-field-value",
+      "parentRect": {
+        "width": 200.5,
+        "height": 44
+      },
+      "outerHTML": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>"
+    },
+    {
+      "text": "来源",
+      "href": "https://example.com/fixture/dear-jane",
+      "target": "_blank",
+      "rel": "noopener",
+      "rect": {
+        "left": 31,
+        "top": 2521.4,
+        "width": 24,
+        "height": 44
+      },
+      "padding": "0px",
+      "margin": "0px",
+      "display": "inline-flex",
+      "fontSize": "12px",
+      "parent": "p.ct-history-source",
+      "parentRect": {
+        "width": 313,
+        "height": 44
+      },
+      "outerHTML": "<a href=\"https://example.com/fixture/dear-jane\" target=\"_blank\" rel=\"noopener\">来源</a>"
+    }
+  ],
+  "url": "http://127.0.0.1:4359/concert-tracker/",
+  "timestamp": "2026-12-18T05:43:30.862Z"
+}
